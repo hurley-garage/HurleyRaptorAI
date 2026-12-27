@@ -94,6 +94,11 @@ Follow only what you need, when you need it:
 - [Living Process & Good Stewardship](docs/living-process.md) — Full LP foundation, heart-and-brain model, Good Stewardship principles, KISS fallout workflow, and sister projects.
 - [Development & Demonstrations](docs/development-and-demos.md) — Current live development, demo workflows, queue tracking, run receipts, and our Documentation Impact Review process.
 
-## Status
+## Status & Direction
+HurleyRaptorAI is a working and evolving implementation of the Living Process. Our goal is to make it a dependable, production-ready environment that grows with each person through their own experiences, needs, interests, and aspirations.
 
-Work in progress / living process. Expectations may shift as the repo evolves. Released as an open experiment: inspect it, run it, challenge it, and see where the process can go.
+The motivation is deeply personal: to build something my wife can use as a co-pilot throughout her life — something that learns with her, adapts with her, and helps her navigate everyday life while keeping her in control.
+
+We are building toward that goal openly, using Raptor to improve Raptor, learning from real experiences, sharing our discoveries, and practicing Good Stewardship along the way.
+
+The journey is ongoing. Inspect it, run it, challenge it, contribute to it, and discover what the Living Process might become for you.

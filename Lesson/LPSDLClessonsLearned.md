@@ -21,3 +21,13 @@ These entries are not mandatory execution instructions. Their usefulness and app
 - Use Good Stewardship and KISS. Preserve what may be valuable without prematurely deciding how every discovery must be used.
 
 When humans or external AI collaborators repeatedly perform runtime verification, evidence collection or coordination, recognize opportunities to transfer those responsibilities to the appropriate Raptor specialists. Preserve human judgment without requiring humans to carry the machinery.
+
+When does isolated exploration improve the Living Process, and when does it unnecessarily obstruct collaboration and shared knowledge?
+
+## Q-008 — Learning through experience
+
+Agents can capture lessons from failures, refine them, and successfully apply them after a fresh initialization. Q-008 demonstrated supervised conversational queue intake without application code changes.
+
+Prefer improving process metadata and lessons before changing application code. Separate Manager responsibilities from common agent capability guidance. Automatic lesson loading remains future work.
+
+Distinguish illustrative commands from executable commands, proposed changes from confirmed persistence, and completion feedback from authorization to continue.
