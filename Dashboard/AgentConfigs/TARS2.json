@@ -3,7 +3,7 @@
     "Name": "TARS2",
     "Designation": "AI-7",
     "Focus": "Builder",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",

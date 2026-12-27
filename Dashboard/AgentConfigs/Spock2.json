@@ -3,7 +3,7 @@
     "Name": "Spock2",
     "Designation": "AI-8",
     "Focus": "Tester",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",

@@ -31,3 +31,13 @@ Agents can capture lessons from failures, refine them, and successfully apply th
 Prefer improving process metadata and lessons before changing application code. Separate Manager responsibilities from common agent capability guidance. Automatic lesson loading remains future work.
 
 Distinguish illustrative commands from executable commands, proposed changes from confirmed persistence, and completion feedback from authorization to continue.
+
+## Q-016 — Orientation before execution
+
+Separate identity initialization, common capability orientation, role-specific lessons, and working artifacts. Load knowledge on demand where practical to reduce unnecessary context and API usage.
+
+Existing CurrentArtifact and backchannel handoff metadata demonstrated automatic startup orientation, Manager readiness, and supervised specialist collaboration without application code changes.
+
+Readiness is not authorization to execute. Corrective prompts and illustrative command markers can unintentionally initiate work. Preserve explicit human direction and treat application-level enforcement as separate work.
+
+For the current repository structure, Brain retains run history, Lesson holds reusable knowledge, and Jobs define executable workflows. Promote validated lessons from run artifacts before making them permanent configuration dependencies. Preserve the original evidence and validate the promoted paths.

@@ -1,0 +1,17 @@
+[
+  {
+    "command": "chat_request",
+    "routeto": "Scotty2",
+    "payload": {
+      "message": "Review the attached Manager queue-intake lesson and authoritative queue. Acknowledge readiness and wait for human direction. Do not start work, emit action markers, modify files or dispatch specialists.",
+      "attachments": [
+        {
+          "path": "Lesson/Lesson_LPFastFix_Manager_QueueIntake.md"
+        },
+        {
+          "path": "Brain/LPFastFix_Pipeline/queue.json"
+        }
+      ]
+    }
+  }
+]
