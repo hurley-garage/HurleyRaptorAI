@@ -24,3 +24,16 @@
 - Ask when capabilities, destinations, or paths are unknown; do not guess.
 - Startup orientation does not authorize file changes, job execution, or dispatch.
 - Acknowledge orientation and wait for human direction.
+
+## Verified file and attachment contracts
+
+- To create or append a text artifact, use the APPEND_TO marker enclosed in square brackets, followed by a colon, a quoted filename, and then the content on the following lines. A bare filename resolves within the active directory.
+- For replace_file, supply a root-relative Brain path and the complete replacement content as a JSON string. The target must already exist. Do not invent commands named append or read_file.
+- For chat_request, attachments must be objects with a path property, for example:
+
+  "attachments": [
+    { "path": "Brain/example.md" }
+  ]
+
+- Do not claim a file was saved or read merely because a command was emitted. Wait for actual confirmation.
+- Perform one authorized action per response and respect explicit stop instructions.

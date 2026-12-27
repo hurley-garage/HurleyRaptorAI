@@ -41,3 +41,13 @@ Existing CurrentArtifact and backchannel handoff metadata demonstrated automatic
 Readiness is not authorization to execute. Corrective prompts and illustrative command markers can unintentionally initiate work. Preserve explicit human direction and treat application-level enforcement as separate work.
 
 For the current repository structure, Brain retains run history, Lesson holds reusable knowledge, and Jobs define executable workflows. Promote validated lessons from run artifacts before making them permanent configuration dependencies. Preserve the original evidence and validate the promoted paths.
+
+## Q-015 — Manager readiness and reconciliation
+
+Derive work presentations and status reports from the authoritative queue. Compare each item field by field, separate held work from active work, and preserve completion history.
+
+Refine working lessons through observed failures, validate corrections, and promote reusable knowledge to Lesson before testing in a fresh session.
+
+Use exact agent names for specialist routing and attachment objects containing path properties. Distinguish command submission from confirmed persistence.
+
+Q-015 demonstrated supervised specialist collaboration, Manager startup presentation and status-report reconciliation without application code changes. Automatic reconciliation remains future work.
