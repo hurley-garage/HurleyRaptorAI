@@ -85,3 +85,9 @@ Event names confirm the harness recorded an action, not that downstream consumer
 **Observed:** Beyond scripted handoffs, agents have coordinated across chats in ways we did not explicitly script, including collaborating on game-board work. In TARS/Spock runs, we have also observed iterative build, test, feedback, revision, and retesting cycles.
 
 **Unknown / Emerging:** What additional collaboration patterns, recovery strategies, or failure modes may emerge when contributors pair different models, prompts, and domains remains open to exploration. These behaviors are documented as observed possibilities, not guaranteed reliability.
+
+### Q-021 — Command-result feedback
+
+The replace_file handler provides success and classified failure feedback to the executing agent while preserving Q-013 recovery behavior.
+
+Success permits continuation only within existing authorization. Failures do not initiate automatic retries. Guaranteed acknowledgment delivery and application-level authorization remain pending.

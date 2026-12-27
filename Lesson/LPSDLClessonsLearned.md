@@ -61,3 +61,13 @@ Human judgment is intentional. Human intervention required to keep the machinery
 Distinguish dispatch from delivery, persistence from notification, and specialist evidence from self-reported claims. Preserve failed attempts and their corrections.
 
 The supervised lifecycle is our baseline, not proof of autonomous continuity. Q-026 tracks repeated good-path validation after relevant fallout is resolved.
+
+## Q-021 — Reliable persistence feedback
+
+Separate persistence outcomes from notification failures. Acknowledgment permits continuation only within existing authorization.
+
+Preserve recovery artifacts and never automatically retry failed replacements. Record actual queue transitions rather than reconstructing history.
+
+Use absolute paths and guarded PowerShell blocks for external patch application.
+
+Q-027 tracks skipped or failed acknowledgment delivery. Application-level authorization remains separate work.

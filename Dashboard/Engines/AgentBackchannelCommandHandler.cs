@@ -612,98 +612,231 @@ public sealed class AgentBackchannelCommandHandler
         return string.Join("/", segments);
     }
 
+    private async Task TryLogReplaceFeedbackAsync(string tag, string message)
+    {
+        try
+        {
+            await LogAsync(tag, message);
+        }
+        catch (Exception)
+        {
+            // Do not expose exception details or replacement content. The primary
+            // replace result must not be changed by a logging failure.
+            try
+            {
+                _agentEngine.AppendBackchannelLog(
+                    "REPLACE_FEEDBACK_LOG_FAILED",
+                    "replace_file feedback logging failed.");
+            }
+            catch (Exception)
+            {
+                // Diagnostic logging is best effort and must not escape.
+            }
+        }
+    }
+
+    private async Task TrySendReplaceAcknowledgmentAsync(string message)
+    {
+        try
+        {
+            await _sendMessage(message, false);
+        }
+        catch (Exception)
+        {
+            // Acknowledgment failure is separate from persistence failure. Do not
+            // expose exception details or change the already-determined result.
+            try
+            {
+                _agentEngine.AppendBackchannelLog(
+                    "REPLACE_ACK_FAILED",
+                    "replace_file agent acknowledgment failed.");
+            }
+            catch (Exception)
+            {
+                // Diagnostic logging is best effort and must not escape.
+            }
+        }
+    }
+
+    private async Task ReportReplaceFailureAsync(string relativePath, string failureCode)
+    {
+        var failureMessage =
+            $"replace_file failed for '{relativePath}': {failureCode}. " +
+            "No automatic retry was performed.";
+
+        await TryLogReplaceFeedbackAsync(
+            "REPLACE_FILE",
+            $"Failed for '{relativePath}': {failureCode}.");
+
+        await TrySendReplaceAcknowledgmentAsync(failureMessage);
+    }
+
     private async Task HandleReplaceFileCommandAsync(string rootDir, BackchannelCommand cmd)
     {
         const string logTag = "REPLACE_FILE";
-        if (cmd.Payload is null || cmd.Payload.Value.ValueKind != JsonValueKind.Object ||
-            !cmd.Payload.Value.TryGetProperty("path", out var pathEl) || pathEl.ValueKind != JsonValueKind.String ||
-            !cmd.Payload.Value.TryGetProperty("content", out var contentEl) || contentEl.ValueKind != JsonValueKind.String)
-        {
-            await LogAsync(logTag, "Failed for '<unresolved>': invalid_payload.");
-            return;
-        }
-
-        var requestedPath = pathEl.GetString();
-        var content = contentEl.GetString();
-        if (string.IsNullOrWhiteSpace(requestedPath) || content is null)
-        {
-            await LogAsync(logTag, "Failed for '<unresolved>': invalid_payload.");
-            return;
-        }
 
         ReplaceTarget? target = null;
         string? temporaryPath = null;
         var replacementStarted = false;
+        string? failureCode = null;
+
         try
         {
-            target = ResolveReplaceTarget(rootDir, requestedPath);
-            if (string.Equals(Path.GetExtension(target.FullPath), ".json", StringComparison.OrdinalIgnoreCase))
+            if (cmd.Payload is null ||
+                cmd.Payload.Value.ValueKind != JsonValueKind.Object ||
+                !cmd.Payload.Value.TryGetProperty("path", out var pathEl) ||
+                pathEl.ValueKind != JsonValueKind.String ||
+                !cmd.Payload.Value.TryGetProperty("content", out var contentEl) ||
+                contentEl.ValueKind != JsonValueKind.String)
             {
-                try { using var _ = JsonDocument.Parse(content); }
-                catch (JsonException)
+                failureCode = "invalid_payload";
+            }
+            else
+            {
+                var requestedPath = pathEl.GetString();
+                var content = contentEl.GetString();
+
+                if (string.IsNullOrWhiteSpace(requestedPath) || content is null)
                 {
-                    await LogAsync(logTag, $"Failed for '{target.RelativePath}': invalid_json.");
-                    return;
+                    failureCode = "invalid_payload";
+                }
+                else
+                {
+                    target = ResolveReplaceTarget(rootDir, requestedPath);
+
+                    if (string.Equals(
+                            Path.GetExtension(target.FullPath),
+                            ".json",
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        try
+                        {
+                            using var _ = JsonDocument.Parse(content);
+                        }
+                        catch (JsonException)
+                        {
+                            failureCode = "invalid_json";
+                        }
+                    }
+
+                    if (failureCode is null)
+                    {
+                        temporaryPath = CreateReplaceTemporaryPath(target);
+
+                        using (var stream = new FileStream(
+                            temporaryPath,
+                            FileMode.CreateNew,
+                            FileAccess.Write,
+                            FileShare.None,
+                            4096,
+                            FileOptions.SequentialScan))
+                        {
+                            using var writer = new StreamWriter(
+                                stream,
+                                new UTF8Encoding(false),
+                                4096,
+                                leaveOpen: true);
+
+                            writer.Write(content);
+                            writer.Flush();
+                            stream.Flush(flushToDisk: true);
+                        }
+
+                        ValidateTemporaryPath(rootDir, target, temporaryPath);
+
+                        // Preserve Q-013 recovery behavior. Once replacement has
+                        // started, a later replacement failure retains the staged
+                        // temporary file for recovery inspection.
+                        replacementStarted = true;
+
+                        var recoveryBackupPath =
+                            AtomicReplaceExistingFile(temporaryPath, target.FullPath);
+
+                        // The atomic operation consumed the temporary path.
+                        temporaryPath = null;
+
+                        // Preserve the existing backup-cleanup behavior unchanged.
+                        if (!string.IsNullOrWhiteSpace(recoveryBackupPath))
+                        {
+                            try
+                            {
+                                if (File.Exists(recoveryBackupPath))
+                                    File.Delete(recoveryBackupPath);
+                            }
+                            catch (Exception)
+                            {
+                            }
+                        }
+                    }
                 }
             }
-
-            temporaryPath = CreateReplaceTemporaryPath(target);
-            using (var stream = new FileStream(
-                temporaryPath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None,
-                4096,
-                FileOptions.SequentialScan))
-            {
-                using var writer = new StreamWriter(stream, new UTF8Encoding(false), 4096, leaveOpen: true);
-                writer.Write(content);
-                writer.Flush();
-                stream.Flush(flushToDisk: true);
-            }
-
-            ValidateTemporaryPath(rootDir, target, temporaryPath);
-
-            replacementStarted = true;
-            var recoveryBackupPath = AtomicReplaceExistingFile(temporaryPath, target.FullPath);
-            temporaryPath = null;
-
-            if (!string.IsNullOrWhiteSpace(recoveryBackupPath))
+        }
+        catch (ReplacePathException ex)
+        {
+            failureCode = ex.Code;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            failureCode = "not_found";
+        }
+        catch (FileNotFoundException)
+        {
+            failureCode = "not_found";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            failureCode = "access_denied";
+        }
+        catch (IOException)
+        {
+            failureCode = "replace_failed";
+        }
+        catch (Exception)
+        {
+            failureCode = "replace_failed";
+        }
+        finally
+        {
+            // Preserve the existing Q-013 cleanup boundary exactly:
+            // - before replacement starts, remove an unused temporary file;
+            // - after replacement starts, retain the staged file on failure.
+            if (!replacementStarted && !string.IsNullOrWhiteSpace(temporaryPath))
             {
                 try
                 {
-                    if (File.Exists(recoveryBackupPath))
-                        File.Delete(recoveryBackupPath);
+                    if (File.Exists(temporaryPath))
+                        File.Delete(temporaryPath);
                 }
                 catch (Exception)
                 {
+                    await TryLogReplaceFeedbackAsync(
+                        logTag,
+                        $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': " +
+                        "temp_cleanup_failed.");
                 }
             }
+        }
 
-            try
-            {
-                await LogAsync(logTag, $"Replaced '{target.RelativePath}' successfully.");
-            }
-            catch (Exception)
-            {
-            }
-
+        // Failure feedback is intentionally after finally cleanup handling.
+        // It contains only the established classification, never exception details.
+        if (failureCode is not null)
+        {
+            await ReportReplaceFailureAsync(
+                target?.RelativePath ?? "<unresolved>",
+                failureCode);
             return;
         }
-        catch (ReplacePathException ex) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': {ex.Code}."); }
-        catch (DirectoryNotFoundException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': not_found."); }
-        catch (FileNotFoundException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': not_found."); }
-        catch (UnauthorizedAccessException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': access_denied."); }
-        catch (IOException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': replace_failed."); }
-        catch (Exception) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': replace_failed."); }
-        finally
-        {
-            if (!replacementStarted && !string.IsNullOrWhiteSpace(temporaryPath))
-            {
-                try { if (File.Exists(temporaryPath)) File.Delete(temporaryPath); }
-                catch (Exception) { await LogAsync(logTag, $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': temp_cleanup_failed."); }
-            }
-        }
+
+        var successMessage =
+            $"Replaced '{target!.RelativePath}' successfully. " +
+            "Continue only with your next action under the existing authorization; " +
+            "this acknowledgment grants no new authorization.";
+
+        await TryLogReplaceFeedbackAsync(
+            logTag,
+            $"Replaced '{target.RelativePath}' successfully.");
+
+        await TrySendReplaceAcknowledgmentAsync(successMessage);
     }
     private sealed record ReplaceTarget(string FullPath, string RelativePath, string ParentDirectory);
     private sealed class ReplacePathException : IOException { public ReplacePathException(string code) : base(code) { Code = code; } public string Code { get; } }

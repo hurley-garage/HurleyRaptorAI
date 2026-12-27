@@ -62,3 +62,11 @@ Every change should trigger a quick documentation impact review—not forced REA
 | Changed evidence | Update the claim's maturity/evidence label when a planned or designed capability is newly observed in a run (or regresses). |
 | Doc/app contradiction | Fix promptly when documentation contradicts actual UI, config, logs, or application behavior. |
 | No doc impact | Record "Doc review: none required" explicitly. |
+
+## Q-021 — Reliable command-result feedback
+
+Raptor specialists developed and reviewed the replacement-feedback improvement. External AI assisted with review, patch application and independent runtime verification.
+
+Four runtime tests passed, followed by CMH acceptance and Manager-owned completion and reconciliation.
+
+See [Q-021 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-021_Completion.md) and its accompanying review and validation receipts.
