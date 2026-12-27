@@ -70,3 +70,12 @@ Raptor specialists developed and reviewed the replacement-feedback improvement. 
 Four runtime tests passed, followed by CMH acceptance and Manager-owned completion and reconciliation.
 
 See [Q-021 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-021_Completion.md) and its accompanying review and validation receipts.
+
+## Q-022 — Reliable specialist routing
+
+Raptor specialists investigated, proposed and validated the routing correction. External AI assisted with patch application, independent review and runtime verification.
+
+Runtime validation demonstrated invalid-route rejection, exact-name routing, local execution, roster discovery, protection against misrouted file replacement and existing Manager job-return compatibility.
+
+See [Q-022 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_Completion.md).
+

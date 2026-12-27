@@ -3,7 +3,7 @@
     "command": "chat_request",
     "routeto": "Scotty2",
     "payload": {
-      "message": "Review the attached Manager lessons and authoritative queue. Present current work, its priority and next action, held work, available backlog, and completed work concisely. Ask the human whether to continue or switch work. Wait for direction. Do not modify files, emit action markers, execute jobs or dispatch specialists.",
+      "message": "Review the attached Manager lessons and authoritative queue. Present current work, its priority and next action, held work, available backlog, and completed work concisely. Identify configured specialist names from the attached workspace configuration. Prefer exact agent names when routing authorized work. Configured membership does not guarantee runtime availability. Ask the human whether to continue or switch work. Wait for direction. Do not modify files, emit action markers, execute jobs or dispatch specialists.",
       "attachments": [
         {
           "path": "Lesson/Lesson_LPFastFix_Manager_QueueIntake.md"
@@ -13,6 +13,9 @@
         },
         {
           "path": "Brain/LPFastFix_Pipeline/queue.json"
+        },
+        {
+          "path": "Dashboard/WorkspaceConfigs/LPFastFix.json"
         }
       ]
     }

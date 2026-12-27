@@ -71,3 +71,13 @@ Preserve recovery artifacts and never automatically retry failed replacements. R
 Use absolute paths and guarded PowerShell blocks for external patch application.
 
 Q-027 tracks skipped or failed acknowledgment delivery. Application-level authorization remains separate work.
+
+## Q-022 — Reliable specialist routing
+
+Reject unresolved destinations rather than silently executing locally. Prefer exact agent names and discover configured specialists from existing workspace metadata.
+
+Distinguish configured membership, resolved destinations, queued commands and confirmed delivery.
+
+Preserve existing routing compatibility without introducing new mapping mechanisms prematurely.
+
+Repeated malformed full-document queue replacements demonstrate the need for targeted queue transitions under Q-023.

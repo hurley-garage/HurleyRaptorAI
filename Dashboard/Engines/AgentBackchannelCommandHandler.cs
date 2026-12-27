@@ -61,6 +61,36 @@ public sealed class AgentBackchannelCommandHandler
         await _notifyUi(tag, message);
     }
 
+    private async Task ReportRouteRejectionAsync(
+        BackchannelCommand cmd,
+        string agentName,
+        string routeTarget)
+    {
+        var message =
+            $"Routing rejected: destination '{routeTarget}' could not be resolved " +
+            $"from {agentName}. No automatic retry was performed.";
+
+        try
+        {
+            await LogAsync(
+                "ROUTE_REJECTED",
+                $"Rejected [{cmd.Command}]: unresolved destination '{routeTarget}' from {agentName}.");
+        }
+        catch
+        {
+            // Rejection remains final; feedback failure cannot authorize execution.
+        }
+
+        try
+        {
+            await _sendMessage(message, false);
+        }
+        catch
+        {
+            // No retry and no local fallback.
+        }
+    }
+
     public async Task ExecuteCommandAsync(BackchannelCommand cmd)
     {
         var agentName = _getAgentName();
@@ -85,6 +115,11 @@ public sealed class AgentBackchannelCommandHandler
                 }
                 return;
             }
+
+            // Proposed rejection boundary: never enter local execution for
+            // a nonblank destination that resolved to no peers.
+            await ReportRouteRejectionAsync(cmd, agentName, routeTarget);
+            return;
         }
 
         // 2. Local execution (runs locally if routeto resolved to self or was unspecified)

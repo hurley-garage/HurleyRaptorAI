@@ -91,3 +91,9 @@ Event names confirm the harness recorded an action, not that downstream consumer
 The replace_file handler provides success and classified failure feedback to the executing agent while preserving Q-013 recovery behavior.
 
 Success permits continuation only within existing authorization. Failures do not initiate automatic retries. Guaranteed acknowledgment delivery and application-level authorization remain pending.
+
+### Q-022 — Specialist routing
+
+Unresolved nonblank routing destinations are rejected before local execution, with best-effort feedback and no automatic retry.
+
+Existing peer resolution remains unchanged. Manager orientation includes the workspace configuration for specialist discovery. Configured membership does not guarantee runtime availability.
