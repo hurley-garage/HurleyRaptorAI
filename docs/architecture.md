@@ -50,6 +50,12 @@ Advancing job state through `INIT` → `STEP_1_REVIEW` → `STEP_2_VALIDATION` �
 
 `IsPaused` flags exist in workspace and agent configs and persist across saves. Automatic pause triggers and race-free enforcement under concurrent traffic are not yet verified and should not be inferred from the existence of these controls.
 
+### `replace_file` command (Exists, Observed, In Use)
+
+Introduced through Q-013, this command replaces an existing file using a root-relative `Brain/` path and complete replacement content. JSON syntax is validated before writing. Same-directory temporary files are flushed before replacement. Windows recovery backup handling is implemented and statically reviewed. Controlled sharing-failure testing verified preservation of the original file and staged replacement; a recovery backup was not created in that test. Windows error 1176 remains unreproduced.
+
+`LOCAL_EXEC` redacts replacement content, but other logs may retain payloads. Command-level authorization and concurrent-write protection remain pending. Existing `append_file` behavior is unchanged.
+
 ### Credential handling (Exists, verification required)
 
 Agent configuration files have been observed containing encrypted-looking `ChatGPT.ApiKey` values rather than readable plaintext keys. The precise protection mechanism, where encryption/decryption occurs, and key rotation, decryption-failure, and cross-machine recovery behavior need verification against the implementation before making a stronger security claim.

@@ -15,8 +15,8 @@ HurleyRaptorAI is already being used to explore and develop its own workflows. T
 |---|---|---|---|
 | BookReview | TARS, Spock, Scotty, ChristianWolff | Exists / In Use — Demo workflow using book inputs prepared for the workflow. | `Brain/Book/` |
 | SDLC (Generic) | Scotty3, TARS3, Spock3, ChristianWolff3 | Observed / In Use — First-draft pipeline ran end to end (`sdlc_demo_001` / `IDEA-001`). Queue and status-report files exist and are referenced by the SDLC job and lesson instructions; Manager-owned runtime updates remain to be verified. | `Brain/SDLC_Pipeline/` |
-| LPFastFix (Urgent Bugs) | Scotty2, TARS2, Spock2 (audit performed locally by Scotty2 in the cited run) | Observed / In Use — First-draft pipeline ran end to end (`fastfix_demo_001` / `SDLC-002`). Queue/status parity is Planned / In Progress. | `Brain/LPFastFix_Pipeline/` |
-| HurleyRaptorAISDLC (App Dogfooding) | Dedicated 4-series agents (to be created) | Planned / In Progress — Intended to separate Raptor-specific development history from the generic SDLC sandbox so cloners can try generic SDLC without colliding with app development. | `Brain/RaptorSDLC_Pipeline/` (planned) |
+| LPFastFix (Urgent Bugs) | Scotty2, TARS2, Spock2 | Observed / In Use — Live Q-013 development, validation, Manager-owned queue updates and human-directed report reconciliation. Historical demo evidence is retained below. | `Brain/LPFastFix_Pipeline/runs/fastfix_live_001/` |
+| HurleyRaptorAISDLC (App Dogfooding) | Scotty4, TARS4, Spock4, ChristianWolff4 | Exists / Observed — Dedicated live workspace and first planning-pass artifacts. Full self-hosting continuity remains under development. | `Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001/` |
 
 ## Observed Run Highlights
 
@@ -32,7 +32,19 @@ HurleyRaptorAI is already being used to explore and develop its own workflows. T
 ## Queue Files vs. Manager-Owned Tracking & Restart/Resume
 
 - **Queue & Report Files Present (Exists):** `Brain/SDLC_Pipeline/queue.json` and `Brain/SDLC_Pipeline/status_report.md` exist and are referenced by the SDLC job and lesson instructions.
-- **Manager-Owned Tracking & Restart/Resume (Planned / In Progress):** The presence of files and references does not yet prove Manager-owned runtime updates, cross-lane escalations, or reliable restart/resume after shutdown. A live post-wiring SDLC pass confirming that `Scotty3_Completion.md` includes the queue table, followed by a shutdown/restart test and LPFastFix parity, remains to be verified.
+- **Manager-Owned Tracking (Observed, In Use):** In LPFastFix, Scotty2 updated the queue, retained its progress across a restart and reconciled the status report under human direction.
+- **Automatic Continuity (Planned / In Progress):** Automatic restart/resume, automatic reporting, cross-lane reconciliation and generic SDLC runtime parity remain under verification.
+
+## Q-013 — First approved self-hosted application improvement
+
+On December 27, 2026, Raptor specialists developed and reviewed the `replace_file` command. External AI assisted with review and patch application.
+
+Successful builds, normal replacement, invalid JSON rejection, non-Brain path rejection, a controlled Windows sharing failure, and independently verified queue updates provided evidence for RLH acceptance. The sharing-failure test preserved the original and staged replacement; Windows error 1176 was not reproduced.
+
+Receipts:
+- [Completion and RLH acceptance](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-013_Completion.md)
+- [Runtime verification](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-013_RuntimeReceipt.md)
+- [Recovery validation](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-013_RecoveryValidation.md)
 
 ## Documentation Impact Review (SDLC Requirement)
 

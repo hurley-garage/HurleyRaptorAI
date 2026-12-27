@@ -26,7 +26,7 @@ The system brings together:
 Rather than a fixed menu of predetermined outputs, HurleyRaptorAI lets you enter a live multi-agent workspace, steer specialists directly, and watch what unfolds in real time:
 
 - **Watch agents collaborate directly** — Open the **Backchannel Monitor** to inspect command routing, workflow state changes, artifact staging, and append events as specialists hand work to one another.
-- **Run included end-to-end demos** — Try the `BookReview`, `LPFastFix`, and `SDLC` workspaces using the included handoff jobs (`Manager` and `Tic-Tac-Toe` workflows), or swap in your own Markdown drafts and seed files.
+- **Explore demonstrations and live development** — Try `BookReview` and generic `SDLC` workflows. `LPFastFix` and `HurleyRaptorAISDLC` also support our ongoing application-development work.
 - **Observe iterative cycles and unexpected coordination** — In our runs, we have observed `TARS` and `Spock` carrying out build, test, feedback, revision, and retesting cycles, as well as agents coordinating across chats in ways we did not explicitly script (including collaborating on game-board work). Results vary by model, prompt, and workload, so treat this as something to explore and test rather than a guaranteed behavior.
 - **Mix providers per specialist** — Configure different agents in the same workspace with their own provider and model settings, then compare how they interact. Provider credentials and availability depend on each agent's configuration.
 - **Inspect everything** — Read both the human-facing chat transcripts and the raw backchannel logs in `Dashboard/Agentlogs`, along with generated artifacts under `Brain/`.
@@ -36,7 +36,7 @@ Rather than a fixed menu of predetermined outputs, HurleyRaptorAI lets you enter
 
 HurleyRaptorAI is one working implementation of the **Living Process (LP)**—a human-inspired approach to collaboration, learning, and continuous adaptation.
 
-- **Heart & Brain:** Human judgment, purpose, and priorities sit at the center. Persistent artifacts (`Brain/`), lessons, queues, and status reports provide a foundation for retaining context and tracking work. Manager-owned queue tracking and reliable restart/resume behavior are still being developed and verified.
+- **Heart & Brain:** Human judgment, purpose, and priorities sit at the center. Persistent artifacts (`Brain/`), lessons, queues, and status reports provide continuity. Human-directed Manager-owned queue updates, persistence across a restart, and report reconciliation were observed in [Q-013](Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-013_Completion.md). Automatic restart/resume remains under development.
 - **Good Stewardship:** Start minimal, act in good faith, use resources responsibly, keep humans directing priorities and approving consequential decisions—never carrying the machinery—and let real runs expose what needs to evolve.
 - **Open by Design:** You do not have to adopt our exact lane naming or `Brain/` structure; this simply documents how we build and where the experiment stands today.
 
@@ -92,7 +92,7 @@ Follow only what you need, when you need it:
 - [Getting Started](docs/getting-started.md) — Provider/API setup, activating specialists and workspaces, clearing logs, creating demo book inputs, running handoff jobs, quick controls, and troubleshooting.
 - [Architecture & Concepts](docs/architecture.md) — Workspaces, rails, backchannel behaviors, jobs, lessons, logs/outputs, and explicit evidence states.
 - [Living Process & Good Stewardship](docs/living-process.md) — Full LP foundation, heart-and-brain model, Good Stewardship principles, KISS fallout workflow, and sister projects.
-- [Development & Demonstrations](docs/development-and-demos.md) — Current status of SDLC, LPFastFix, queues, status reports, planned Raptor dogfooding, and our Documentation Impact Review process.
+- [Development & Demonstrations](docs/development-and-demos.md) — Current live development, demo workflows, queue tracking, run receipts, and our Documentation Impact Review process.
 
 ## Status
 

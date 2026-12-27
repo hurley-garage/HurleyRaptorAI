@@ -1,7 +1,9 @@
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Runtime.InteropServices;
 using Dashboard.Models;
 using Dashboard.Models.Backchannel;
 using Dashboard.Services;
@@ -88,7 +90,7 @@ public sealed class AgentBackchannelCommandHandler
         // 2. Local execution (runs locally if routeto resolved to self or was unspecified)
         var rootDir = AgentEngine.GetRootDirectory();
 
-        await LogAsync("LOCAL_EXEC", $"Executing [{cmd.Command}] on {agentName}: {cmd.ToString()}");
+        await LogAsync("LOCAL_EXEC", FormatLocalExecutionLog(cmd, agentName));
 
         // BeforeCommand rails (LogOnly for initial smoke test)
         var railContext = new RailContext(
@@ -111,6 +113,10 @@ public sealed class AgentBackchannelCommandHandler
 
         switch (cmd.Command.ToLowerInvariant())
         {
+            case "replace_file":
+                await HandleReplaceFileCommandAsync(rootDir, cmd);
+                break;
+
             case "append_file":
                 await HandleAppendFileCommandAsync(rootDir, cmd);
                 break;
@@ -570,5 +576,245 @@ public sealed class AgentBackchannelCommandHandler
             LibrarianService.PromoteArtifact(rootDir, agentName, file, dest);
             await LogAsync("PROMOTED", $"Promoted '{file}' to Brain/{dest}/");
         }
+    }
+
+    private static string FormatLocalExecutionLog(BackchannelCommand cmd, string agentName)
+    {
+        if (!string.Equals(cmd.Command, "replace_file", StringComparison.OrdinalIgnoreCase))
+            return $"Executing [{cmd.Command}] on {agentName}: {cmd}";
+
+        var safePath = "<invalid>";
+        if (cmd.Payload?.ValueKind == JsonValueKind.Object &&
+            cmd.Payload.Value.TryGetProperty("path", out var pathElement) &&
+            pathElement.ValueKind == JsonValueKind.String)
+        {
+            safePath = TryNormalizeBrainLogPath(pathElement.GetString()) ?? "<invalid>";
+        }
+
+        return $"Executing [replace_file] on {agentName}: path='{safePath}', content=<redacted>";
+    }
+
+    private static string? TryNormalizeBrainLogPath(string? requestedPath)
+    {
+        if (string.IsNullOrWhiteSpace(requestedPath)) return null;
+        var normalized = requestedPath.Replace('\\', '/').Trim();
+        if (normalized.StartsWith("/", StringComparison.Ordinal) ||
+            normalized.StartsWith("//", StringComparison.Ordinal) ||
+            Path.IsPathRooted(normalized) ||
+            Path.IsPathFullyQualified(normalized) ||
+            Regex.IsMatch(normalized, @"^[A-Za-z]:", RegexOptions.CultureInvariant))
+            return null;
+
+        var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 2 || !string.Equals(segments[0], "Brain", StringComparison.OrdinalIgnoreCase))
+            return null;
+        if (segments.Any(s => s is "." or "..")) return null;
+        return string.Join("/", segments);
+    }
+
+    private async Task HandleReplaceFileCommandAsync(string rootDir, BackchannelCommand cmd)
+    {
+        const string logTag = "REPLACE_FILE";
+        if (cmd.Payload is null || cmd.Payload.Value.ValueKind != JsonValueKind.Object ||
+            !cmd.Payload.Value.TryGetProperty("path", out var pathEl) || pathEl.ValueKind != JsonValueKind.String ||
+            !cmd.Payload.Value.TryGetProperty("content", out var contentEl) || contentEl.ValueKind != JsonValueKind.String)
+        {
+            await LogAsync(logTag, "Failed for '<unresolved>': invalid_payload.");
+            return;
+        }
+
+        var requestedPath = pathEl.GetString();
+        var content = contentEl.GetString();
+        if (string.IsNullOrWhiteSpace(requestedPath) || content is null)
+        {
+            await LogAsync(logTag, "Failed for '<unresolved>': invalid_payload.");
+            return;
+        }
+
+        ReplaceTarget? target = null;
+        string? temporaryPath = null;
+        var replacementStarted = false;
+        try
+        {
+            target = ResolveReplaceTarget(rootDir, requestedPath);
+            if (string.Equals(Path.GetExtension(target.FullPath), ".json", StringComparison.OrdinalIgnoreCase))
+            {
+                try { using var _ = JsonDocument.Parse(content); }
+                catch (JsonException)
+                {
+                    await LogAsync(logTag, $"Failed for '{target.RelativePath}': invalid_json.");
+                    return;
+                }
+            }
+
+            temporaryPath = CreateReplaceTemporaryPath(target);
+            using (var stream = new FileStream(
+                temporaryPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                4096,
+                FileOptions.SequentialScan))
+            {
+                using var writer = new StreamWriter(stream, new UTF8Encoding(false), 4096, leaveOpen: true);
+                writer.Write(content);
+                writer.Flush();
+                stream.Flush(flushToDisk: true);
+            }
+
+            ValidateTemporaryPath(rootDir, target, temporaryPath);
+
+            replacementStarted = true;
+            var recoveryBackupPath = AtomicReplaceExistingFile(temporaryPath, target.FullPath);
+            temporaryPath = null;
+
+            if (!string.IsNullOrWhiteSpace(recoveryBackupPath))
+            {
+                try
+                {
+                    if (File.Exists(recoveryBackupPath))
+                        File.Delete(recoveryBackupPath);
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            try
+            {
+                await LogAsync(logTag, $"Replaced '{target.RelativePath}' successfully.");
+            }
+            catch (Exception)
+            {
+            }
+
+            return;
+        }
+        catch (ReplacePathException ex) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': {ex.Code}."); }
+        catch (DirectoryNotFoundException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': not_found."); }
+        catch (FileNotFoundException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': not_found."); }
+        catch (UnauthorizedAccessException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': access_denied."); }
+        catch (IOException) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': replace_failed."); }
+        catch (Exception) { await LogAsync(logTag, $"Failed for '{target?.RelativePath ?? "<unresolved>"}': replace_failed."); }
+        finally
+        {
+            if (!replacementStarted && !string.IsNullOrWhiteSpace(temporaryPath))
+            {
+                try { if (File.Exists(temporaryPath)) File.Delete(temporaryPath); }
+                catch (Exception) { await LogAsync(logTag, $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': temp_cleanup_failed."); }
+            }
+        }
+    }
+    private sealed record ReplaceTarget(string FullPath, string RelativePath, string ParentDirectory);
+    private sealed class ReplacePathException : IOException { public ReplacePathException(string code) : base(code) { Code = code; } public string Code { get; } }
+
+    private static ReplaceTarget ResolveReplaceTarget(string rootDir, string requestedPath)
+    {
+        var rel = TryNormalizeBrainLogPath(requestedPath) ?? throw new ReplacePathException("path_denied");
+        var rootFull = Path.GetFullPath(rootDir);
+        var rootInfo = new DirectoryInfo(rootFull);
+        if (!rootInfo.Exists || IsReparsePoint(rootInfo)) throw new ReplacePathException("path_denied");
+
+        var targetFull = Path.GetFullPath(Path.Combine(rootFull, rel));
+        if (!IsWithinRoot(rootFull, targetFull)) throw new ReplacePathException("path_denied");
+
+        var info = new FileInfo(targetFull);
+        if (!info.Exists) throw new ReplacePathException("not_found");
+        if ((info.Attributes & FileAttributes.Directory) != 0) throw new ReplacePathException("not_regular");
+        if (IsReparsePoint(info)) throw new ReplacePathException("path_denied");
+
+        var parent = info.DirectoryName ?? throw new ReplacePathException("path_denied");
+        ValidateDirectoryChainWithinRoot(rootFull, parent);
+        return new ReplaceTarget(targetFull, NormalizeRelativeForLog(rootFull, targetFull), parent);
+    }
+
+    private static bool IsWithinRoot(string rootFullPath, string candidateFullPath)
+    {
+        var r = Path.GetFullPath(rootFullPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var c = Path.GetFullPath(candidateFullPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        return string.Equals(r, c, StringComparison.OrdinalIgnoreCase) ||
+               c.StartsWith(r + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizeRelativeForLog(string rootFullPath, string fullPath)
+    {
+        var rel = Path.GetRelativePath(rootFullPath, fullPath).Replace('\\', '/');
+        if (!rel.StartsWith("Brain/", StringComparison.OrdinalIgnoreCase) || rel.Contains(".."))
+            throw new ReplacePathException("path_denied");
+        return rel;
+    }
+
+    private static bool IsReparsePoint(FileSystemInfo info) => (info.Attributes & FileAttributes.ReparsePoint) != 0;
+
+    private static void ValidateDirectoryChainWithinRoot(string rootFullPath, string directoryPath)
+    {
+        var rootNorm = Path.GetFullPath(rootFullPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var current = new DirectoryInfo(Path.GetFullPath(directoryPath));
+        while (current is not null)
+        {
+            var curNorm = current.FullName.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (!IsWithinRoot(rootNorm, curNorm) || IsReparsePoint(current)) throw new ReplacePathException("path_denied");
+            if (string.Equals(curNorm, rootNorm, StringComparison.OrdinalIgnoreCase)) return;
+            current = current.Parent;
+        }
+        throw new ReplacePathException("path_denied");
+    }
+
+    private static string CreateReplaceTemporaryPath(ReplaceTarget target)
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            var candidate = Path.Combine(target.ParentDirectory, $".{Path.GetFileName(target.FullPath)}.{Guid.NewGuid():N}.replace_tmp");
+            if (!File.Exists(candidate) && !Directory.Exists(candidate)) return candidate;
+        }
+        throw new ReplacePathException("write_failed");
+    }
+
+    private static string CreateReplaceBackupPath(string targetPath)
+    {
+        var parentDirectory = Path.GetDirectoryName(targetPath);
+        if (string.IsNullOrWhiteSpace(parentDirectory))
+            throw new ReplacePathException("replace_failed");
+
+        for (var i = 0; i < 10; i++)
+        {
+            var candidate = Path.Combine(
+                parentDirectory,
+                $".{Path.GetFileName(targetPath)}.{Guid.NewGuid():N}.replace_backup");
+
+            if (!File.Exists(candidate) && !Directory.Exists(candidate))
+                return candidate;
+        }
+
+        throw new ReplacePathException("replace_failed");
+    }
+
+    private static void ValidateTemporaryPath(string rootDir, ReplaceTarget target, string temporaryPath)
+    {
+        var rootFull = Path.GetFullPath(rootDir);
+        var tempFull = Path.GetFullPath(temporaryPath);
+        if (!IsWithinRoot(rootFull, tempFull)) throw new ReplacePathException("path_denied");
+        var parent = Path.GetDirectoryName(tempFull);
+        if (string.IsNullOrWhiteSpace(parent) || !string.Equals(Path.GetFullPath(parent), Path.GetFullPath(target.ParentDirectory), StringComparison.OrdinalIgnoreCase))
+            throw new ReplacePathException("path_denied");
+        ValidateDirectoryChainWithinRoot(rootFull, parent);
+        if (!File.Exists(tempFull)) throw new ReplacePathException("write_failed");
+        var info = new FileInfo(tempFull);
+        if ((info.Attributes & FileAttributes.Directory) != 0) throw new ReplacePathException("write_failed");
+        if (IsReparsePoint(info)) throw new ReplacePathException("path_denied");
+    }
+
+    private static string? AtomicReplaceExistingFile(string temporaryPath, string targetPath)
+    {
+        if (!File.Exists(temporaryPath)) throw new ReplacePathException("replace_failed");
+        if (!File.Exists(targetPath)) throw new ReplacePathException("not_found");
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            var recoveryBackupPath = CreateReplaceBackupPath(targetPath);
+            File.Replace(temporaryPath, targetPath, destinationBackupFileName: recoveryBackupPath, ignoreMetadataErrors: true);
+            return recoveryBackupPath;
+        }
+        File.Move(temporaryPath, targetPath, overwrite: true);
+        return null;
     }
 }

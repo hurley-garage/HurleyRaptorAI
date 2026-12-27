@@ -30,7 +30,7 @@ Raptor is not LP itself. It is one environment in which LP is being developed, e
 In LP, Heart, Brain, and Nervous System are conceptual lenses borrowed from human collaboration—not a claim that Raptor is split into three independent software modules:
 
 - **Heart (Human Purpose & Judgment — In Use):** People direct priorities, provide context, exercise judgment, and approve consequential decisions.
-- **Brain (Memory & State — In Use, Planned / In Progress):** Persistent artifacts under `Brain/` accumulate run history, reviews, validations, and audits. Lane-level `queue.json` and `status_report.md` files provide a foundation for tracking work across stops. Manager-owned runtime tracking, cross-lane reconciliation, and reliable restart/resume remain under active development and verification.
+- **Brain (Memory & State — In Use, Observed):** Persistent artifacts under `Brain/` accumulate run history, reviews, validations, and audits. Human-directed Manager-owned updates to queues and status reports, including persistent queue state across a restart, have been observed in LPFastFix. Automatic restart/resume, automatic reconciliation and cross-lane continuity remain under development.
 - **Nervous System (Backchannel — Exists, Observed):** The backchannel provides communication and coordination pathways through which specialists exchange work and record workflow activity. Particular routing and workflow progression behaviors have been observed; comprehensive synchronization and recovery behavior are not yet established.
 
 ## Good Stewardship

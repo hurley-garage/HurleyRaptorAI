@@ -19,3 +19,5 @@ These entries are not mandatory execution instructions. Their usefulness and app
 ## Ongoing Discoveries
 - Add meaningful observations as they arise. Distinguish observed behavior from ideas and hypotheses where appropriate.
 - Use Good Stewardship and KISS. Preserve what may be valuable without prematurely deciding how every discovery must be used.
+
+When humans or external AI collaborators repeatedly perform runtime verification, evidence collection or coordination, recognize opportunities to transfer those responsibilities to the appropriate Raptor specialists. Preserve human judgment without requiring humans to carry the machinery.
