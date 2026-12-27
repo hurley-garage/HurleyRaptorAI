@@ -35,4 +35,6 @@ public sealed class AgentIdentityConfig
     public string Focus { get; set; } = "Main Agent";
     public string? CurrentArtifact { get; set; }
     public string? ActiveDirectory { get; set; } = "Brain/Experiments";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? QueuePath { get; set; }
 }

@@ -79,3 +79,9 @@ Runtime validation demonstrated invalid-route rejection, exact-name routing, loc
 
 See [Q-022 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_Completion.md).
 
+
+## Q-023 — Targeted queue transitions
+
+Ten controlled runtime tests passed, followed by independent code reviews and CMH acceptance. Scotty2 then completed Q-023 using the new queue_transition capability and reconciled the status report without manually reconstructing the authoritative queue.
+
+See [Q-023 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_Completion.md) and [runtime validation](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_RuntimeValidation.md).

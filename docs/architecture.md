@@ -97,3 +97,9 @@ Success permits continuation only within existing authorization. Failures do not
 Unresolved nonblank routing destinations are rejected before local execution, with best-effort feedback and no automatic retry.
 
 Existing peer resolution remains unchanged. Manager orientation includes the workspace configuration for specialist discovery. Configured membership does not guarantee runtime availability.
+
+### Q-023 — Targeted queue transitions
+
+The queue_transition command uses an optional agent-configured QueuePath, exact item identity, expected status and permitted status transitions. It changes only status and an optional next_action while preserving unrelated JSON data semantically.
+
+Existing safe replacement machinery is shared with replace_file. Process-local per-path locking serializes those operations. Uncontrolled writers, authorization enforcement and guaranteed feedback delivery remain outside this guarantee.

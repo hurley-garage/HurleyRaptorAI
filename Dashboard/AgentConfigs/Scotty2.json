@@ -1,5 +1,6 @@
 {
   "Agent": {
+        "QueuePath": "Brain/LPFastFix_Pipeline/queue.json",
     "Name": "Scotty2",
     "Designation": "AI-9",
     "Focus": "Manager",

@@ -81,3 +81,11 @@ Distinguish configured membership, resolved destinations, queued commands and co
 Preserve existing routing compatibility without introducing new mapping mechanisms prematurely.
 
 Repeated malformed full-document queue replacements demonstrate the need for targeted queue transitions under Q-023.
+
+## Q-023 — Targeted intent and bounded implementation
+
+Prefer small targeted commands over agent-generated complete documents for routine state transitions. Preserve one authoritative source of truth and reuse existing persistence machinery.
+
+Distinguish genuine review blockers from runtime verification requirements and deferred capabilities. Move to controlled testing when further speculative review no longer provides value.
+
+Validate configuration inheritance when introducing dynamic specialists. Successful persistence does not establish authorization or guaranteed delivery.

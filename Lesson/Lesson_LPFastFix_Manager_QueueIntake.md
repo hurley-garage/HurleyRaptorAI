@@ -23,3 +23,22 @@ When issuing a command, put the opening command marker on the very first line. T
 Before emitting the command, validate the complete command JSON as a whole. Confirm that the top-level `command` field is present and exactly identifies the supported operation, that `payload` is an object, that `payload.path` is the intended root-relative path, and that `payload.content` is a valid JSON string containing the complete replacement file. Also verify that quotes, escaping, commas, braces, and all existing queue items are intact. A command that merely looks like JSON, omits the recognized command field, or contains an incomplete or malformed payload will not execute.
 
 Do not append to a JSON queue. Distinguish a proposed change from confirmed persistence: wait for explicit confirmation that the replacement was saved before reporting success.
+
+<!-- q023-queue-transition -->
+## Targeted queue transitions
+
+Use queue_transition when changing the status of an existing queue item. The queue path is supplied by agent configuration, not by the command.
+
+Payload fields:
+- item_id: exact existing queue ID.
+- expected_status: current status from the authoritative queue.
+- new_status: authorized destination status.
+- next_action: optional nonblank replacement text. Omit to preserve the existing value.
+
+Supported transitions are BACKLOG to IN_PROGRESS, IN_PROGRESS to COMPLETED, and READY_FOR_STAGE_1 to IN_PROGRESS with appropriate human direction.
+
+Wait for confirmed persistence. Never automatically retry a failed transition.
+
+For adding new items, retain the existing complete-document queue intake procedure. For status reports, retain the existing reconciliation procedure.
+
+Technical transition validity is not human authorization.

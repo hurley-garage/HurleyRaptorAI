@@ -1,4 +1,6 @@
 using System.IO;
+using System.Collections.Concurrent;
+using System.Text.Json.Nodes;
 using System.Linq;
 using System.Text.Json;
 using System.Text;
@@ -150,6 +152,10 @@ public sealed class AgentBackchannelCommandHandler
         {
             case "replace_file":
                 await HandleReplaceFileCommandAsync(rootDir, cmd);
+                break;
+
+            case "queue_transition":
+                await HandleQueueTransitionCommandAsync(rootDir, cmd);
                 break;
 
             case "append_file":
@@ -615,6 +621,9 @@ public sealed class AgentBackchannelCommandHandler
 
     private static string FormatLocalExecutionLog(BackchannelCommand cmd, string agentName)
     {
+        if (string.Equals(cmd.Command, "queue_transition", StringComparison.OrdinalIgnoreCase))
+            return $"Executing [queue_transition] on {agentName}: payload=<redacted>";
+
         if (!string.Equals(cmd.Command, "replace_file", StringComparison.OrdinalIgnoreCase))
             return $"Executing [{cmd.Command}] on {agentName}: {cmd}";
 
@@ -706,101 +715,190 @@ public sealed class AgentBackchannelCommandHandler
         await TrySendReplaceAcknowledgmentAsync(failureMessage);
     }
 
-    private async Task HandleReplaceFileCommandAsync(string rootDir, BackchannelCommand cmd)
-    {
-        const string logTag = "REPLACE_FILE";
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> ReplacementLocks =
+        new(StringComparer.OrdinalIgnoreCase);
 
-        ReplaceTarget? target = null;
+    private static readonly IReadOnlySet<string> QueueStatuses =
+        new HashSet<string>(StringComparer.Ordinal)
+        {
+            "BACKLOG",
+            "IN_PROGRESS",
+            "READY_FOR_STAGE_1",
+            "COMPLETED"
+        };
+
+    private static readonly IReadOnlySet<(string From, string To)> PermittedQueueTransitions =
+        new HashSet<(string From, string To)>
+        {
+            ("BACKLOG", "IN_PROGRESS"),
+            ("IN_PROGRESS", "COMPLETED"),
+            ("READY_FOR_STAGE_1", "IN_PROGRESS")
+        };
+
+    private sealed record QueueTransitionRequest(
+        string ItemId,
+        string ExpectedStatus,
+        string NewStatus,
+        bool HasNextAction,
+        string? NextAction);
+
+    private sealed record ReplacementResult(
+        bool Succeeded,
+        string Code,
+        bool RecoveryArtifactRetained,
+        bool CleanupFailure = false);
+
+    private sealed class QueueTransitionException : Exception
+    {
+        public QueueTransitionException(string code)
+            : base(code)
+        {
+            Code = code;
+        }
+
+        public string Code { get; }
+    }
+
+    private static string CanonicalReplacementLockKey(string fullPath)
+    {
+        var canonicalPath = Path.GetFullPath(fullPath)
+            .TrimEnd(
+                Path.DirectorySeparatorChar,
+                Path.AltDirectorySeparatorChar);
+
+        return canonicalPath.ToUpperInvariant();
+    }
+
+    private static SemaphoreSlim GetReplacementLock(string fullPath)
+    {
+        var key = CanonicalReplacementLockKey(fullPath);
+
+        return ReplacementLocks.GetOrAdd(
+            key,
+            static _ => new SemaphoreSlim(1, 1));
+    }
+
+    private ReplacementResult ReplaceExistingFileCore(
+        string rootDir,
+        ReplaceTarget target,
+        string content,
+        bool validateJsonSyntax)
+    {
         string? temporaryPath = null;
         var replacementStarted = false;
-        string? failureCode = null;
+        var failureCode = (string?)null;
+        var recoveryArtifactRetained = false;
+        var cleanupFailure = false;
 
         try
         {
-            if (cmd.Payload is null ||
-                cmd.Payload.Value.ValueKind != JsonValueKind.Object ||
-                !cmd.Payload.Value.TryGetProperty("path", out var pathEl) ||
-                pathEl.ValueKind != JsonValueKind.String ||
-                !cmd.Payload.Value.TryGetProperty("content", out var contentEl) ||
-                contentEl.ValueKind != JsonValueKind.String)
+            // Ordinary replace_file keeps its existing syntax-only JSON validation.
+            // queue_transition enters with already validated generated JSON.
+            if (validateJsonSyntax &&
+                string.Equals(
+                    Path.GetExtension(target.FullPath),
+                    ".json",
+                    StringComparison.OrdinalIgnoreCase))
             {
-                failureCode = "invalid_payload";
-            }
-            else
-            {
-                var requestedPath = pathEl.GetString();
-                var content = contentEl.GetString();
-
-                if (string.IsNullOrWhiteSpace(requestedPath) || content is null)
+                try
                 {
-                    failureCode = "invalid_payload";
+                    using var parsed = JsonDocument.Parse(content);
                 }
-                else
+                catch (JsonException)
                 {
-                    target = ResolveReplaceTarget(rootDir, requestedPath);
+                    failureCode = "invalid_json";
+                }
+            }
 
-                    if (string.Equals(
-                            Path.GetExtension(target.FullPath),
-                            ".json",
-                            StringComparison.OrdinalIgnoreCase))
+            if (failureCode is null)
+            {
+                temporaryPath = CreateReplaceTemporaryPath(target);
+
+                // Preserve the original synchronous write and disk flush.
+                using (var stream = new FileStream(
+                    temporaryPath,
+                    FileMode.CreateNew,
+                    FileAccess.Write,
+                    FileShare.None,
+                    4096,
+                    FileOptions.SequentialScan))
+                {
+                    using var writer = new StreamWriter(
+                        stream,
+                        new UTF8Encoding(false),
+                        4096,
+                        leaveOpen: true);
+
+                    writer.Write(content);
+                    writer.Flush();
+                    stream.Flush(flushToDisk: true);
+                }
+
+                ValidateTemporaryPath(
+                    rootDir,
+                    target,
+                    temporaryPath);
+
+                // Preserve the existing recovery boundary. Once replacement
+                // starts, a later failure retains the staged temporary file.
+                replacementStarted = true;
+
+                string? recoveryBackupPath;
+
+                try
+                {
+                    recoveryBackupPath =
+                        AtomicReplaceExistingFile(
+                            temporaryPath,
+                            target.FullPath);
+                }
+                catch (ReplacePathException ex)
+                {
+                    failureCode = ex.Code;
+                    recoveryArtifactRetained = true;
+                    recoveryBackupPath = null;
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    failureCode = "not_found";
+                    recoveryArtifactRetained = true;
+                    recoveryBackupPath = null;
+                }
+                catch (FileNotFoundException)
+                {
+                    failureCode = "not_found";
+                    recoveryArtifactRetained = true;
+                    recoveryBackupPath = null;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    failureCode = "access_denied";
+                    recoveryArtifactRetained = true;
+                    recoveryBackupPath = null;
+                }
+                catch (IOException)
+                {
+                    failureCode = "replace_failed";
+                    recoveryArtifactRetained = true;
+                    recoveryBackupPath = null;
+                }
+
+                if (failureCode is null)
+                {
+                    // File.Replace/File.Move consumed the temporary path.
+                    temporaryPath = null;
+
+                    // Preserve existing backup cleanup behavior. Cleanup failure
+                    // does not change a completed replacement into a failure.
+                    if (!string.IsNullOrWhiteSpace(recoveryBackupPath))
                     {
                         try
                         {
-                            using var _ = JsonDocument.Parse(content);
+                            if (File.Exists(recoveryBackupPath))
+                                File.Delete(recoveryBackupPath);
                         }
-                        catch (JsonException)
+                        catch
                         {
-                            failureCode = "invalid_json";
-                        }
-                    }
-
-                    if (failureCode is null)
-                    {
-                        temporaryPath = CreateReplaceTemporaryPath(target);
-
-                        using (var stream = new FileStream(
-                            temporaryPath,
-                            FileMode.CreateNew,
-                            FileAccess.Write,
-                            FileShare.None,
-                            4096,
-                            FileOptions.SequentialScan))
-                        {
-                            using var writer = new StreamWriter(
-                                stream,
-                                new UTF8Encoding(false),
-                                4096,
-                                leaveOpen: true);
-
-                            writer.Write(content);
-                            writer.Flush();
-                            stream.Flush(flushToDisk: true);
-                        }
-
-                        ValidateTemporaryPath(rootDir, target, temporaryPath);
-
-                        // Preserve Q-013 recovery behavior. Once replacement has
-                        // started, a later replacement failure retains the staged
-                        // temporary file for recovery inspection.
-                        replacementStarted = true;
-
-                        var recoveryBackupPath =
-                            AtomicReplaceExistingFile(temporaryPath, target.FullPath);
-
-                        // The atomic operation consumed the temporary path.
-                        temporaryPath = null;
-
-                        // Preserve the existing backup-cleanup behavior unchanged.
-                        if (!string.IsNullOrWhiteSpace(recoveryBackupPath))
-                        {
-                            try
-                            {
-                                if (File.Exists(recoveryBackupPath))
-                                    File.Delete(recoveryBackupPath);
-                            }
-                            catch (Exception)
-                            {
-                            }
                         }
                     }
                 }
@@ -825,40 +923,169 @@ public sealed class AgentBackchannelCommandHandler
         catch (IOException)
         {
             failureCode = "replace_failed";
+            recoveryArtifactRetained = replacementStarted;
         }
-        catch (Exception)
+        catch (JsonException)
+        {
+            failureCode = "invalid_json";
+        }
+        catch
         {
             failureCode = "replace_failed";
+            recoveryArtifactRetained = replacementStarted;
         }
         finally
         {
-            // Preserve the existing Q-013 cleanup boundary exactly:
-            // - before replacement starts, remove an unused temporary file;
-            // - after replacement starts, retain the staged file on failure.
-            if (!replacementStarted && !string.IsNullOrWhiteSpace(temporaryPath))
+            // Preserve the existing cleanup boundary. Capture, rather than log,
+            // cleanup failure so callers can log after releasing their lock.
+            if (!replacementStarted &&
+                !string.IsNullOrWhiteSpace(temporaryPath))
             {
                 try
                 {
                     if (File.Exists(temporaryPath))
                         File.Delete(temporaryPath);
                 }
-                catch (Exception)
+                catch
                 {
-                    await TryLogReplaceFeedbackAsync(
-                        logTag,
-                        $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': " +
-                        "temp_cleanup_failed.");
+                    cleanupFailure = true;
                 }
             }
         }
 
-        // Failure feedback is intentionally after finally cleanup handling.
-        // It contains only the established classification, never exception details.
-        if (failureCode is not null)
+        return new ReplacementResult(
+            Succeeded: failureCode is null,
+            Code: failureCode ?? "replaced",
+            RecoveryArtifactRetained: recoveryArtifactRetained,
+            CleanupFailure: cleanupFailure);
+    }
+
+    private async Task HandleReplaceFileCommandAsync(
+        string rootDir,
+        BackchannelCommand cmd)
+    {
+        const string logTag = "REPLACE_FILE";
+
+        ReplaceTarget? target = null;
+        SemaphoreSlim? replacementLock = null;
+        var lockHeld = false;
+        ReplacementResult result;
+
+        try
+        {
+            if (cmd.Payload is null ||
+                cmd.Payload.Value.ValueKind != JsonValueKind.Object ||
+                !cmd.Payload.Value.TryGetProperty(
+                    "path",
+                    out var pathElement) ||
+                pathElement.ValueKind != JsonValueKind.String ||
+                !cmd.Payload.Value.TryGetProperty(
+                    "content",
+                    out var contentElement) ||
+                contentElement.ValueKind != JsonValueKind.String)
+            {
+                result = new ReplacementResult(
+                    false,
+                    "invalid_payload",
+                    false);
+            }
+            else
+            {
+                var requestedPath = pathElement.GetString();
+                var content = contentElement.GetString();
+
+                if (string.IsNullOrWhiteSpace(requestedPath) ||
+                    content is null)
+                {
+                    result = new ReplacementResult(
+                        false,
+                        "invalid_payload",
+                        false);
+                }
+                else
+                {
+                    target = ResolveReplaceTarget(
+                        rootDir,
+                        requestedPath);
+
+                    replacementLock =
+                        GetReplacementLock(target.FullPath);
+
+                    await replacementLock.WaitAsync();
+                    lockHeld = true;
+
+                    // validateJsonSyntax=true preserves ordinary replace_file
+                    // JSON validation exactly as before.
+                    result = ReplaceExistingFileCore(
+                        rootDir,
+                        target,
+                        content,
+                        validateJsonSyntax: true);
+                }
+            }
+        }
+        catch (ReplacePathException ex)
+        {
+            result = new ReplacementResult(
+                false,
+                ex.Code,
+                false);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            result = new ReplacementResult(
+                false,
+                "not_found",
+                false);
+        }
+        catch (FileNotFoundException)
+        {
+            result = new ReplacementResult(
+                false,
+                "not_found",
+                false);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            result = new ReplacementResult(
+                false,
+                "access_denied",
+                false);
+        }
+        catch (IOException)
+        {
+            result = new ReplacementResult(
+                false,
+                "replace_failed",
+                false);
+        }
+        catch
+        {
+            result = new ReplacementResult(
+                false,
+                "replace_failed",
+                false);
+        }
+        finally
+        {
+            if (lockHeld)
+                replacementLock!.Release();
+        }
+
+        // All ordinary replace_file feedback occurs after lock release.
+        if (result.CleanupFailure)
+        {
+            await TryLogReplaceFeedbackAsync(
+                "REPLACE_FILE",
+                $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': " +
+                "temp_cleanup_failed.");
+        }
+        if (!result.Succeeded)
         {
             await ReportReplaceFailureAsync(
                 target?.RelativePath ?? "<unresolved>",
-                failureCode);
+                result.Code);
+
             return;
         }
 
@@ -871,8 +1098,442 @@ public sealed class AgentBackchannelCommandHandler
             logTag,
             $"Replaced '{target.RelativePath}' successfully.");
 
-        await TrySendReplaceAcknowledgmentAsync(successMessage);
+        await TrySendReplaceAcknowledgmentAsync(
+            successMessage);
     }
+
+    private ReplaceTarget ResolveConfiguredQueueTarget(
+        string rootDir,
+        string? configuredQueuePath)
+    {
+        if (string.IsNullOrWhiteSpace(configuredQueuePath))
+            throw new QueueTransitionException(
+                "queue_not_configured");
+
+        var normalized = configuredQueuePath
+            .Replace('\\', '/')
+            .Trim();
+
+        if (Path.IsPathRooted(normalized) ||
+            Path.IsPathFullyQualified(normalized) ||
+            Regex.IsMatch(
+                normalized,
+                @"^[A-Za-z]:",
+                RegexOptions.CultureInvariant))
+        {
+            throw new QueueTransitionException(
+                "queue_path_denied");
+        }
+
+        var target = ResolveReplaceTarget(
+            rootDir,
+            normalized);
+
+        if (!string.Equals(
+                Path.GetExtension(target.FullPath),
+                ".json",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            throw new QueueTransitionException(
+                "queue_path_denied");
+        }
+
+        return target;
+    }
+
+    private static void RejectDuplicateProperties(
+        JsonElement element)
+    {
+        switch (element.ValueKind)
+        {
+            case JsonValueKind.Object:
+            {
+                var names = new HashSet<string>(
+                    StringComparer.Ordinal);
+
+                foreach (var property in element.EnumerateObject())
+                {
+                    if (!names.Add(property.Name))
+                        throw new QueueTransitionException(
+                            "duplicate_property");
+
+                    RejectDuplicateProperties(property.Value);
+                }
+
+                break;
+            }
+
+            case JsonValueKind.Array:
+                foreach (var child in element.EnumerateArray())
+                    RejectDuplicateProperties(child);
+                break;
+        }
+    }
+
+    private static QueueTransitionRequest ParseQueueTransitionRequest(
+        BackchannelCommand cmd)
+    {
+        if (!cmd.Payload.HasValue ||
+            cmd.Payload.Value.ValueKind != JsonValueKind.Object)
+        {
+            throw new QueueTransitionException(
+                "invalid_payload");
+        }
+
+        var payload = cmd.Payload.Value;
+
+        RejectDuplicateProperties(payload);
+
+        static string ReadRequiredString(
+            JsonElement objectElement,
+            string propertyName)
+        {
+            if (!objectElement.TryGetProperty(
+                    propertyName,
+                    out var value) ||
+                value.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(value.GetString()))
+            {
+                throw new QueueTransitionException(
+                    "invalid_payload");
+            }
+
+            return value.GetString()!;
+        }
+
+        var itemId = ReadRequiredString(
+            payload,
+            "item_id");
+
+        var expectedStatus = ReadRequiredString(
+            payload,
+            "expected_status");
+
+        var newStatus = ReadRequiredString(
+            payload,
+            "new_status");
+
+        var hasNextAction =
+            payload.TryGetProperty(
+                "next_action",
+                out var nextActionElement);
+
+        string? nextAction = null;
+
+        if (hasNextAction)
+        {
+            // Omission preserves the existing value. Explicit null is rejected.
+            if (nextActionElement.ValueKind != JsonValueKind.String ||
+                string.IsNullOrWhiteSpace(
+                    nextActionElement.GetString()))
+            {
+                throw new QueueTransitionException(
+                    "invalid_next_action");
+            }
+
+            nextAction = nextActionElement.GetString();
+        }
+
+        foreach (var property in payload.EnumerateObject())
+        {
+            if (!property.Name.Equals(
+                    "item_id",
+                    StringComparison.Ordinal) &&
+                !property.Name.Equals(
+                    "expected_status",
+                    StringComparison.Ordinal) &&
+                !property.Name.Equals(
+                    "new_status",
+                    StringComparison.Ordinal) &&
+                !property.Name.Equals(
+                    "next_action",
+                    StringComparison.Ordinal))
+            {
+                throw new QueueTransitionException(
+                    "unsupported_payload_field");
+            }
+        }
+
+        return new QueueTransitionRequest(
+            itemId,
+            expectedStatus,
+            newStatus,
+            hasNextAction,
+            nextAction);
+    }
+
+    private static void ValidateQueueTransitionPolicy(
+        QueueTransitionRequest request)
+    {
+        if (!QueueStatuses.Contains(
+                request.ExpectedStatus) ||
+            !QueueStatuses.Contains(
+                request.NewStatus))
+        {
+            throw new QueueTransitionException(
+                "invalid_status");
+        }
+
+        if (!PermittedQueueTransitions.Contains(
+                (request.ExpectedStatus,
+                 request.NewStatus)))
+        {
+            throw new QueueTransitionException(
+                "invalid_transition");
+        }
+    }
+
+    private static void ValidateUniqueIdsAndMutate(
+        JsonObject root,
+        QueueTransitionRequest request)
+    {
+        if (!root.TryGetPropertyValue(
+                "items",
+                out var itemsNode) ||
+            itemsNode is not JsonArray items)
+        {
+            throw new QueueTransitionException(
+                "invalid_queue_shape");
+        }
+
+        var ids = new HashSet<string>(
+            StringComparer.Ordinal);
+
+        JsonObject? target = null;
+
+        foreach (var itemNode in items)
+        {
+            if (itemNode is not JsonObject item)
+                throw new QueueTransitionException(
+                    "invalid_queue_item");
+
+            if (!item.TryGetPropertyValue(
+                    "id",
+                    out var idNode) ||
+                idNode is not JsonValue idValue ||
+                !idValue.TryGetValue<string>(
+                    out var itemId) ||
+                string.IsNullOrWhiteSpace(itemId))
+            {
+                throw new QueueTransitionException(
+                    "invalid_queue_item");
+            }
+
+            if (!item.TryGetPropertyValue("status", out var otherStatusNode) ||
+                otherStatusNode is not JsonValue otherStatusValue ||
+                !otherStatusValue.TryGetValue<string>(out var otherStatus) ||
+                string.IsNullOrWhiteSpace(otherStatus))
+            {
+                throw new QueueTransitionException("invalid_queue_item");
+            }
+
+            if (!ids.Add(itemId))
+                throw new QueueTransitionException(
+                    "duplicate_item_id");
+
+            if (string.Equals(
+                    itemId,
+                    request.ItemId,
+                    StringComparison.Ordinal))
+            {
+                if (target != null)
+                    throw new QueueTransitionException(
+                        "ambiguous_item_id");
+
+                target = item;
+            }
+        }
+
+        if (target == null)
+            throw new QueueTransitionException(
+                "item_not_found");
+
+        if (!target.TryGetPropertyValue(
+                "status",
+                out var statusNode) ||
+            statusNode is not JsonValue statusValue ||
+            !statusValue.TryGetValue<string>(
+                out var currentStatus))
+        {
+            throw new QueueTransitionException(
+                "invalid_queue_item");
+        }
+
+        if (!QueueStatuses.Contains(currentStatus))
+            throw new QueueTransitionException(
+                "invalid_status");
+
+        if (!string.Equals(
+                currentStatus,
+                request.ExpectedStatus,
+                StringComparison.Ordinal))
+        {
+            throw new QueueTransitionException(
+                "source_status_mismatch");
+        }
+
+        // Only these two properties can be changed.
+        target["status"] = request.NewStatus;
+
+        if (request.HasNextAction)
+            target["next_action"] = request.NextAction;
+    }
+
+    private async Task ReportQueueTransitionResultAsync(
+        string relativePath,
+        string code,
+        bool succeeded,
+        bool recoveryArtifactRetained)
+    {
+        var message = succeeded
+            ? $"queue_transition for '{relativePath}' completed: {code}. " +
+              "Continue only with your next action under the existing authorization; " +
+              "this acknowledgment grants no new authorization."
+            : $"queue_transition failed for '{relativePath}': {code}. " +
+              "No automatic retry was performed.";
+
+        if (recoveryArtifactRetained)
+            message += " Replacement started; inspect any retained recovery artifacts.";
+
+        await TryLogReplaceFeedbackAsync(
+            "QUEUE_TRANSITION",
+            $"{relativePath}: code={code}; succeeded={succeeded}; recovery={recoveryArtifactRetained}.");
+        await TrySendReplaceAcknowledgmentAsync(message);
+    }
+
+    private async Task HandleQueueTransitionCommandAsync(
+        string rootDir,
+        BackchannelCommand cmd)
+    {
+        ReplaceTarget? target = null;
+        SemaphoreSlim? replacementLock = null;
+        var lockHeld = false;
+
+        var succeeded = false;
+        var resultCode = "replace_failed";
+        var recoveryArtifactRetained = false;
+        var replacementCleanupFailure = false;
+
+        try
+        {
+            var request = ParseQueueTransitionRequest(cmd);
+
+            // Status vocabulary and transition policy are checked before file
+            // reading and before any mutation.
+            ValidateQueueTransitionPolicy(request);
+
+            target = ResolveConfiguredQueueTarget(
+                rootDir,
+                _agentEngine.Settings.Agent?.QueuePath);
+
+            replacementLock =
+                GetReplacementLock(target.FullPath);
+
+            await replacementLock.WaitAsync();
+            lockHeld = true;
+
+            var originalJson =
+                File.ReadAllText(target.FullPath);
+
+            using (var document =
+                JsonDocument.Parse(originalJson))
+            {
+                RejectDuplicateProperties(
+                    document.RootElement);
+            }
+
+            var root =
+                JsonNode.Parse(originalJson) as JsonObject
+                ?? throw new QueueTransitionException(
+                    "invalid_queue_shape");
+
+            ValidateUniqueIdsAndMutate(
+                root,
+                request);
+
+            var replacementJson =
+                root.ToJsonString(new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                });
+
+            // Validate generated JSON before replacement. This also confirms that
+            // the generated document has no duplicate properties.
+            using (var generated =
+                JsonDocument.Parse(replacementJson))
+            {
+                RejectDuplicateProperties(
+                    generated.RootElement);
+            }
+
+            // The generated document is already parsed/validated. Passing false
+            // keeps ordinary replace_file's syntax-validation behavior separate.
+            var replacement =
+                ReplaceExistingFileCore(
+                    rootDir,
+                    target,
+                    replacementJson,
+                    validateJsonSyntax: false);
+
+            succeeded = replacement.Succeeded;
+            resultCode = replacement.Code;
+            recoveryArtifactRetained =
+                replacement.RecoveryArtifactRetained;
+            replacementCleanupFailure = replacement.CleanupFailure;
+        }
+        catch (QueueTransitionException ex)
+        {
+            resultCode = ex.Code;
+        }
+        catch (JsonException)
+        {
+            resultCode = "invalid_json";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            resultCode = "access_denied";
+        }
+        catch (FileNotFoundException)
+        {
+            resultCode = "not_found";
+        }
+        catch (DirectoryNotFoundException)
+        {
+            resultCode = "not_found";
+        }
+        catch (ReplacePathException ex)
+        {
+            resultCode = ex.Code;
+        }
+        catch (IOException)
+        {
+            resultCode = "replace_failed";
+        }
+        catch
+        {
+            resultCode = "malformed_dom";
+        }
+        finally
+        {
+            if (lockHeld)
+                replacementLock!.Release();
+        }
+
+        // Feedback is outside the lock.
+        if (replacementCleanupFailure)
+        {
+            await TryLogReplaceFeedbackAsync(
+                "QUEUE_TRANSITION",
+                $"Cleanup failed for '{target?.RelativePath ?? "<unresolved>"}': " +
+                "temp_cleanup_failed.");
+        }
+        await ReportQueueTransitionResultAsync(
+            target?.RelativePath ?? "<unresolved>",
+            resultCode,
+            succeeded,
+            recoveryArtifactRetained);
+    }
+
     private sealed record ReplaceTarget(string FullPath, string RelativePath, string ParentDirectory);
     private sealed class ReplacePathException : IOException { public ReplacePathException(string code) : base(code) { Code = code; } public string Code { get; } }
 
