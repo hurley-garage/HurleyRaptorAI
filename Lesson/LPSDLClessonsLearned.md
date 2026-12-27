@@ -51,3 +51,13 @@ Refine working lessons through observed failures, validate corrections, and prom
 Use exact agent names for specialist routing and attachment objects containing path properties. Distinguish command submission from confirmed persistence.
 
 Q-015 demonstrated supervised specialist collaboration, Manager startup presentation and status-report reconciliation without application code changes. Automatic reconciliation remains future work.
+
+## Q-020 — Complete supervised lifecycle
+
+Demonstrated conversational intake, human authorization, specialist collaboration, independent validation, acceptance, completion and status reconciliation.
+
+Human judgment is intentional. Human intervention required to keep the machinery running is fallout.
+
+Distinguish dispatch from delivery, persistence from notification, and specialist evidence from self-reported claims. Preserve failed attempts and their corrections.
+
+The supervised lifecycle is our baseline, not proof of autonomous continuity. Q-026 tracks repeated good-path validation after relevant fallout is resolved.
