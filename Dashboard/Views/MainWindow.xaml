@@ -202,8 +202,8 @@
                 <TextBlock Text="Danielle Hurley" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,30"/>
 
                 <TextBlock Text="AI Collaborators &amp; Co-Pilots" FontSize="18" Foreground="Gray" HorizontalAlignment="Center"/>
+                <TextBlock Text="ChatGPT my #1" FontSize="24" FontWeight="Bold" Foreground="#10A37F" HorizontalAlignment="Center" Margin="0,5,0,10"/>
                 <TextBlock Text="Gemini" FontSize="24" FontWeight="Bold" Foreground="#4285F4" HorizontalAlignment="Center" Margin="0,5,0,10"/>
-                <TextBlock Text="ChatGPT" FontSize="24" FontWeight="Bold" Foreground="#10A37F" HorizontalAlignment="Center" Margin="0,5,0,10"/>
                 <TextBlock Text="Claude" FontSize="24" FontWeight="Bold" Foreground="#D97706" HorizontalAlignment="Center" Margin="0,5,0,50"/>
 
                 <TextBlock Text="Emotional Support &amp; Co-Pilots" FontSize="18" Foreground="Gray" HorizontalAlignment="Center"/>
