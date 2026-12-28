@@ -104,3 +104,18 @@ behavior through reusable lessons without application code changes.
 Restarting preserves files but does not automatically restore working
 context. Authoritative queue retrieval and reconciliation still
 require attention.
+
+## Q-002 — Supervised restart/resume
+
+A persisted checkpoint can restore working context after restart
+without reconstructing the previous conversation.
+
+Recover confirmed work, pending actions, evidence and blockers.
+Require fresh human authorization before continuing.
+
+Manual checkpoint recovery does not prove automatic recovery of
+interrupted commands.
+
+Authoritative queue retrieval through REQUEST_FILE repeatedly failed.
+Human attachment resolved reconciliation. Preserve self-routing
+restrictions and investigate the retrieval failure independently.

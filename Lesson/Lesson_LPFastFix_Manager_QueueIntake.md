@@ -42,3 +42,19 @@ Wait for confirmed persistence. Never automatically retry a failed transition.
 For adding new items, retain the existing complete-document queue intake procedure. For status reports, retain the existing reconciliation procedure.
 
 Technical transition validity is not human authorization.
+
+<!-- q002-restart-resume -->
+## Supervised restart/resume
+
+- Before interrupting active work, save an item-specific resume
+  checkpoint containing the last confirmed action, pending action,
+  evidence paths, destination, blockers and authorization boundaries.
+- After restart, reconcile the supplied checkpoint against the
+  authoritative queue. Do not infer progress from intended actions.
+- Use complete repository-relative attachment paths. Reusable lessons
+  reside under Lesson/, not Brain/Lesson/.
+- Present the recovered state and await fresh human authorization.
+  Never blindly retry an unfinished or unconfirmed operation.
+- Manually supplied checkpoint recovery does not establish automatic
+  recovery of interrupted commands. Confirm persistence and delivery
+  separately.
