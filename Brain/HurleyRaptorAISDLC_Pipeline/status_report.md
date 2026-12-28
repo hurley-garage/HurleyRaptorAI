@@ -24,6 +24,7 @@
 | Q-040 | P2 | Investigate GUI responsiveness under heavy concurrent LLM activity. Evaluate dispatcher/threading behavior; root cause is not yet confirmed. | Origin: human. Future investigation; do not start during backlog intake |
 | Q-041 | P3 | Design configurable lifecycle/connectivity hooks with human-readable greetings, verified delivery and failure feedback. | Origin: human. Future design investigation; do not start during backlog intake |
 | Q-042 | P2 | Provide a read-only backchannel API for reliable current date, time, time zone and appropriate runtime information. Evaluate additional safe computer-information capabilities as needed. | Origin: human. Future investigation; define and assess read-only runtime-information capabilities without implementation during intake |
+| Q-044 | P2 | Independently audit the Living Process by evaluating expected versus observed behavior, recurring fallout, human intervention, evidence reuse, unnecessary work and learning opportunities. | Origin: human. Future independent audit; consider Wolff as responsible auditor without introducing a mandatory workflow gate |
 
 ## Deferred
 | ID | Priority | Summary | Next Action |

@@ -81,6 +81,16 @@
       "run_dir": "",
       "summary": "Provide a read-only backchannel API for reliable current date, time, time zone and appropriate runtime information. Evaluate additional safe computer-information capabilities as needed.",
       "next_action": "Future investigation; define and assess read-only runtime-information capabilities without implementation during intake"
+    },
+    {
+      "id": "Q-044",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "source": "human",
+      "target_lane": "HurleyRaptorAISDLC",
+      "run_dir": "",
+      "summary": "Independently audit the Living Process by evaluating expected versus observed behavior, recurring fallout, human intervention, evidence reuse, unnecessary work and learning opportunities.",
+      "next_action": "Future independent audit; consider Wolff as responsible auditor without introducing a mandatory workflow gate"
     }
   ]
 }

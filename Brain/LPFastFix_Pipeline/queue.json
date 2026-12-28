@@ -235,12 +235,12 @@
     {
       "id": "Q-035",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "IN_PROGRESS",
       "source": "human",
       "target_lane": "LPFastFix",
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Define and load workspace workflow metadata to support simple human instructions",
-      "next_action": "Define and load workspace workflow metadata to support simple human instructions in support of Q-034"
+      "next_action": "PAUSED \u2014 checkpoint: Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-035_ResumeCheckpoint.md \u2014 resume by revalidating state and obtaining fresh human direction."
     },
     {
       "id": "Q-036",
@@ -281,6 +281,26 @@
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Validate shared cross-workspace access",
       "next_action": "Design and validate shared cross-workspace access controls and evidence boundaries after the required extension prerequisites are established"
+    },
+    {
+      "id": "Q-043",
+      "priority": "P2",
+      "status": "COMPLETED",
+      "source": "human",
+      "target_lane": "LPFastFix",
+      "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+      "summary": "Develop a concise, standalone Living Process evidence briefing for independent human and AI reviewers, supported by existing receipts and logs",
+      "next_action": "Human accepted the Q-043 independent-review briefing, including its documented evidence limitations. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-043_EvidenceBriefing.md."
+    },
+    {
+      "id": "Q-045",
+      "priority": "P1",
+      "status": "COMPLETED",
+      "source": "human",
+      "target_lane": "LPFastFix",
+      "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+      "summary": "Define reusable agent focus, process role, job-specific responsibilities, acceptance criteria and evidence handoff contracts using existing configurations, jobs, lessons and workflow metadata",
+      "next_action": "Human accepted Q-045, including the shared foundational lesson and supervised Pin It result. Human-applied lesson corrections are recorded; pending fresh-session validation remains follow-up. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-045_Design.md, Lesson/Lesson_LivingProcess_Foundation.md, and Brain/PinnedDiscoveries.md."
     }
   ]
 }

@@ -99,3 +99,10 @@ Literal command delimiters inside valid JSON strings are supported by the correc
 Continue to escape JSON quotes and backslashes correctly.
 Do not interpret illustrative commands as authorization to execute.
 Prefer explicit artifact boundaries and await persistence confirmation.
+
+<!-- lp-foundation -->
+## Living Process foundation
+
+During startup orientation, retrieve and review Lesson/Lesson_LivingProcess_Foundation.md if not already supplied.
+Apply its reusable principles within the current workspace and authorized job.
+Orientation and acquired knowledge do not grant execution authorization.
