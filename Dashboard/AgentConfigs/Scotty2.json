@@ -1,11 +1,11 @@
 {
   "Agent": {
-        "QueuePath": "Brain/LPFastFix_Pipeline/queue.json",
     "Name": "Scotty2",
     "Designation": "AI-9",
     "Focus": "Manager",
     "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
-    "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001"
+    "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+    "QueuePath": "Brain/LPFastFix_Pipeline/queue.json"
   },
   "ActiveAIServiceProvider": "ChatGPT",
   "ActiveStorageProvider": "Local",

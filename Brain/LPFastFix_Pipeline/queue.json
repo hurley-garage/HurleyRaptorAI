@@ -255,12 +255,12 @@
     {
       "id": "Q-037",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "source": "human",
       "target_lane": "LPFastFix",
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Pilot a human-relayed ChatGPTWebChat agent in LPFastFix as our next task after Q-030",
-      "next_action": "After Q-030, design and validate a supervised human-relayed ChatGPTWebChat agent pilot in LPFastFix without starting it before explicit authorization"
+      "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-037_Completion.md."
     },
     {
       "id": "Q-038",

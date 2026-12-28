@@ -131,3 +131,10 @@ Filesystem policy remains unchanged. Structured JSON delimiter handling, advance
 Command scanning distinguishes JSON string content from executable delimiters.
 Escaped quotes and backslashes are handled during boundary recognition.
 Incomplete candidates and terminal append follow-ups retain conservative rejection behavior.
+
+<!-- q037-consultant -->
+### Q-037 - Consultant agent
+
+Doc uses the existing agent configuration, ChatGPT provider and LPFastFix workspace.
+A reusable Consultant lesson defines collaboration responsibilities.
+External ChatGPT collaboration is human-relayed. Doc does not own the authoritative queue.

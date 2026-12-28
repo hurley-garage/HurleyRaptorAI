@@ -1,9 +1,10 @@
-{
-  "Name": "LPFastFix",
-  "AgentNames": [
-    "TARS2",
-    "Spock2",
-    "Scotty2"
-  ],
-  "IsPaused": true
+﻿{
+    "Name":  "LPFastFix",
+    "AgentNames":  [
+                       "TARS2",
+                       "Spock2",
+                       "Scotty2",
+                       "Doc"
+                   ],
+    "IsPaused":  false
 }

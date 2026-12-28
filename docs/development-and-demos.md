@@ -117,3 +117,11 @@ External AI assisted with patch application, harness correction and independent 
 Production and disposable harness builds passed. All 14 executed harness groups and focused live tests passed.
 CMH accepted Q-030, followed by Manager completion and reconciliation.
 See [Q-030 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-030_Completion.md).
+
+<!-- q037-validation -->
+## Q-037 - Doc Consultant pilot
+
+Configuration-only introduction of an AI-enabled Consultant was validated.
+Initialization, lesson retrieval, external consultation, receipt persistence and bidirectional routing passed under supervision.
+CMH accepted the pilot. Cross-workspace extension remains future work.
+See [Q-037 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-037_Completion.md).

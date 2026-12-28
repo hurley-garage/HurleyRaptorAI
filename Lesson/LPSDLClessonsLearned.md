@@ -154,3 +154,11 @@ Carry forward unresolved findings and confirmed evidence across specialist hando
 Distinguish parser-only assertions from actual persistence and dispatch.
 Preserve bounded test limitations without unnecessarily expanding accepted scope.
 Q-034 through Q-036 address procedural prompting, workflow metadata and false recovery warnings.
+
+<!-- q037-learned -->
+## Q-037 - Consultant collaboration
+
+An AI-enabled Consultant can be introduced through existing configuration and reusable lessons.
+Allow curiosity and routine collaboration within authorized scope.
+Preserve Manager ownership, specialist responsibilities and human acceptance authority.
+Human-relayed external consultation was demonstrated without adding a provider or changing application source.
