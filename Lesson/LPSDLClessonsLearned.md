@@ -162,3 +162,13 @@ An AI-enabled Consultant can be introduced through existing configuration and re
 Allow curiosity and routine collaboration within authorized scope.
 Preserve Manager ownership, specialist responsibilities and human acceptance authority.
 Human-relayed external consultation was demonstrated without adding a provider or changing application source.
+
+<!-- reset-evidence-policy -->
+## Evidence preservation and agent collaboration
+
+Preserve broadly, promote selectively.
+Maintain separate working evidence packages and historical receipts for each workspace.
+Verify archives before clearing live logs. Preserve supporting artifacts and recovery evidence.
+Specialists report blockers; Managers resolve coordination issues; Consultants advise without assuming Manager responsibilities.
+Explicit sender identity and complete attachment paths improve recovery. Sender visibility to receiving agents requires further investigation.
+Avoid repeated theoretical review cycles when proportionate executable validation can establish behavior.

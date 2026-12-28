@@ -125,3 +125,12 @@ Configuration-only introduction of an AI-enabled Consultant was validated.
 Initialization, lesson retrieval, external consultation, receipt persistence and bidirectional routing passed under supervision.
 CMH accepted the pilot. Cross-workspace extension remains future work.
 See [Q-037 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-037_Completion.md).
+
+<!-- verified-workspace-reset -->
+## Verified workspace reset utility
+
+ResetRaptorCleanRun.ps1 defaults to a read-only preview.
+Use -Apply -OfflineAcknowledged only with Raptor and other log writers closed.
+The utility archives logs and working evidence separately for each workspace and verifies SHA256 hashes before cleanup.
+Disposable validation and the first supervised live reset passed on December 28, 2026.
+Automatic maintenance of working evidence packages remains future work.
