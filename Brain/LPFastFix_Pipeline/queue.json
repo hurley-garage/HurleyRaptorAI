@@ -85,12 +85,12 @@
     {
       "id": "Q-017",
       "priority": "P2",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "source": "human",
       "target_lane": "LPFastFix",
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Consistent specialist observations, validations, audits, and completion receipts",
-      "next_action": "Define a consistent capture format and lifecycle for specialist evidence associated with queue items"
+      "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-017_Completion.md."
     },
     {
       "id": "Q-018",

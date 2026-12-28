@@ -89,3 +89,18 @@ Prefer small targeted commands over agent-generated complete documents for routi
 Distinguish genuine review blockers from runtime verification requirements and deferred capabilities. Move to controlled testing when further speculative review no longer provides value.
 
 Validate configuration inheritance when introducing dynamic specialists. Successful persistence does not establish authorization or guaranteed delivery.
+
+## Q-017 — Specialist evidence and handoffs
+
+Keep evidence proportionate to the task. Preserve observations,
+validation results, limitations, failures and recovery.
+
+Saving an artifact is not delivering its result. Confirm persistence,
+then route the result explicitly to the Manager.
+
+Fresh-session validation demonstrated improved specialist handoff
+behavior through reusable lessons without application code changes.
+
+Restarting preserves files but does not automatically restore working
+context. Authoritative queue retrieval and reconciliation still
+require attention.

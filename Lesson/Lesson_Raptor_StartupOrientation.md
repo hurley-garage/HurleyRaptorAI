@@ -37,3 +37,16 @@
 
 - Do not claim a file was saved or read merely because a command was emitted. Wait for actual confirmation.
 - Perform one authorized action per response and respect explicit stop instructions.
+
+<!-- q017-specialist-handoff -->
+## Specialist result handoffs
+
+When instructed to return work to the Manager, save the artifact
+using the recognized action protocol and await persistence confirmation.
+
+Then use chat_request with the exact authorized destination and
+attach the saved artifact. An append or ordinary conversational
+reply is not a routed notification. Dispatch alone does not prove delivery.
+
+Load Lesson/Lesson_Raptor_SpecialistEvidence.md only when needed
+for the assigned work.
