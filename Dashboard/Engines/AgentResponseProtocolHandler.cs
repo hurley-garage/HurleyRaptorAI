@@ -106,62 +106,94 @@ public sealed class AgentResponseProtocolHandler
         if (string.IsNullOrWhiteSpace(rawText))
             return null;
 
-        var appendToMatches = Regex.Matches(rawText, @"^\[APPEND_TO\]:[ \t]*(.+?)[ \t]*$", RegexOptions.IgnoreCase | RegexOptions.Multiline);
+        var appendToMatches = Regex.Matches(
+            rawText,
+            @"^\[APPEND_TO\]:[ \t]*(?<path>[^\r\n]*?)[ \t]*(?:\r\n|\n|$)",
+            RegexOptions.IgnoreCase | RegexOptions.Multiline);
         if (appendToMatches.Count > 0)
         {
             var appendToMatch = appendToMatches[0];
-            var appendPath = appendToMatch.Groups[1].Value.Trim().Trim('"');
+            var appendPathToken = appendToMatch.Groups["path"].Value.Trim();
             var contentStart = appendToMatch.Index + appendToMatch.Length;
 
-            Match? nextMarkerMatch = null;
-            foreach (Match candidate in Regex.Matches(rawText[contentStart..], @"\[APPEND_TO\]:|\[REQUEST_FILE\]:|\[/APPEND_TO\]|\[COMMAND\]", RegexOptions.IgnoreCase))
-            {
-                if (!candidate.Value.Equals("[COMMAND]", StringComparison.OrdinalIgnoreCase))
-                {
-                    nextMarkerMatch = candidate;
-                    break;
-                }
-
-                var afterTag = rawText[(contentStart + candidate.Index + candidate.Length)..].TrimStart();
-                if (afterTag.StartsWith("{"))
-                {
-                    nextMarkerMatch = candidate;
-                    break;
-                }
-            }
-            var contentEnd = nextMarkerMatch != null ? contentStart + nextMarkerMatch.Index : rawText.Length;
+            var closeBoundary = FindStandaloneAppendCloseOutsideFence(rawText, contentStart);
+            var contentEnd = closeBoundary?.Index ?? rawText.Length;
             var appendContent = rawText[contentStart..contentEnd].Trim('\r', '\n');
 
-            if (nextMarkerMatch != null && rawText[contentEnd..].TrimStart().StartsWith("[COMMAND]", StringComparison.OrdinalIgnoreCase))
-            {
-                appendContent = Regex.Replace(appendContent, @"\r?\n[ \t]*```[ \t]*$", string.Empty);
-            }
+            // Marker-level validation only. Preserve the existing filesystem path
+            // policy; do not add access, rooting, normalization, or filesystem checks.
+            var hasBalancedOuterQuotes =
+                (appendPathToken.StartsWith("\"", StringComparison.Ordinal) &&
+                 appendPathToken.EndsWith("\"", StringComparison.Ordinal)) ||
+                (!appendPathToken.StartsWith("\"", StringComparison.Ordinal) &&
+                 !appendPathToken.EndsWith("\"", StringComparison.Ordinal));
 
-            if (!string.IsNullOrWhiteSpace(appendPath) && !string.IsNullOrWhiteSpace(appendContent))
-            {
-                string? followUpCommandJson = null;
-                if (nextMarkerMatch != null && rawText[contentEnd..].TrimStart().StartsWith("[COMMAND]", StringComparison.OrdinalIgnoreCase))
-                {
-                    var trailingMatch = Regex.Match(rawText[contentEnd..], @"\[COMMAND\]([\s\S]*?)\[\/COMMAND\]", RegexOptions.IgnoreCase);
-                    if (trailingMatch.Success)
-                    {
-                        followUpCommandJson = trailingMatch.Groups[1].Value.Trim();
-                    }
-                }
+            var appendPath = appendPathToken.Trim('"');
+            var hasValidAppendPath =
+                hasBalancedOuterQuotes &&
+                !string.IsNullOrWhiteSpace(appendPath);
 
+            if (!hasValidAppendPath || string.IsNullOrWhiteSpace(appendContent))
+            {
                 return new BackchannelCommand
                 {
-                    Command = "append_file",
+                    Command = "chat_request",
                     From = senderName,
                     CorrelationId = Guid.NewGuid().ToString("N"),
                     Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
                     {
-                        path = appendPath,
-                        content = appendContent,
-                        followUpCommand = followUpCommandJson
+                        message =
+                            "Invalid append marker: provide a non-empty path and non-empty content. Nothing was appended or executed."
                     })).RootElement
                 };
             }
+
+            string? followUpCommandJson = null;
+            if (closeBoundary != null)
+            {
+                var trailingMatch = Regex.Match(
+                    rawText[(closeBoundary.Value.Index + closeBoundary.Value.Length)..],
+                    @"^\s*\u005BCOMMAND\]([\s\S]*?)\u005B/COMMAND\]\s*$",
+                    RegexOptions.IgnoreCase);
+
+                if (trailingMatch.Success)
+                {
+                    var candidateJson = trailingMatch.Groups[1].Value.Trim();
+                    try
+                    {
+                        var candidateCommand =
+                            JsonSerializer.Deserialize<BackchannelCommand>(
+                                candidateJson,
+                                JsonOptions);
+
+                        if (candidateCommand != null &&
+                            !string.IsNullOrWhiteSpace(candidateCommand.Command) &&
+                            (!candidateCommand.Command.Equals(
+                                 "chat_request",
+                                 StringComparison.OrdinalIgnoreCase) ||
+                             HasActionablePayload(candidateCommand)))
+                        {
+                            followUpCommandJson = candidateJson;
+                        }
+                    }
+                    catch (JsonException)
+                    {
+                    }
+                }
+            }
+
+            return new BackchannelCommand
+            {
+                Command = "append_file",
+                From = senderName,
+                CorrelationId = Guid.NewGuid().ToString("N"),
+                Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
+                {
+                    path = appendPath,
+                    content = appendContent,
+                    followUpCommand = followUpCommandJson
+                })).RootElement
+            };
         }
 
         string blockContent = rawText.Trim();
@@ -323,6 +355,37 @@ public sealed class AgentResponseProtocolHandler
         }
 
         return cmd;
+    }
+
+    private static (int Index, int Length)? FindStandaloneAppendCloseOutsideFence(
+        string rawText,
+        int searchStart)
+    {
+        // The alternatives explicitly consume CRLF, LF, or end-of-input.
+        // This avoids relying on RegexOptions.Multiline/$ behavior for CRLF.
+        var closeMatches = Regex.Matches(
+            rawText[searchStart..],
+            @"(?m)^[ \t]*\u005B/APPEND_TO\][ \t]*(?:\r\n|\n|$)");
+
+        foreach (Match closeMatch in closeMatches)
+        {
+            var absoluteIndex = searchStart + closeMatch.Index;
+            var appendContentPrefix = rawText[searchStart..absoluteIndex];
+
+            // Count only fences in append content. Text before contentStart must not
+            // affect whether this append close is outside a fenced region.
+            var fenceCount = Regex.Matches(
+                appendContentPrefix,
+                @"(?m)^[ \t]*```[^\r\n]*(?:\r\n|\n|$)")
+                .Count;
+
+            if (fenceCount % 2 == 0)
+            {
+                return (absoluteIndex, closeMatch.Length);
+            }
+        }
+
+        return null;
     }
 
     internal static List<AttachmentItem> ParseFileAttachments(string response)

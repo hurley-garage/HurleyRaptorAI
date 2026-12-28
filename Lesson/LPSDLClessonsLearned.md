@@ -134,3 +134,13 @@ Preserve this as separate protocol fallout.
 
 Repository-wide file-access security belongs in HurleyRaptorAISDLC.
 Do not expand a narrowly scoped repair into an architectural rewrite.
+
+<!-- q029-learned -->
+## Q-029 - Separate artifact content from executable intent
+
+Use explicit boundaries for intentional command chaining. Reject incomplete append attempts without executable fall-through.
+Preserve failures and corrections as evidence. Distinguish demonstrated defects from theoretical risks.
+Validate promoted lessons in fresh sessions. Common capability knowledge can transfer across agents and workspaces.
+Capability is not authorization. Human coordination intervention remains fallout.
+Prefer metadata changes where sufficient and application changes where necessary.
+Separate focused repairs from architectural SDLC work. Q-030 through Q-033 retain remaining fallout.

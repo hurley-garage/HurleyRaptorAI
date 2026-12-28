@@ -1,6 +1,6 @@
 {
     "lane":  "HurleyRaptorAISDLC",
-    "updated_at":  "2026-12-26",
+    "updated_at":  "2026-12-27",
     "items":  [
                   {
                       "id":  "IDEA-001",
@@ -21,6 +21,36 @@
                       "run_dir":  "",
                       "summary":  "Investigate workspace-specific agent role mapping and ActiveDirectory overrides",
                       "next_action":  "Deferred backlog item; no implementation during standup"
+                  },
+                  {
+                      "id":  "Q-031",
+                      "priority":  "P2",
+                      "status":  "BACKLOG",
+                      "source":  "LPFastFix Q-028",
+                      "target_lane":  "HurleyRaptorAISDLC",
+                      "run_dir":  "",
+                      "summary":  "Review repository-wide file-access boundaries across retrieval and attachment mechanisms",
+                      "next_action":  "Future architectural review; not a demonstrated unauthorized disclosure"
+                  },
+                  {
+                      "id":  "Q-032",
+                      "priority":  "P3",
+                      "status":  "BACKLOG",
+                      "source":  "Q-029 unsupported .diff attachment failure",
+                      "target_lane":  "HurleyRaptorAISDLC",
+                      "run_dir":  "",
+                      "summary":  "Evaluate supported attachment formats and clear rejection behavior",
+                      "next_action":  "Future investigation; no implementation during intake"
+                  },
+                  {
+                      "id":  "Q-033",
+                      "priority":  "P2",
+                      "status":  "BACKLOG",
+                      "source":  "Q-029 observed UI-only exception",
+                      "target_lane":  "HurleyRaptorAISDLC",
+                      "run_dir":  "",
+                      "summary":  "Capture application and provider exceptions in both chat and backchannel logs, with relevant agent, focus, job, lesson and command correlation when available",
+                      "next_action":  "Future investigation; distinguish attempted from confirmed delivery and protect sensitive data"
                   }
               ]
 }

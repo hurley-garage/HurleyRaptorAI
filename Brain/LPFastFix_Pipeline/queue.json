@@ -201,6 +201,26 @@
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "REQUEST_FILE retrieval failure for the authoritative queue despite successful backchannel attachment retrieval",
       "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-028_Completion.md."
+    },
+    {
+      "id": "Q-029",
+      "priority": "P1",
+      "status": "COMPLETED",
+      "source": "human",
+      "target_lane": "LPFastFix",
+      "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+      "summary": "Investigate unintended action-marker interpretation inside artifact content, including truncated persistence and unintended follow-up execution",
+      "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-029_Completion.md."
+    },
+    {
+      "id": "Q-030",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "source": "human",
+      "target_lane": "LPFastFix",
+      "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+      "summary": "Correct structured-command boundary recognition when literal command delimiters occur inside JSON strings",
+      "next_action": "Investigate and correct structured-command boundary recognition so literal delimiter text within JSON strings does not truncate or misinterpret valid replace_file commands; preserve existing command execution contracts and validate with disposable artifacts, using Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-029_Completion.md as originating evidence"
     }
   ]
 }

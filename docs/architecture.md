@@ -116,3 +116,11 @@ Legacy attachment-only load_artifact payloads are not supported.
 
 Ordinary chat_request attachment handling remains unchanged.
 Repository-wide file-access security remains separate SDLC work.
+
+<!-- q029-append-architecture -->
+### Q-029 - Explicit artifact boundaries
+
+Append content remains literal until an explicit standalone closing append marker outside the supported triple-backtick fence convention.
+Missing or blank paths and empty content terminate with rejection feedback. Fence counting begins within append content.
+Valid explicit terminal follow-up commands remain supported. Implicit chaining is no longer inferred.
+Filesystem policy remains unchanged. Structured JSON delimiter handling, advanced Markdown parsing and application authorization remain separate work.

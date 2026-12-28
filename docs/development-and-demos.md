@@ -98,3 +98,13 @@ retrieved completion evidence and reconciled the authoritative
 queue without manual human attachments.
 
 See [Q-028 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-028_Completion.md).
+
+<!-- q029-validation -->
+## Q-029 - Artifact-content and execution boundaries
+
+Raptor specialists investigated, proposed and independently reviewed a focused parser correction.
+External AI assisted with review, patch application and runtime verification.
+Builds and focused runtime tests passed, followed by fresh-session lesson validation, CMH acceptance and Manager reconciliation.
+Cross-workspace backlog intake was demonstrated. Remaining fallout was captured in Q-030 through Q-033.
+Legacy demonstrations remain under reconstruction.
+See [Q-029 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-029_Completion.md).

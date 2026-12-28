@@ -1,0 +1,111 @@
+diff --git a/Dashboard/Engines/AgentResponseProtocolHandler.cs b/Dashboard/Engines/AgentResponseProtocolHandler.cs
+--- a/Dashboard/Engines/AgentResponseProtocolHandler.cs
++++ b/Dashboard/Engines/AgentResponseProtocolHandler.cs
+@@
+-            Match? nextMarkerMatch = null;
+-            foreach (Match candidate in Regex.Matches(rawText[contentStart..], @"\[APPEND_TO\]:|\[REQUEST_FILE\]:|\[/APPEND_TO\]|\[COMMAND\]", RegexOptions.IgnoreCase))
+-            {
+-                if (!candidate.Value.Equals("[COMMAND]", StringComparison.OrdinalIgnoreCase))
+-                {
+-                    nextMarkerMatch = candidate;
+-                    break;
+-                }
+-
+-                var afterTag = rawText[(contentStart + candidate.Index + candidate.Length)..].TrimStart();
+-                if (afterTag.StartsWith("{"))
+-                {
+-                    nextMarkerMatch = candidate;
+-                    break;
+-                }
+-            }
+-            var contentEnd = nextMarkerMatch != null ? contentStart + nextMarkerMatch.Index : rawText.Length;
++            var closeBoundary = FindStandaloneAppendCloseOutsideFence(rawText, contentStart);
++            var contentEnd = closeBoundary?.Index ?? rawText.Length;
+             var appendContent = rawText[contentStart..contentEnd].Trim('\r', '\n');
+ 
+-            if (nextMarkerMatch != null && rawText[contentEnd..].TrimStart().StartsWith("[COMMAND]", StringComparison.OrdinalIgnoreCase))
+-            {
+-                appendContent = Regex.Replace(appendContent, @"\r?\n[ \t]*```[ \t]*$", string.Empty);
+-            }
+-
+             if (!string.IsNullOrWhiteSpace(appendPath) && !string.IsNullOrWhiteSpace(appendContent))
+             {
+                 string? followUpCommandJson = null;
+-                if (nextMarkerMatch != null && rawText[contentEnd..].TrimStart().StartsWith("[COMMAND]", StringComparison.OrdinalIgnoreCase))
++                if (closeBoundary != null)
+                 {
+-                    var trailingMatch = Regex.Match(rawText[contentEnd..], @"\[COMMAND\]([\s\S]*?)\[\/COMMAND\]", RegexOptions.IgnoreCase);
+-                    if (trailingMatch.Success)
++                    var trailingMatch = Regex.Match(
++                        rawText[(closeBoundary.Value.Index + closeBoundary.Value.Length)..],
++                        @"^\s*\u005BCOMMAND\]([\s\S]*?)\u005B/COMMAND\]\s*$",
++                        RegexOptions.IgnoreCase);
++                    if (trailingMatch.Success)
+                     {
+-                        followUpCommandJson = trailingMatch.Groups[1].Value.Trim();
++                        var candidateJson = trailingMatch.Groups[1].Value.Trim();
++                        try
++                        {
++                            var candidateCommand = JsonSerializer.Deserialize<BackchannelCommand>(
++                                candidateJson,
++                                JsonOptions);
++                            if (candidateCommand != null &&
++                                !string.IsNullOrWhiteSpace(candidateCommand.Command) &&
++                                (!candidateCommand.Command.Equals("chat_request", StringComparison.OrdinalIgnoreCase) ||
++                                 HasActionablePayload(candidateCommand)))
++                            {
++                                followUpCommandJson = candidateJson;
++                            }
++                        }
++                        catch (JsonException)
++                        {
++                        }
+                     }
+                 }
+@@
+         return cmd;
+     }
++
++    private static (int Index, int Length)? FindStandaloneAppendCloseOutsideFence(
++        string rawText,
++        int searchStart)
++    {
++        var closeMatches = Regex.Matches(
++            rawText[searchStart..],
++            @"(?m)^[ \t]*\u005B/APPEND_TO\][ \t]*$");
++
++        foreach (Match closeMatch in closeMatches)
++        {
++            var absoluteIndex = searchStart + closeMatch.Index;
++            var prefix = rawText[..absoluteIndex];
++            var fenceCount = Regex.Matches(
++                prefix,
++                @"(?m)^[ \t]*```[^\r\n]*$")
++                .Count;
++
++            if (fenceCount % 2 == 0)
++            {
++                return (absoluteIndex, closeMatch.Length);
++            }
++        }
++
++        return null;
++    }
+ 
+     internal static List<AttachmentItem> ParseFileAttachments(string response)
+     {
+         var attachments = new List<AttachmentItem>();
+         if (string.IsNullOrWhiteSpace(response)) return attachments;
+ 
+Patch intent:
+- A standalone append close line outside an odd-numbered triple-backtick fence is the only text boundary.
+- Without that boundary, all marker-looking text remains in the structured append `content` field.
+- A follow-up is accepted only after the boundary, only when terminal, complete, deserializable, and actionable under the existing predicate.
+- The handler's existing `followUpCommand` execution path is unchanged.
+- This diff is not applied.
+
+The separate patch artifact was emitted to:
+
+`Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-029_MinimalParserPatch.diff`
+
+I am awaiting explicit persistence confirmation before returning both artifacts to the Manager.

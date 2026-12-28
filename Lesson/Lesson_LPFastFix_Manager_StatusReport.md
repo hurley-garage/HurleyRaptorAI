@@ -14,3 +14,16 @@
 6. Record the confirmed current date in the reconciled report. Do not infer the date from `queue.json.updated_at` or another stale field.
 7. Validate that the reconciled report reflects the fresh queue snapshot, preserves all entries and receipt references, and states the correct next actions.
 8. Do not claim reconciliation succeeded until persistence of `Brain/LPFastFix_Pipeline/status_report.md` has been explicitly confirmed.
+<!-- q029-confirmed-date -->
+## Confirming the report date
+
+Use a reliable current date supplied by the runtime or confirmed
+session context while it remains applicable.
+
+Do not assume that an LLM independently knows the current date.
+Do not derive it from stale queue metadata, historical receipts,
+or an earlier report.
+
+Ask the human only when a reliable date is unavailable, stale,
+or conflicting. Preserve historical dates when reporting historical
+events.

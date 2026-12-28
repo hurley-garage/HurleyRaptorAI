@@ -61,3 +61,33 @@ with a payload.paths array of strings.
 Wait for explicit attachment feedback. Distinguish successful,
 failed and partially successful retrievals. Do not automatically
 retry rejected requests.
+
+<!-- q029-append-boundary -->
+## Artifact content and execution boundaries
+
+Use one authorized action per response by default. For a standalone
+append, everything following the opening marker is artifact content
+unless an explicit standalone closing append marker is encountered
+outside a triple-backtick fence.
+
+The closing append marker is the slash form of APPEND_TO enclosed
+in square brackets, on its own line.
+
+Only when explicitly authorized to chain actions, place that closing
+marker between the artifact content and one complete terminal
+COMMAND block. Do not add commentary or another command afterward.
+
+Never rely on implicit chaining. Illustrative commands are content,
+not authorization to execute them.
+
+When documenting command examples, prefer standalone append and
+fence any literal closing append marker. Structured command payloads
+containing literal command delimiters can interfere with parsing;
+encode those brackets as JSON Unicode escapes when needed.
+
+Missing or empty append paths and empty content are rejected.
+Do not automatically retry rejected operations.
+
+For specialist attachments, use complete repository-relative paths,
+including the directory. A bare filename accepted for append is
+not necessarily a valid attachment path.

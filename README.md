@@ -102,3 +102,19 @@ The motivation is deeply personal: to build something my wife can use as a co-pi
 We are building toward that goal openly, using Raptor to improve Raptor, learning from real experiences, sharing our discoveries, and practicing Good Stewardship along the way.
 
 The journey is ongoing. Inspect it, run it, challenge it, contribute to it, and discover what the Living Process might become for you.
+<!-- demo-reconstruction-notice -->
+## Demonstrations — Under Construction
+
+Raptor is currently being used to improve Raptor through live
+Living Process development.
+
+Earlier demonstrations, including Tic-Tac-Toe and Book Review,
+represent historical capabilities and learning experiences.
+Their workflow metadata is not currently maintained for compatibility
+with the evolving backchannel and process contracts.
+
+These demonstrations will be rebuilt using validated capabilities
+and reusable lessons from the current development effort.
+
+Historical demonstration results should not be interpreted as
+current compatibility guarantees.
