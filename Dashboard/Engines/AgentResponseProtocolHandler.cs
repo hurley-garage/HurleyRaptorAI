@@ -52,7 +52,7 @@ public sealed class AgentResponseProtocolHandler
         if (commandFromBlock != null)
             return commandFromBlock;
 
-        var passMatch = Regex.Match(rawText, @"\[PASS:\s*([A-Za-z0-9_-]+)\]", RegexOptions.IgnoreCase);
+        var passMatch = Regex.Match(rawText, @"(?m)^[ \t]*\[PASS:\s*([A-Za-z0-9_-]+)\]", RegexOptions.IgnoreCase);
         if (passMatch.Success)
         {
             var targetAgent = passMatch.Groups[1].Value.Trim();
@@ -249,6 +249,14 @@ public sealed class AgentResponseProtocolHandler
         {
         }
 
+        // Conversation alone must not enter the legacy command parser.
+        if (cmd == null && !hasUnrecognizedCommandBlock &&
+            !Regex.IsMatch(rawText,
+                @"^[ \t]*\[(?:APPEND_TO\]:|REQUEST_FILE\]:|COMMAND\]|PASS:|BOARD\])",
+                RegexOptions.IgnoreCase | RegexOptions.Multiline))
+        {
+            return null;
+        }
         if (cmd == null)
         {
             cmd = new BackchannelCommand
@@ -257,19 +265,11 @@ public sealed class AgentResponseProtocolHandler
                 From = senderName
             };
 
-            var hasAnyMarker = Regex.IsMatch(rawText, @"\[APPEND_TO\]:|\[REQUEST_FILE\]:|\[COMMAND\]", RegexOptions.IgnoreCase);
             if (hasUnrecognizedCommandBlock)
             {
                 cmd.Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
                 {
                     message = "Your [COMMAND]{...}[/COMMAND] block didn't include a recognized 'command' field or actionable payload, so nothing was executed. Use the real schema, e.g. {\"command\": \"chat_request\", \"routeto\": \"...\", \"payload\": {\"message\": \"...\"}} - resend with a valid command."
-                })).RootElement;
-            }
-            else if (!suppressMarkerRecoveryNudge && !hasAnyMarker && rawText.Trim().Length > 500)
-            {
-                cmd.Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
-                {
-                    message = "Your last reply looked like real content, but it didn't start with a recognized action marker (`[APPEND_TO]: \"<filename>\"`, `[REQUEST_FILE]: \"<path>\"`, or a `[COMMAND]{...}[/COMMAND]` block), so nothing was saved and nothing was sent anywhere. If you meant to save that content, resend it now with the correct marker as the very first line, followed by the content again."
                 })).RootElement;
             }
         }
@@ -356,6 +356,7 @@ public sealed class AgentResponseProtocolHandler
         {
             cmd.Command = "chat_request";
         }
+
 
         return cmd;
     }

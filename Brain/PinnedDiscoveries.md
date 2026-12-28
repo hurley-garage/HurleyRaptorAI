@@ -29,3 +29,33 @@ Each entry records an observation, origin, available evidence, relevance or pote
 - Scope status: Discovery only; outside the current consultation scope.
 - Limitations/uncertainty: The exact malformed markers and failure details were not provided.
 - Follow-up/harvest note: Review later with the affected startup transcripts or artifacts.
+
+## Discovery 3 — Flight Deck observability
+
+Expand monitoring-only rails to observe repeated specialist revisions, command failures, excessive continuation cycles and resource consumption. Validate existing rails for false positives, including attachment-only messages. Collect evidence before introducing automated intervention or enforcement.
+
+Origin: Q-036 investigation, December 28, 2026.
+
+## Discovery 4 — Human and machine interaction isolation
+
+Shared AgentView input drafts are not agent-bound. Machine-driven commands also use the human chat pending-attachment collection. Investigate draft isolation, attachment ownership, busy-agent delivery and concurrent agent switching while preserving the shared-view architecture.
+
+Origin: Q-036 source investigation. Runtime reproduction pending.
+
+Legacy PASS routing and dormant response handler
+
+Origin: Q-036 post-review, December 28, 2026.
+
+## Review legacy PASS routing and inactive response-handler code as metadata-driven workflows are replaced by knowledge-driven LP workflows. Confirm dependencies before modifying or retiring either mechanism. No current workflow dependency was identified in the inspected sources, lessons or jobs. Deferred outside Q-036.
+
+## File-request protocol knowledge
+
+- Origin: Q-036 live validation, December 28, 2026.
+- Observation: Scotty2 repeatedly emitted opening and closing REQUEST_FILE
+  markers instead of the supported single-line request syntax.
+- Impact: Retrieval did not occur, leaving authorized work waiting.
+- Learning: Agents need clear examples of supported protocol syntax,
+  including the colon and quoted repository-relative path.
+- Follow-up: Review startup orientation and reusable protocol lessons.
+- Scope: Knowledge improvement; no application change demonstrated necessary.
+- Disposition: Pinned for later harvesting.

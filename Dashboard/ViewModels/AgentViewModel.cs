@@ -184,7 +184,7 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
 
         _protocolHandler = new AgentResponseProtocolHandler(
             attachFile: AddAttachment,
-            sendNextTurn: () => SendMessageAsync(string.Empty, waitForFollowUp: true)
+            sendNextTurn: () => SendMessageCoreAsync(string.Empty, true, Array.Empty<AttachmentItem>())
         );
 
         _commandHandler = new AgentBackchannelCommandHandler(
@@ -193,8 +193,7 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
             getActiveDirectory: () => ActiveDirectory,
             peerResolver: (target, sender) => PeerResolver?.Invoke(target, sender) ?? Enumerable.Empty<AgentViewModel>(),
             notifyUi: NotifyBackchannelUIAsync,
-            attachFile: item => System.Windows.Application.Current.Dispatcher.Invoke(() => AddAttachment(item)),
-            sendMessage: (text, wait) => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => SendMessageAsync(text, wait)).Task.Unwrap()
+            sendMessage: (text, wait, attachments) => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => SendMessageCoreAsync(text, wait, attachments)).Task.Unwrap()
         );
 
         _backchannelQueue = new AgentBackchannelQueue(_agentEngine, _commandHandler.ExecuteCommandAsync);
@@ -380,16 +379,29 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
         return savedPath;
     }
 
-    public async Task SendMessageAsync(string text, bool waitForFollowUp = false)
+    public Task SendMessageAsync(string text, bool waitForFollowUp = false)
+        => SendMessageCoreAsync(text, waitForFollowUp, null);
+
+    private async Task SendMessageCoreAsync(string text, bool waitForFollowUp,
+        IReadOnlyList<AttachmentItem>? protocolAttachments)
     {
-        if ((string.IsNullOrWhiteSpace(text) && PendingAttachments.Count == 0) || IsBusy) return;
+        if (IsBusy)
+        {
+            if (protocolAttachments != null)
+                throw new InvalidOperationException($"Agent '{AgentName}' is busy; machine turn not sent.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(text) &&
+            (protocolAttachments?.Count ?? PendingAttachments.Count) == 0) return;
 
         IsBusy = true;
         ErrorMessage = null;
         _cts = new CancellationTokenSource();
 
-        var attachmentsList = PendingAttachments.ToList();
-        PendingAttachments.Clear();
+        var attachmentsList = protocolAttachments?.ToList() ?? PendingAttachments.ToList();
+        if (protocolAttachments == null)
+            PendingAttachments.Clear();
 
         var agentRoleName = _agentEngine.Service != null
             ? $"Agent ({_agentEngine.Service.ProviderName})"

@@ -138,3 +138,13 @@ Incomplete candidates and terminal append follow-ups retain conservative rejecti
 Doc uses the existing agent configuration, ChatGPT provider and LPFastFix workspace.
 A reusable Consultant lesson defines collaboration responsibilities.
 External ChatGPT collaboration is human-relayed. Doc does not own the authoritative queue.
+
+<!-- q036-isolation -->
+### Human and machine message isolation
+
+Human messages consume human pending attachments only.
+Machine messages carry their own explicit attachment collection.
+Peer forwarding preserves parser-discovered attachments.
+Ordinary conversation does not require an action marker.
+Flight Deck rails remain monitoring-only.
+Shared-view architecture is unchanged.

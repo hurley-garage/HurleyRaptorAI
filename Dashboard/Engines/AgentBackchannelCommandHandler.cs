@@ -31,8 +31,7 @@ public sealed class AgentBackchannelCommandHandler
     private readonly Func<string?> _getActiveDirectory;
     private readonly Func<string, string?, IEnumerable<AgentViewModel>>? _peerResolver;
     private readonly Func<string, string, Task> _notifyUi;
-    private readonly Action<AttachmentItem> _attachFile;
-    private readonly Func<string, bool, Task> _sendMessage;
+    private readonly Func<string, bool, IReadOnlyList<AttachmentItem>, Task> _sendMessage;
     private static readonly IFlightDeckRail[] _beforeCommandRails =
     [
         new NonEmptyPayloadRail()
@@ -45,17 +44,19 @@ public sealed class AgentBackchannelCommandHandler
         Func<string?> getActiveDirectory,
         Func<string, string?, IEnumerable<AgentViewModel>>? peerResolver,
         Func<string, string, Task> notifyUi,
-        Action<AttachmentItem> attachFile,
-        Func<string, bool, Task> sendMessage)
+        Func<string, bool, IReadOnlyList<AttachmentItem>, Task> sendMessage)
     {
         _agentEngine = agentEngine ?? throw new ArgumentNullException(nameof(agentEngine));
         _getAgentName = getAgentName ?? throw new ArgumentNullException(nameof(getAgentName));
         _getActiveDirectory = getActiveDirectory ?? throw new ArgumentNullException(nameof(getActiveDirectory));
         _peerResolver = peerResolver;
         _notifyUi = notifyUi ?? throw new ArgumentNullException(nameof(notifyUi));
-        _attachFile = attachFile ?? throw new ArgumentNullException(nameof(attachFile));
         _sendMessage = sendMessage ?? throw new ArgumentNullException(nameof(sendMessage));
     }
+
+    private Task SendProtocolMessageAsync(string text, bool waitForFollowUp,
+        IReadOnlyList<AttachmentItem>? attachments = null)
+        => _sendMessage(text, waitForFollowUp, attachments ?? Array.Empty<AttachmentItem>());
 
     private async Task LogAsync(string tag, string message)
     {
@@ -85,7 +86,7 @@ public sealed class AgentBackchannelCommandHandler
 
         try
         {
-            await _sendMessage(message, false);
+            await SendProtocolMessageAsync(message, false);
         }
         catch
         {
@@ -112,6 +113,9 @@ public sealed class AgentBackchannelCommandHandler
                     var json = JsonSerializer.Serialize(cmd);
                     var peerCmd = JsonSerializer.Deserialize<BackchannelCommand>(json)!;
 
+                    if (cmd.Attachments is { Count: > 0 })
+                        peerCmd.Attachments.AddRange(cmd.Attachments);
+
                     peerCmd.RouteTo = "";
                     peer.EnqueueExternalCommand(peerCmd);
                 }
@@ -136,7 +140,8 @@ public sealed class AgentBackchannelCommandHandler
             Hook: RailHook.BeforeCommand,
             CommandName: cmd.Command,
             Payload: cmd.Payload?.GetRawText(),
-            StateSnapshot: new Dictionary<string, string>()
+            StateSnapshot: new Dictionary<string, string>(),
+            AttachmentCount: cmd.Attachments?.Count ?? 0
         );
 
         foreach (var rail in _beforeCommandRails)
@@ -277,7 +282,7 @@ public sealed class AgentBackchannelCommandHandler
                 // empty-string nudge here would silently do nothing.
                 var nudge = $"Saved to '{Path.GetFileName(resolvedRelPath)}'. Continue to your next action per the protocol.";
                 await LogAsync("CHAT_SEND", $"Prompt: \"{nudge}\"");
-                await _sendMessage(nudge, false);
+                await SendProtocolMessageAsync(nudge, false);
                 return;
             }
         }
@@ -319,7 +324,26 @@ public sealed class AgentBackchannelCommandHandler
 
     private async Task HandleChatRequestCommandAsync(string rootDir, BackchannelCommand cmd)
     {
-        if (cmd.Payload?.TryGetProperty("attachments", out var atts) == true && atts.ValueKind == JsonValueKind.Array)
+        var attachments = new List<AttachmentItem>();
+        var attachedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        async Task AddFileAsync(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                await LogAsync("ATTACH_WARN", $"Attachment not found: {path}");
+                return;
+            }
+
+            if (!attachedPaths.Add(Path.GetFullPath(path)))
+                return;
+
+            attachments.Add(AttachmentItem.FromFile(path));
+            await LogAsync("ATTACHED", $"Loaded '{path}'");
+        }
+
+        if (cmd.Payload?.TryGetProperty("attachments", out var atts) == true &&
+            atts.ValueKind == JsonValueKind.Array)
         {
             foreach (var item in atts.EnumerateArray())
             {
@@ -327,31 +351,14 @@ public sealed class AgentBackchannelCommandHandler
                 {
                     var relPath = pathElem.GetString();
                     if (!string.IsNullOrWhiteSpace(relPath))
-                    {
-                        var fullPath = Path.IsPathRooted(relPath) ? relPath : Path.Combine(rootDir, relPath);
-                        if (File.Exists(fullPath))
-                        {
-                            _attachFile(AttachmentItem.FromFile(fullPath));
-                            await LogAsync("ATTACHED", $"Loaded '{fullPath}'");
-                        }
-                        else
-                        {
-                            await LogAsync("ATTACH_WARN", $"Attachment not found: {fullPath}");
-                        }
-                    }
+                        await AddFileAsync(Path.IsPathRooted(relPath) ? relPath : Path.Combine(rootDir, relPath));
                 }
             }
         }
-        else
+        else if (cmd.Attachments != null)
         {
-            if (cmd.Attachments != null && cmd.Attachments.Any())
-            {
-                foreach(var attachment in cmd.Attachments)
-                {
-                    _attachFile(AttachmentItem.FromFile(attachment.FilePath + ""));
-                    await LogAsync("ATTACHED", $"Loaded '{attachment.FilePath}'");
-                }
-            }
+            foreach (var attachment in cmd.Attachments)
+                await AddFileAsync(attachment.FilePath);
         }
 
         string? message = null;
@@ -364,10 +371,10 @@ public sealed class AgentBackchannelCommandHandler
             message = promptElem.GetString();
         }
 
-        if (!string.IsNullOrWhiteSpace(message) || (cmd.Attachments != null && cmd.Attachments.Any()))
+        if (!string.IsNullOrWhiteSpace(message) || attachments.Count > 0)
         {
-            await LogAsync("CHAT_SEND", $"Prompt: \"{message}\", Attachments: {cmd.Attachments?.Count}");
-            await _sendMessage(message + "", false);
+            await LogAsync("CHAT_SEND", $"Prompt: \"{message}\", Attachments: {attachments.Count}");
+            await SendProtocolMessageAsync(message + "", false, attachments);
         }
         else if (cmd.Payload?.TryGetProperty("paths", out var pathsElem) == true && pathsElem.ValueKind == JsonValueKind.Array)
         {
@@ -389,7 +396,7 @@ public sealed class AgentBackchannelCommandHandler
                 : "The file you requested could not be found. Please check the exact filename and try again.";
 
             await LogAsync("CHAT_SEND_FAILED", failureNudge);
-            await _sendMessage(failureNudge, false);
+            await SendProtocolMessageAsync(failureNudge, false);
         }
         // else: nothing resolved AND nothing actually failed to resolve either - this is the
         // normal case for a plain conversational reply that isn't itself a directive (e.g. TARS's
@@ -476,7 +483,7 @@ public sealed class AgentBackchannelCommandHandler
                 if (!string.IsNullOrWhiteSpace(promptText))
                 {
                     await LogAsync("CHAT_SEND", $"Prompt: \"{promptText}\"");
-                    await _sendMessage(promptText, false);
+                    await SendProtocolMessageAsync(promptText, false);
                 }
             }
 
@@ -560,7 +567,7 @@ public sealed class AgentBackchannelCommandHandler
             $"ActiveDirectory: \"{agent?.ActiveDirectory ?? "Brain/Experiments"}\"\n" +
             $"AgentName: \"{_getAgentName()}\"";
 
-        await _sendMessage(identityPrompt, false);
+        await SendProtocolMessageAsync(identityPrompt, false);
         await LogAsync("BOOT", "Identity handshake sent.");
     }
 
@@ -700,6 +707,7 @@ public sealed class AgentBackchannelCommandHandler
         string rootDir,
         BackchannelCommand cmd)
     {
+        var attachments = new List<AttachmentItem>();
         var requestedPathFailures = new List<string>();
         var attachedCanonicalPaths = new HashSet<string>(
             StringComparer.OrdinalIgnoreCase);
@@ -716,7 +724,7 @@ public sealed class AgentBackchannelCommandHandler
                 "No automatic retry was performed.";
 
             await LogAsync("LOAD_ARTIFACT_FAILED", invalidRequest);
-            await _sendMessage(invalidRequest, false);
+            await SendProtocolMessageAsync(invalidRequest, false);
             return;
         }
 
@@ -748,7 +756,7 @@ public sealed class AgentBackchannelCommandHandler
             if (!attachedCanonicalPaths.Add(canonicalPath))
                 continue;
 
-            _attachFile(AttachmentItem.FromFile(fullPath));
+            attachments.Add(AttachmentItem.FromFile(fullPath));
             attachedCount++;
 
             var repositoryRelativePath = Path
@@ -799,7 +807,7 @@ public sealed class AgentBackchannelCommandHandler
                 ? "LOAD_ARTIFACT"
                 : "LOAD_ARTIFACT_FAILED",
             response);
-        await _sendMessage(response, false);
+        await SendProtocolMessageAsync(response, false, attachments);
     }
 
     private async Task HandleLoadCurrentArtifactCommandAsync(string rootDir)
@@ -815,8 +823,7 @@ public sealed class AgentBackchannelCommandHandler
 
             if (File.Exists(fullPath))
             {
-                _attachFile(AttachmentItem.FromFile(fullPath));
-                await _sendMessage(string.Empty, true);
+                await SendProtocolMessageAsync(string.Empty, true, new[] { AttachmentItem.FromFile(fullPath) });
                 await LogAsync("LOAD_CURRENT_ARTIFACT", $"Loaded '{Path.GetFileName(fullPath)}'.");
                 return;
             }
@@ -913,7 +920,7 @@ public sealed class AgentBackchannelCommandHandler
     {
         try
         {
-            await _sendMessage(message, false);
+            await SendProtocolMessageAsync(message, false);
         }
         catch (Exception)
         {

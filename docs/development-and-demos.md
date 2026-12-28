@@ -147,3 +147,16 @@ The orientation-job write required human application after path_denied.
 No application source changes were required.
 Q-035 remains separate backlog work. Q-042 captures runtime-information API needs.
 See [Q-034 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-034_Completion.md).
+
+<!-- q036-validation -->
+## Q-036 - Conversation boundaries and attachment isolation
+
+CMH accepted Q-036 on December 28, 2026.
+Production build succeeded without new warnings.
+All 23 parser regression groups and 15 isolation and rail checks passed.
+ChatGPT, Claude and Gemini returned PASS WITH LIMITATIONS.
+Four supervised live tests passed, including peer forwarding,
+human attachment preservation and ordinary job execution.
+No false rail warnings were observed in the supplied live logs.
+Legacy PASS routing and exhaustive concurrent validation remain deferred.
+See [Q-036 validation and review receipt](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-036_ValidationAndReviewReceipt.md).

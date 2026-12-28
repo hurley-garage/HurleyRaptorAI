@@ -1,0 +1,7 @@
+﻿{
+    "command":  "chat_request",
+    "prompt":  "Reply exactly JOB-PROMPT-036-OK. Do not execute commands.",
+    "payload":  {
+                    "message":  "Reply exactly JOB-COMMAND-036-OK. Do not execute commands."
+                }
+}

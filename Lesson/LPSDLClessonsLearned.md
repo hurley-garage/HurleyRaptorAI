@@ -182,3 +182,28 @@ Use confirmed delivery and persistence evidence rather than circular availabilit
 Preserve deterministic execution safeguards and human acceptance authority.
 Separate fresh-session behavior from assumptions based on previous conversations.
 Record automatic recovery, manual intervention and remaining fallout honestly.
+
+<!-- deterministic-validation-first -->
+## Deterministic validation before repeated review
+
+Use existing approved tools and executable tests when they can establish facts.
+Compile early. Inspect actual build output and compiler diagnostics before requesting repeated correction proposals.
+Reuse accepted regression harnesses and extend them proportionately.
+Investigate failed tests before modifying production code. Distinguish harness defects from application defects.
+Capture failures, corrections, successful results and remaining limitations.
+Use disposable artifacts and fake providers where appropriate to reduce cost and isolate behavior.
+Independent AI reviews and human acceptance remain required before promoting production code.
+Knowledge of a tool does not grant permission to execute it.
+
+Origin: Q-036, December 28, 2026. Twenty parser regression groups and seven attachment-isolation checks passed without live AI calls.
+
+<!-- q036-completed -->
+## Q-036 - Validated interaction boundaries
+
+Keep human and machine attachments separate.
+Distinguish ordinary conversation from explicit protocol commands.
+Distinguish unsupported agent syntax from application defects.
+Preserve monitoring-only rails while improving observation accuracy.
+Use deterministic regression evidence before repeated AI reviews.
+Record demonstrated behavior separately from untested concurrency.
+Three AI reviews and supervised live validation preceded CMH acceptance.

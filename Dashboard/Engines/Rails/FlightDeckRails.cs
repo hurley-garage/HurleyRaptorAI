@@ -23,7 +23,8 @@ public sealed record RailContext(
     RailHook Hook,
     string? CommandName,
     string? Payload,
-    IReadOnlyDictionary<string, string> StateSnapshot
+    IReadOnlyDictionary<string, string> StateSnapshot,
+    int AttachmentCount = 0
 );
 
 public sealed record RailResult(
@@ -62,6 +63,12 @@ public sealed class NonEmptyPayloadRail : IFlightDeckRail
     {
         if (!string.IsNullOrWhiteSpace(context.CommandName) &&
             _payloadOptionalCommands.Contains(context.CommandName))
+        {
+            return RailResult.Pass();
+        }
+
+        if (string.Equals(context.CommandName, "chat_request", StringComparison.OrdinalIgnoreCase) &&
+            context.AttachmentCount > 0)
         {
             return RailResult.Pass();
         }

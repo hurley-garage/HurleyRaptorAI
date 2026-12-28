@@ -1,0 +1,7 @@
+﻿{
+    "command":  "do_job",
+    "jobSheet":  "C:\\hurley-garage\\HurleyRaptorAI-net10\\Brain\\LPFastFix_Pipeline\\runs\\fastfix_live_001\\Q-036_LiveJobProbe.json",
+    "payload":  {
+                    "purpose":  "Q-036 supervised live validation"
+                }
+}
