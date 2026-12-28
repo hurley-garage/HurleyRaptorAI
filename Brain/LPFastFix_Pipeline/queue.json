@@ -225,12 +225,12 @@
     {
       "id": "Q-034",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "COMPLETED",
       "source": "human",
       "target_lane": "LPFastFix",
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Eliminate manual procedural startup prompts after Manager item selection",
-      "next_action": "Immediately after Q-030, design and validate startup-report item selection as sufficient to initiate the appropriate authorized workflow, including specialist assignment, evidence delivery, and return routing, without unrelated work"
+      "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-034_Completion.md."
     },
     {
       "id": "Q-035",

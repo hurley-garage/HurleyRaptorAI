@@ -118,3 +118,7 @@ and reusable lessons from the current development effort.
 
 Historical demonstration results should not be interpreted as
 current compatibility guarantees.
+
+## Operator quick reference
+
+See the [Raptor Operator Cheat Sheet](docs/operator-cheat-sheet.md) for prerequisites, builds, evidence maintenance, and safe workspace resets.

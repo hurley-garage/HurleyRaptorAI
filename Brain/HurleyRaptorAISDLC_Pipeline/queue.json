@@ -71,6 +71,16 @@
       "run_dir": "",
       "summary": "Design configurable lifecycle/connectivity hooks with human-readable greetings, verified delivery and failure feedback.",
       "next_action": "Future design investigation; do not start during backlog intake"
+    },
+    {
+      "id": "Q-042",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "source": "human",
+      "target_lane": "HurleyRaptorAISDLC",
+      "run_dir": "",
+      "summary": "Provide a read-only backchannel API for reliable current date, time, time zone and appropriate runtime information. Evaluate additional safe computer-information capabilities as needed.",
+      "next_action": "Future investigation; define and assess read-only runtime-information capabilities without implementation during intake"
     }
   ]
 }

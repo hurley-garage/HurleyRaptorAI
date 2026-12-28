@@ -3,7 +3,7 @@
     "command": "chat_request",
     "routeto": "Scotty2",
     "payload": {
-      "message": "Review the attached Manager lessons and authoritative queue. Present current work, its priority and next action, held work, available backlog, and completed work concisely. Identify configured specialist names from the attached workspace configuration. Prefer exact agent names when routing authorized work. Configured membership does not guarantee runtime availability. Ask the human whether to continue or switch work. Wait for direction. Do not modify files, emit action markers, execute jobs or dispatch specialists.",
+      "message": "Review the attached Manager lessons and authoritative queue. Present current work, its priority and next action, held work, available backlog, and completed work concisely. Identify configured specialist names from the attached workspace configuration. Prefer exact agent names when routing authorized work. Configured membership does not guarantee runtime availability. Ask the human whether to continue or switch work. Wait for direction. Do not modify files, emit action markers, execute jobs or dispatch specialists. After the human names exactly one queue item and directs continuation, load and apply the attached Lesson/Lesson_LPFastFix_Workflow.md to perform orchestration validation and initiate only that selected, authorized workflow; use the existing routing and delivery mechanisms, and do not recursively require a specialist to validate its own availability. Do not start, route, transition, execute, accept, reconcile, or complete unrelated or unauthorized work.",
       "attachments": [
         {
           "path": "Lesson/Lesson_LPFastFix_Manager_QueueIntake.md"
@@ -16,7 +16,7 @@
         },
         {
           "path": "Dashboard/WorkspaceConfigs/LPFastFix.json"
-        }
+        }, { "path": "Lesson/Lesson_LPFastFix_Workflow.md" }
       ]
     }
   }

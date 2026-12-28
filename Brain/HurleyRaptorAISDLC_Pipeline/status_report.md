@@ -23,6 +23,7 @@
 | Q-033 | P2 | Capture application and provider exceptions in both chat and backchannel logs, with relevant agent, focus, job, lesson and command correlation when available | Origin: Q-029 observed UI-only exception. Distinguish attempted delivery from confirmed delivery and protect sensitive data |
 | Q-040 | P2 | Investigate GUI responsiveness under heavy concurrent LLM activity. Evaluate dispatcher/threading behavior; root cause is not yet confirmed. | Origin: human. Future investigation; do not start during backlog intake |
 | Q-041 | P3 | Design configurable lifecycle/connectivity hooks with human-readable greetings, verified delivery and failure feedback. | Origin: human. Future design investigation; do not start during backlog intake |
+| Q-042 | P2 | Provide a read-only backchannel API for reliable current date, time, time zone and appropriate runtime information. Evaluate additional safe computer-information capabilities as needed. | Origin: human. Future investigation; define and assess read-only runtime-information capabilities without implementation during intake |
 
 ## Deferred
 | ID | Priority | Summary | Next Action |

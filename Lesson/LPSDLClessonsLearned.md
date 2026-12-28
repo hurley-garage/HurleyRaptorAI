@@ -172,3 +172,13 @@ Verify archives before clearing live logs. Preserve supporting artifacts and rec
 Specialists report blockers; Managers resolve coordination issues; Consultants advise without assuming Manager responsibilities.
 Explicit sender identity and complete attachment paths improve recovery. Sender visibility to receiving agents requires further investigation.
 Avoid repeated theoretical review cycles when proportionate executable validation can establish behavior.
+
+<!-- q034-learned -->
+## Q-034 - Knowledge-driven workflow coordination
+
+Load reusable workflow guidance and actual agent-role mappings during Manager orientation.
+A brief human selection can initiate coordinated specialist work, evidence return and independent review.
+Use confirmed delivery and persistence evidence rather than circular availability checks.
+Preserve deterministic execution safeguards and human acceptance authority.
+Separate fresh-session behavior from assumptions based on previous conversations.
+Record automatic recovery, manual intervention and remaining fallout honestly.

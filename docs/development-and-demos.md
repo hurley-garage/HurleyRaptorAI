@@ -134,3 +134,16 @@ Use -Apply -OfflineAcknowledged only with Raptor and other log writers closed.
 The utility archives logs and working evidence separately for each workspace and verifies SHA256 hashes before cleanup.
 Disposable validation and the first supervised live reset passed on December 28, 2026.
 RefreshRaptorEvidence.ps1 maintains both working evidence packages incrementally between resets. Disposable validation and initial live refresh passed.
+
+<!-- q034-validation -->
+## Q-034 - Living Process workflow validation
+
+On December 28, 2026, a fresh Manager session loaded the reusable LPFastFix workflow lesson.
+A single short human continuation instruction initiated specialist dispatch, persisted evidence, independent review and return routing.
+No additional human intervention was required during the specialist-review sequence.
+Automatic marker recovery occurred. Human acceptance and a confirmed report date remained necessary.
+CMH accepted Q-034. Completion and reconciliation were verified.
+The orientation-job write required human application after path_denied.
+No application source changes were required.
+Q-035 remains separate backlog work. Q-042 captures runtime-information API needs.
+See [Q-034 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-034_Completion.md).
