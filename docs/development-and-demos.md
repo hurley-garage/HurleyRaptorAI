@@ -1,4 +1,4 @@
-# Development & Demonstrations
+﻿# Development & Demonstrations
 
 HurleyRaptorAI is already being used to explore and develop its own workflows. This document summarizes the active lanes, what has been run end to end, what is still evolving, and how documentation stays aligned with every change.
 
@@ -6,28 +6,28 @@ HurleyRaptorAI is already being used to explore and develop its own workflows. T
 
 ## Live Multi-Agent Collaboration
 
-![Live Multi-Agent Collaboration — Workflow & Handoffs](images/live-multi-agent-collaboration.jpg)
-*Observed handoff sequence shown with configurable example roles (Scotty3 → TARS3 ⇄ Spock3 → ChristianWolff3 → Scotty3 → WAITING_FOR_RLH_TEST). `queue.json` and `status_report.md` integration is wired and awaiting runtime verification. The job organizes collaboration; it does not define its limits.*
+![Live Multi-Agent Collaboration â€” Workflow & Handoffs](images/live-multi-agent-collaboration.jpg)
+*Observed handoff sequence shown with configurable example roles (Scotty3 â†’ TARS3 â‡„ Spock3 â†’ ChristianWolff3 â†’ Scotty3 â†’ WAITING_FOR_RLH_TEST). `queue.json` and `status_report.md` integration is wired and awaiting runtime verification. The job organizes collaboration; it does not define its limits.*
 
 ## Active Lanes & Current Status
 
 | Lane | Agents | Current Status | Brain / Output Path |
 |---|---|---|---|
-| BookReview | TARS, Spock, Scotty, ChristianWolff | Exists / In Use — Demo workflow using book inputs prepared for the workflow. | `Brain/Book/` |
-| SDLC (Generic) | Scotty3, TARS3, Spock3, ChristianWolff3 | Observed / In Use — First-draft pipeline ran end to end (`sdlc_demo_001` / `IDEA-001`). Queue and status-report files exist and are referenced by the SDLC job and lesson instructions; Manager-owned runtime updates remain to be verified. | `Brain/SDLC_Pipeline/` |
-| LPFastFix (Urgent Bugs) | Scotty2, TARS2, Spock2 | Observed / In Use — Live Q-013 development, validation, Manager-owned queue updates and human-directed report reconciliation. Historical demo evidence is retained below. | `Brain/LPFastFix_Pipeline/runs/fastfix_live_001/` |
-| HurleyRaptorAISDLC (App Dogfooding) | Scotty4, TARS4, Spock4, ChristianWolff4 | Exists / Observed — Dedicated live workspace and first planning-pass artifacts. Full self-hosting continuity remains under development. | `Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001/` |
+| BookReview | TARS, Spock, Scotty, ChristianWolff | Exists / In Use â€” Demo workflow using book inputs prepared for the workflow. | `Brain/Book/` |
+| SDLC (Generic) | Scotty3, TARS3, Spock3, ChristianWolff3 | Observed / In Use â€” First-draft pipeline ran end to end (`sdlc_demo_001` / `IDEA-001`). Queue and status-report files exist and are referenced by the SDLC job and lesson instructions; Manager-owned runtime updates remain to be verified. | `Brain/SDLC_Pipeline/` |
+| LPFastFix (Urgent Bugs) | Scotty2, TARS2, Spock2 | Observed / In Use â€” Live Q-013 development, validation, Manager-owned queue updates and human-directed report reconciliation. Historical demo evidence is retained below. | `Brain/LPFastFix_Pipeline/runs/fastfix_live_001/` |
+| HurleyRaptorAISDLC (App Dogfooding) | Scotty4, TARS4, Spock4, ChristianWolff4 | Exists / Observed â€” Dedicated live workspace and first planning-pass artifacts. Full self-hosting continuity remains under development. | `Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001/` |
 
 ## Observed Run Highlights
 
-- **SDLC (`sdlc_demo_001` / `IDEA-001` — Observed):** A single pass (Scotty3 → TARS3 → Spock3 → ChristianWolff3 → Scotty3) completed with `[APPEND_TO]: "<filename>"` saves on the first attempt, zero `[ATTACH_WARN]` warnings, and no C#/XAML edits reported in the run artifacts while the workflow was held at `WAITING_FOR_RLH_TEST`. The absence of reported edits is not an independent repository-level verification.
-- **LPFastFix (`fastfix_demo_001` / `SDLC-002` — Observed):** A first-draft pass targeted `Dashboard/ViewModels/WorkspaceViewModel.cs` (`IsPaused` -> `BootAgent`) and produced artifacts named `TARS2_Review.md`, `TARS2_Observation.md`, `Spock2_Validation.md`, `ChristianWolff3_Audit.md`, and `Scotty2_Completion.md`, holding at `WAITING_FOR_RLH_TEST`. The audit step executed locally inside Scotty2 rather than routing out to a separate ChristianWolff3 session. Repository-level parity for the cited run artifacts should still be confirmed directly on disk.
+- **SDLC (`sdlc_demo_001` / `IDEA-001` â€” Observed):** A single pass (Scotty3 â†’ TARS3 â†’ Spock3 â†’ ChristianWolff3 â†’ Scotty3) completed with `[APPEND_TO]: "<filename>"` saves on the first attempt, zero `[ATTACH_WARN]` warnings, and no C#/XAML edits reported in the run artifacts while the workflow was held at `WAITING_FOR_RLH_TEST`. The absence of reported edits is not an independent repository-level verification.
+- **LPFastFix (`fastfix_demo_001` / `SDLC-002` â€” Observed):** A first-draft pass targeted `Dashboard/ViewModels/WorkspaceViewModel.cs` (`IsPaused` -> `BootAgent`) and produced artifacts named `TARS2_Review.md`, `TARS2_Observation.md`, `Spock2_Validation.md`, `ChristianWolff3_Audit.md`, and `Scotty2_Completion.md`, holding at `WAITING_FOR_RLH_TEST`. The audit step executed locally inside Scotty2 rather than routing out to a separate ChristianWolff3 session. Repository-level parity for the cited run artifacts should still be confirmed directly on disk.
 - **Emergent Collaboration (Observed, Unknown / Emerging):** Across earlier demo runs, we observed TARS and Spock carrying out build, test, feedback, revision, and retesting cycles, plus agents coordinating across chats beyond rigid scripts (including game-board work). These are observed examples, not guaranteed outcomes.
 
 ## Fail-Closed Governance vs. Demonstrated Enforcement
 
 - **Configured Gate (Exists, In Use):** Pipeline lessons and job sheets specify `allow_self_modify: false` and require human approval (`WAITING_FOR_RLH_TEST`) before C# or XAML edits.
-- **Independently Verified Enforcement (Planned / In Progress):** In the cited `sdlc_demo_001` and `fastfix_demo_001` runs, agents reported no C#/XAML edits in their artifacts. Independent verification—such as a repository `git diff`, file hashes, or build/test logs—has not yet been recorded as part of the automated audit receipt.
+- **Independently Verified Enforcement (Planned / In Progress):** In the cited `sdlc_demo_001` and `fastfix_demo_001` runs, agents reported no C#/XAML edits in their artifacts. Independent verificationâ€”such as a repository `git diff`, file hashes, or build/test logsâ€”has not yet been recorded as part of the automated audit receipt.
 
 ## Queue Files vs. Manager-Owned Tracking & Restart/Resume
 
@@ -35,7 +35,7 @@ HurleyRaptorAI is already being used to explore and develop its own workflows. T
 - **Manager-Owned Tracking (Observed, In Use):** In LPFastFix, Scotty2 updated the queue, retained its progress across a restart and reconciled the status report under human direction.
 - **Automatic Continuity (Planned / In Progress):** Automatic restart/resume, automatic reporting, cross-lane reconciliation and generic SDLC runtime parity remain under verification.
 
-## Q-013 — First approved self-hosted application improvement
+## Q-013 â€” First approved self-hosted application improvement
 
 On December 27, 2026, Raptor specialists developed and reviewed the `replace_file` command. External AI assisted with review and patch application.
 
@@ -48,7 +48,7 @@ Receipts:
 
 ## Documentation Impact Review (SDLC Requirement)
 
-Every change should trigger a quick documentation impact review—not forced README churn, just an explicit check recorded with the change.
+Every change should trigger a quick documentation impact reviewâ€”not forced README churn, just an explicit check recorded with the change.
 
 | Change Type | Documentation Responsibility |
 |---|---|
@@ -63,7 +63,7 @@ Every change should trigger a quick documentation impact review—not forced REA
 | Doc/app contradiction | Fix promptly when documentation contradicts actual UI, config, logs, or application behavior. |
 | No doc impact | Record "Doc review: none required" explicitly. |
 
-## Q-021 — Reliable command-result feedback
+## Q-021 â€” Reliable command-result feedback
 
 Raptor specialists developed and reviewed the replacement-feedback improvement. External AI assisted with review, patch application and independent runtime verification.
 
@@ -71,7 +71,7 @@ Four runtime tests passed, followed by CMH acceptance and Manager-owned completi
 
 See [Q-021 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-021_Completion.md) and its accompanying review and validation receipts.
 
-## Q-022 — Reliable specialist routing
+## Q-022 â€” Reliable specialist routing
 
 Raptor specialists investigated, proposed and validated the routing correction. External AI assisted with patch application, independent review and runtime verification.
 
@@ -80,14 +80,14 @@ Runtime validation demonstrated invalid-route rejection, exact-name routing, loc
 See [Q-022 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_Completion.md).
 
 
-## Q-023 — Targeted queue transitions
+## Q-023 â€” Targeted queue transitions
 
 Ten controlled runtime tests passed, followed by independent code reviews and CMH acceptance. Scotty2 then completed Q-023 using the new queue_transition capability and reconciled the status report without manually reconstructing the authoritative queue.
 
 See [Q-023 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_Completion.md) and [runtime validation](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_RuntimeValidation.md).
 
 <!-- q028-retrieval-validation -->
-## Q-028 — Independent file retrieval
+## Q-028 â€” Independent file retrieval
 
 Raptor specialists investigated, proposed and reviewed a retrieval
 correction. External AI assisted with patch application, review
@@ -133,4 +133,4 @@ ResetRaptorCleanRun.ps1 defaults to a read-only preview.
 Use -Apply -OfflineAcknowledged only with Raptor and other log writers closed.
 The utility archives logs and working evidence separately for each workspace and verifies SHA256 hashes before cleanup.
 Disposable validation and the first supervised live reset passed on December 28, 2026.
-Automatic maintenance of working evidence packages remains future work.
+RefreshRaptorEvidence.ps1 maintains both working evidence packages incrementally between resets. Disposable validation and initial live refresh passed.
