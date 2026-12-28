@@ -151,14 +151,11 @@ public sealed class AgentResponseProtocolHandler
             string? followUpCommandJson = null;
             if (closeBoundary != null)
             {
-                var trailingMatch = Regex.Match(
-                    rawText[(closeBoundary.Value.Index + closeBoundary.Value.Length)..],
-                    @"^\s*\u005BCOMMAND\]([\s\S]*?)\u005B/COMMAND\]\s*$",
-                    RegexOptions.IgnoreCase);
+                var trailingText =
+                    rawText[(closeBoundary.Value.Index + closeBoundary.Value.Length)..];
 
-                if (trailingMatch.Success)
+                if (TryExtractSingleTerminalCommandJson(trailingText, out var candidateJson))
                 {
-                    var candidateJson = trailingMatch.Groups[1].Value.Trim();
                     try
                     {
                         var candidateCommand =
@@ -199,22 +196,28 @@ public sealed class AgentResponseProtocolHandler
         string blockContent = rawText.Trim();
         var foundRecognizedCommandBlock = false;
         var hadAnyCommandSpan = false;
-        var openTagMatches = Regex.Matches(rawText, @"\[COMMAND\]", RegexOptions.IgnoreCase);
-        for (int i = openTagMatches.Count - 1; i >= 0; i--)
+        var commandSpans = FindCommandSpans(rawText);
+        for (int i = commandSpans.Count - 1; i >= 0; i--)
         {
-            var openTag = openTagMatches[i];
-            var searchFrom = openTag.Index + openTag.Length;
-            var closeMatch = Regex.Match(rawText[searchFrom..], @"\[\/COMMAND\]", RegexOptions.IgnoreCase);
-            if (!closeMatch.Success) continue;
-
+            var span = commandSpans[i];
             hadAnyCommandSpan = true;
-            var candidate = rawText[searchFrom..(searchFrom + closeMatch.Index)].Trim();
+
+            var candidate =
+                rawText[span.ContentStart..(span.ContentStart + span.ContentLength)]
+                    .Trim();
+
             try
             {
-                var candidateCmd = JsonSerializer.Deserialize<BackchannelCommand>(candidate, JsonOptions);
+                var candidateCmd =
+                    JsonSerializer.Deserialize<BackchannelCommand>(
+                        candidate,
+                        JsonOptions);
+
                 if (candidateCmd != null &&
                     !string.IsNullOrWhiteSpace(candidateCmd.Command) &&
-                    (!candidateCmd.Command.Equals("chat_request", StringComparison.OrdinalIgnoreCase) ||
+                    (!candidateCmd.Command.Equals(
+                         "chat_request",
+                         StringComparison.OrdinalIgnoreCase) ||
                      HasActionablePayload(candidateCmd)))
                 {
                     blockContent = candidate;
@@ -356,6 +359,224 @@ public sealed class AgentResponseProtocolHandler
 
         return cmd;
     }
+
+    private readonly record struct CommandSpan(
+        int ContentStart,
+        int ContentLength,
+        int EndExclusive);
+
+    private readonly record struct ProtectedStringInterval(
+        int Start,
+        int EndExclusive);
+
+    private static List<CommandSpan> FindCommandSpans(string rawText)
+    {
+        const string openMarker = "[COMMAND]";
+        const string closeMarker = "[/COMMAND]";
+
+        var spans = new List<CommandSpan>();
+        var protectedStrings = new List<ProtectedStringInterval>();
+        var nextSearch = 0;
+
+        while (nextSearch < rawText.Length)
+        {
+            var opening = FindMarker(rawText, openMarker, nextSearch);
+            if (opening < 0)
+                break;
+
+            if (IsInsideProtectedString(opening, protectedStrings))
+            {
+                nextSearch = opening + openMarker.Length;
+                continue;
+            }
+
+            if (TryScanCommandCandidate(
+                    rawText,
+                    opening + openMarker.Length,
+                    openMarker,
+                    closeMarker,
+                    out var span,
+                    out var stringIntervals,
+                    out var recoveryOpening))
+            {
+                spans.Add(span);
+                protectedStrings.AddRange(stringIntervals);
+                nextSearch = span.EndExclusive;
+                continue;
+            }
+
+            // A later opening is a recovery boundary only when the failed
+            // candidate was outside its active JSON string. An unmatched quote
+            // returns recoveryOpening == -1 and therefore hides later markers.
+            if (recoveryOpening >= 0)
+            {
+                nextSearch = recoveryOpening;
+                continue;
+            }
+
+            break;
+        }
+
+        return spans;
+
+        static bool IsInsideProtectedString(
+            int index,
+            List<ProtectedStringInterval> intervals)
+        {
+            foreach (var interval in intervals)
+            {
+                if (index >= interval.Start &&
+                    index < interval.EndExclusive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    private static bool TryScanCommandCandidate(
+        string rawText,
+        int contentStart,
+        string openMarker,
+        string closeMarker,
+        out CommandSpan span,
+        out List<ProtectedStringInterval> stringIntervals,
+        out int recoveryOpening)
+    {
+        stringIntervals = new List<ProtectedStringInterval>();
+        recoveryOpening = -1;
+
+        var inJsonString = false;
+        var escaped = false;
+        var stringStart = -1;
+
+        for (var i = contentStart; i < rawText.Length;)
+        {
+            var current = rawText[i];
+
+            if (inJsonString)
+            {
+                if (escaped)
+                {
+                    escaped = false;
+                    i++;
+                    continue;
+                }
+
+                if (current == '\\')
+                {
+                    escaped = true;
+                    i++;
+                    continue;
+                }
+
+                if (current == '"')
+                {
+                    inJsonString = false;
+                    stringIntervals.Add(new ProtectedStringInterval(
+                        stringStart,
+                        i + 1));
+                    stringStart = -1;
+                }
+
+                i++;
+                continue;
+            }
+
+            if (current == '"')
+            {
+                inJsonString = true;
+                stringStart = i;
+                i++;
+                continue;
+            }
+
+            if (StartsWithMarker(rawText, i, closeMarker))
+            {
+                span = new CommandSpan(
+                    contentStart,
+                    i - contentStart,
+                    i + closeMarker.Length);
+                return true;
+            }
+
+            // This is deliberately checked only outside a string. It allows
+            // recovery from an incomplete candidate without allowing marker-like
+            // text inside an active JSON string to resynchronize parsing.
+            if (StartsWithMarker(rawText, i, openMarker))
+            {
+                recoveryOpening = i;
+                break;
+            }
+
+            i++;
+        }
+
+        span = default;
+        return false;
+    }
+
+    private static bool TryExtractSingleTerminalCommandJson(
+        string trailingText,
+        out string candidateJson)
+    {
+        candidateJson = string.Empty;
+
+        var firstNonWhitespace = 0;
+        while (firstNonWhitespace < trailingText.Length &&
+               char.IsWhiteSpace(trailingText[firstNonWhitespace]))
+        {
+            firstNonWhitespace++;
+        }
+
+        const string openMarker = "[COMMAND]";
+        if (!StartsWithMarker(trailingText, firstNonWhitespace, openMarker))
+            return false;
+
+        var spans = FindCommandSpans(trailingText);
+        if (spans.Count != 1)
+            return false;
+
+        var span = spans[0];
+        if (span.ContentStart != firstNonWhitespace + openMarker.Length ||
+            trailingText[span.EndExclusive..].Trim().Length != 0)
+        {
+            return false;
+        }
+
+        candidateJson =
+            trailingText[span.ContentStart..(
+                span.ContentStart + span.ContentLength)].Trim();
+
+        return candidateJson.Length > 0;
+    }
+
+    private static int FindMarker(
+        string text,
+        string marker,
+        int startIndex)
+    {
+        for (var i = Math.Max(0, startIndex);
+             i <= text.Length - marker.Length;
+             i++)
+        {
+            if (StartsWithMarker(text, i, marker))
+                return i;
+        }
+
+        return -1;
+    }
+
+    private static bool StartsWithMarker(
+        string text,
+        int index,
+        string marker) =>
+        index >= 0 &&
+        index <= text.Length - marker.Length &&
+        text.AsSpan(index, marker.Length)
+            .Equals(marker.AsSpan(), StringComparison.OrdinalIgnoreCase);
 
     private static (int Index, int Length)? FindStandaloneAppendCloseOutsideFence(
         string rawText,

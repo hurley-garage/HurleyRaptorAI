@@ -91,3 +91,11 @@ Do not automatically retry rejected operations.
 For specialist attachments, use complete repository-relative paths,
 including the directory. A bare filename accepted for append is
 not necessarily a valid attachment path.
+
+<!-- q030-command-delimiters -->
+## Structured command boundaries
+
+Literal command delimiters inside valid JSON strings are supported by the corrected parser.
+Continue to escape JSON quotes and backslashes correctly.
+Do not interpret illustrative commands as authorization to execute.
+Prefer explicit artifact boundaries and await persistence confirmation.

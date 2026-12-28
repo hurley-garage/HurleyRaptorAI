@@ -124,3 +124,10 @@ Append content remains literal until an explicit standalone closing append marke
 Missing or blank paths and empty content terminate with rejection feedback. Fence counting begins within append content.
 Valid explicit terminal follow-up commands remain supported. Implicit chaining is no longer inferred.
 Filesystem policy remains unchanged. Structured JSON delimiter handling, advanced Markdown parsing and application authorization remain separate work.
+
+<!-- q030-architecture -->
+### Q-030 - Structured command lexical boundaries
+
+Command scanning distinguishes JSON string content from executable delimiters.
+Escaped quotes and backslashes are handled during boundary recognition.
+Incomplete candidates and terminal append follow-ups retain conservative rejection behavior.

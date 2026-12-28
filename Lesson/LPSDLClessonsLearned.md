@@ -144,3 +144,13 @@ Validate promoted lessons in fresh sessions. Common capability knowledge can tra
 Capability is not authorization. Human coordination intervention remains fallout.
 Prefer metadata changes where sufficient and application changes where necessary.
 Separate focused repairs from architectural SDLC work. Q-030 through Q-033 retain remaining fallout.
+
+<!-- q030-learned -->
+## Q-030 - Deterministic validation and evidence continuity
+
+Use the compiler to establish compilation validity before repeated source reviews.
+Use targeted runtime tests to prove behavior; do not substitute LLM predictions for executable evidence.
+Carry forward unresolved findings and confirmed evidence across specialist handoffs.
+Distinguish parser-only assertions from actual persistence and dispatch.
+Preserve bounded test limitations without unnecessarily expanding accepted scope.
+Q-034 through Q-036 address procedural prompting, workflow metadata and false recovery warnings.

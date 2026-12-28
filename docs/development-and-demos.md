@@ -108,3 +108,12 @@ Builds and focused runtime tests passed, followed by fresh-session lesson valida
 Cross-workspace backlog intake was demonstrated. Remaining fallout was captured in Q-030 through Q-033.
 Legacy demonstrations remain under reconstruction.
 See [Q-029 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-029_Completion.md).
+
+<!-- q030-validation -->
+## Q-030 - Structured command regression validation
+
+Raptor specialists investigated, proposed and reviewed the parser correction.
+External AI assisted with patch application, harness correction and independent verification.
+Production and disposable harness builds passed. All 14 executed harness groups and focused live tests passed.
+CMH accepted Q-030, followed by Manager completion and reconciliation.
+See [Q-030 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-030_Completion.md).
