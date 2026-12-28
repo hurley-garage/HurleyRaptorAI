@@ -1,7 +1,7 @@
 # HurleyRaptorAISDLC Status Report
 
 **Lane:** HurleyRaptorAISDLC  
-**Updated:** 2026-12-27  
+**Updated:** 2026-12-28  
 **Source of truth:** `Brain/HurleyRaptorAISDLC_Pipeline/queue.json`
 
 ## Waiting for Human Input / RLH Gate
@@ -21,6 +21,8 @@
 | Q-031 | P2 | Review repository-wide file-access boundaries across retrieval and attachment mechanisms | Origin: LPFastFix Q-028. Architectural review finding, not a demonstrated unauthorized disclosure |
 | Q-032 | P3 | Evaluate supported attachment formats and clear rejection behavior | Origin: Q-029 unsupported `.diff` attachment failure |
 | Q-033 | P2 | Capture application and provider exceptions in both chat and backchannel logs, with relevant agent, focus, job, lesson and command correlation when available | Origin: Q-029 observed UI-only exception. Distinguish attempted delivery from confirmed delivery and protect sensitive data |
+| Q-040 | P2 | Investigate GUI responsiveness under heavy concurrent LLM activity. Evaluate dispatcher/threading behavior; root cause is not yet confirmed. | Origin: human. Future investigation; do not start during backlog intake |
+| Q-041 | P3 | Design configurable lifecycle/connectivity hooks with human-readable greetings, verified delivery and failure feedback. | Origin: human. Future design investigation; do not start during backlog intake |
 
 ## Deferred
 | ID | Priority | Summary | Next Action |
