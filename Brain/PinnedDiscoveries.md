@@ -22,3 +22,10 @@ Each entry records an observation, origin, available evidence, relevance or pote
 - **Scope status:** `FOLLOW_UP_RECOMMENDED`
 - **Limitations:** Not investigated or runtime-validated here.
 - **Follow-up:** Human and collaborators may harvest and authorize later review.
+- Observation: TARS2 and Spock2 recognized the new foundational lesson during fresh startup but used malformed file-request markers, preventing retrieval.
+- Origin: Human-reported discovery.
+- Available evidence: Current consultation message; no specialist artifact path supplied.
+- Relevance/potential improvement: Validate file-request marker syntax during startup and add a retrieval-format check to prevent blocked lesson loading.
+- Scope status: Discovery only; outside the current consultation scope.
+- Limitations/uncertainty: The exact malformed markers and failure details were not provided.
+- Follow-up/harvest note: Review later with the affected startup transcripts or artifacts.

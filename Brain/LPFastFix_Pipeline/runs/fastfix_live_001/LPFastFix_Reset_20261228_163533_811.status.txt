@@ -1,0 +1,35 @@
+﻿2026-12-28 16:35:33.871 START: LPFastFix; offline acknowledged; reset 20261228_163533_811
+2026-12-28 16:35:33.871 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_backchannel.log SHA256=33C649591574D6B70305635438906AB77AD5B2DE8FF12C2048A46E26BBDCFEE0
+2026-12-28 16:35:33.871 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_chat.log SHA256=38D27205EC7C985BA15323221125AA9AD12CCCFE4865518DE24BE44FEE23DBA6
+2026-12-28 16:35:33.887 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_backchannel.log SHA256=E6E6157CA6F735EA470743ED431FD638D43512EAD4D632A65A97A3BCBDB5AE43
+2026-12-28 16:35:33.887 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_chat.log SHA256=8A0889EAB137E60F6EA51F374CA888FBE7EDEE1C731770009EA9BB4034747FA2
+2026-12-28 16:35:33.905 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_backchannel.log SHA256=32ED7C2E02BA09B46F6F65F7B25445FD4328B7C1874C605EDDA1B44ECDFA7CA6
+2026-12-28 16:35:33.905 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_chat.log SHA256=BEDF2CE0DF5778504849BEFF8BC92D4CB827CAC8BAFA59A26A4C28AB33E7DA5B
+2026-12-28 16:35:33.919 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_backchannel.log SHA256=202A20A6F4B6461AA9249918FC7C8EF3F0BB8A98908A3461F43DBBC79D2E4A29
+2026-12-28 16:35:33.919 SOURCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_chat.log SHA256=8B9EC9B0596E7842683ABC55AF309A20D3A4343AF45698120E1CE84246548D79
+2026-12-28 16:35:33.934 EVIDENCE: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\LPFastFix_agentlogs.zip SHA256=2349EEF80E5F2DCF9A6B5A7C55AE99EE9CD8368D7A2B09BE13790AF4B0282979
+2026-12-28 16:35:33.934 STAGING: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Logs_20261228_163533_811.incomplete.zip; C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Evidence_20261228_163533_811.incomplete.zip
+2026-12-28 16:35:34.157 STAGED_VERIFIED: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Logs_20261228_163533_811.incomplete.zip SHA256=2E6BD3031E7A640BAFD7BDAF151F26BE7AE85C4E0AF0107B575198D3DD55F931
+2026-12-28 16:35:34.157 STAGED_VERIFIED: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Evidence_20261228_163533_811.incomplete.zip SHA256=2349EEF80E5F2DCF9A6B5A7C55AE99EE9CD8368D7A2B09BE13790AF4B0282979
+2026-12-28 16:35:34.157 PUBLISHED: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Logs_20261228_163533_811.zip; C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Evidence_20261228_163533_811.zip
+2026-12-28 16:35:34.172 FINAL_VERIFIED: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Logs_20261228_163533_811.zip SHA256=2E6BD3031E7A640BAFD7BDAF151F26BE7AE85C4E0AF0107B575198D3DD55F931
+2026-12-28 16:35:34.172 FINAL_VERIFIED: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Evidence_20261228_163533_811.zip SHA256=2349EEF80E5F2DCF9A6B5A7C55AE99EE9CD8368D7A2B09BE13790AF4B0282979
+2026-12-28 16:35:34.206 ALL_LANES_VERIFIED: live-log set and hashes verified; cleanup authorized
+2026-12-28 16:35:34.206 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_backchannel.log
+2026-12-28 16:35:34.220 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_backchannel.log
+2026-12-28 16:35:34.236 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_chat.log
+2026-12-28 16:35:34.236 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Doc_chat.log
+2026-12-28 16:35:34.252 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_backchannel.log
+2026-12-28 16:35:34.252 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_backchannel.log
+2026-12-28 16:35:34.268 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_chat.log
+2026-12-28 16:35:34.268 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Scotty2_chat.log
+2026-12-28 16:35:34.284 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_backchannel.log
+2026-12-28 16:35:34.300 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_backchannel.log
+2026-12-28 16:35:34.306 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_chat.log
+2026-12-28 16:35:34.316 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\Spock2_chat.log
+2026-12-28 16:35:34.316 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_backchannel.log
+2026-12-28 16:35:34.332 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_backchannel.log
+2026-12-28 16:35:34.332 DELETE_BEGIN: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_chat.log
+2026-12-28 16:35:34.348 DELETED: C:\hurley-garage\HurleyRaptorAI-net10\Dashboard\Agentlogs\TARS2_chat.log
+2026-12-28 16:35:34.348 LANE_COMPLETED
+2026-12-28 16:35:34.364 RESET_COMPLETED
