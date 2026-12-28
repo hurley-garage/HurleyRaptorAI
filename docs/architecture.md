@@ -103,3 +103,16 @@ Existing peer resolution remains unchanged. Manager orientation includes the wor
 The queue_transition command uses an optional agent-configured QueuePath, exact item identity, expected status and permitted status transitions. It changes only status and an optional next_action while preserving unrelated JSON data semantically.
 
 Existing safe replacement machinery is shared with replace_file. Process-local per-path locking serializes those operations. Uncontrolled writers, authorization enforcement and guaranteed feedback delivery remain outside this guarantee.
+
+<!-- q028-retrieval-architecture -->
+### Q-028 — Repository-relative file retrieval
+
+REQUEST_FILE and load_artifact retrieval resolve payload.paths
+within the repository root, rejecting invalid paths, traversal,
+absolute paths, alternate data streams and reparse points.
+
+Retrieval reports attached files and rejected paths in one response.
+Legacy attachment-only load_artifact payloads are not supported.
+
+Ordinary chat_request attachment handling remains unchanged.
+Repository-wide file-access security remains separate SDLC work.

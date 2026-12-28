@@ -254,10 +254,23 @@ public sealed class AgentResponseProtocolHandler
         {
             var trimmedLine = line.Trim();
 
-            if (TryExtractFilepath(trimmedLine, out var filePath) && File.Exists(filePath))
+            var isRequestFileLine =
+                trimmedLine.StartsWith(
+                    "\u005BREQUEST_FILE]:",
+                    StringComparison.OrdinalIgnoreCase);
+
+            // Keep parser-side attachment behavior for all unrelated command lines.
+            // REQUEST_FILE is metadata and is resolved only by load_artifact handling.
+            if (!isRequestFileLine &&
+                TryExtractFilepath(trimmedLine, out var filePath) &&
+                File.Exists(filePath))
             {
                 cmd.Attachments ??= new List<AttachmentItem>();
-                if (!cmd.Attachments.Any(a => string.Equals(a.FilePath, filePath, StringComparison.OrdinalIgnoreCase)))
+                if (!cmd.Attachments.Any(a =>
+                        string.Equals(
+                            a.FilePath,
+                            filePath,
+                            StringComparison.OrdinalIgnoreCase)))
                 {
                     cmd.Attachments.Add(AttachmentItem.FromFile(filePath));
                 }
@@ -317,16 +330,28 @@ public sealed class AgentResponseProtocolHandler
         var attachments = new List<AttachmentItem>();
         if (string.IsNullOrWhiteSpace(response)) return attachments;
 
-        var lines = response.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+        var lines = response.Split(
+            new[] { "\r\n", "\r", "\n" },
+            StringSplitOptions.None);
+
         foreach (var rawLine in lines)
         {
             var line = rawLine.Trim();
             if (string.IsNullOrEmpty(line)) continue;
 
-            if (line.StartsWith("[REQUEST_FILE]:", StringComparison.OrdinalIgnoreCase) ||
-                line.StartsWith("[BOARD]", StringComparison.OrdinalIgnoreCase) ||
-                line.StartsWith("[COMMAND]", StringComparison.OrdinalIgnoreCase) ||
-                line.StartsWith("[PASS:", StringComparison.OrdinalIgnoreCase))
+            // REQUEST_FILE paths are metadata only. load_artifact handling owns
+            // repository-root resolution and all read-boundary checks.
+            if (line.StartsWith(
+                    "\u005BREQUEST_FILE]:",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            // Preserve existing parser attachment behavior for unrelated markers.
+            if (line.StartsWith("\u005BBOARD]", StringComparison.OrdinalIgnoreCase) ||
+                line.StartsWith("\u005BCOMMAND]", StringComparison.OrdinalIgnoreCase) ||
+                line.StartsWith("\u005BPASS:", StringComparison.OrdinalIgnoreCase))
             {
                 if (TryExtractFilepath(line, out var filePath) && File.Exists(filePath))
                 {
@@ -334,6 +359,7 @@ public sealed class AgentResponseProtocolHandler
                 }
             }
         }
+
         return attachments;
     }
 

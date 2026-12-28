@@ -191,6 +191,16 @@
       "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
       "summary": "Reliable acknowledgment delivery and detection of skipped or failed notifications",
       "next_action": "Define and validate acknowledgment delivery monitoring, skipped-notification detection, and failure reporting without extending application-level authorization or command-chain bounds"
+    },
+    {
+      "id": "Q-028",
+      "priority": "P1",
+      "status": "COMPLETED",
+      "source": "human",
+      "target_lane": "LPFastFix",
+      "run_dir": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001",
+      "summary": "REQUEST_FILE retrieval failure for the authoritative queue despite successful backchannel attachment retrieval",
+      "next_action": "CMH accepted. See Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-028_Completion.md."
     }
   ]
 }

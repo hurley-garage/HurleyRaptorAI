@@ -564,12 +564,242 @@ public sealed class AgentBackchannelCommandHandler
         await LogAsync("BOOT", "Identity handshake sent.");
     }
 
-    private async Task HandleLoadArtifactCommandAsync(string rootDir, BackchannelCommand cmd)
+    private static bool TryResolveRepositoryReadFile(
+        string rootDir,
+        string? requestedPath,
+        out string fullPath,
+        out string failureCode)
     {
-        cmd.Command = "chat_request";
-        await HandleChatRequestCommandAsync(rootDir, cmd);
-                //await LogAsync("LOAD_ARTIFACT", $"Loaded '{Path.GetFileName(fullPath)}'.");
-        //await LogAsync("LOAD_ARTIFACT", "No valid artifact found.");
+        fullPath = string.Empty;
+        failureCode = "invalid_path";
+
+        if (string.IsNullOrWhiteSpace(requestedPath))
+            return false;
+
+        var normalized = requestedPath
+            .Replace('\\', '/')
+            .Trim();
+
+        // Reject every colon, not merely a drive prefix. On Windows,
+        // file:stream is an alternate data stream and is not a repository file.
+        if (normalized.IndexOf(':') >= 0 ||
+            normalized.StartsWith("/", StringComparison.Ordinal) ||
+            normalized.StartsWith("//", StringComparison.Ordinal) ||
+            Path.IsPathRooted(normalized) ||
+            Path.IsPathFullyQualified(normalized) ||
+            Regex.IsMatch(
+                normalized,
+                @"^[A-Za-z]:",
+                RegexOptions.CultureInvariant))
+        {
+            failureCode = "path_denied";
+            return false;
+        }
+
+        var segments = normalized.Split(
+            '/',
+            StringSplitOptions.RemoveEmptyEntries);
+
+        if (segments.Length == 0 ||
+            segments.Any(segment => segment is "." or ".."))
+        {
+            failureCode = "path_denied";
+            return false;
+        }
+
+        try
+        {
+            var rootFull = Path.GetFullPath(rootDir)
+                .TrimEnd(
+                    Path.DirectorySeparatorChar,
+                    Path.AltDirectorySeparatorChar);
+
+            var rootInfo = new DirectoryInfo(rootFull);
+            if (!rootInfo.Exists || IsReparsePoint(rootInfo))
+            {
+                failureCode = "path_denied";
+                return false;
+            }
+
+            var platformRelativePath = normalized.Replace(
+                '/',
+                Path.DirectorySeparatorChar);
+            var candidateFull = Path.GetFullPath(
+                Path.Combine(rootFull, platformRelativePath));
+
+            if (!IsWithinRoot(rootFull, candidateFull))
+            {
+                failureCode = "path_denied";
+                return false;
+            }
+
+            var info = new FileInfo(candidateFull);
+            if (!info.Exists)
+            {
+                failureCode = "not_found";
+                return false;
+            }
+
+            if ((info.Attributes & FileAttributes.Directory) != 0)
+            {
+                failureCode = "not_regular";
+                return false;
+            }
+
+            if (IsReparsePoint(info))
+            {
+                failureCode = "path_denied";
+                return false;
+            }
+
+            var parent = info.DirectoryName;
+            if (string.IsNullOrWhiteSpace(parent))
+            {
+                failureCode = "path_denied";
+                return false;
+            }
+
+            ValidateDirectoryChainWithinRoot(rootFull, parent);
+            fullPath = candidateFull;
+            failureCode = string.Empty;
+            return true;
+        }
+        catch (ReplacePathException)
+        {
+            failureCode = "path_denied";
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            failureCode = "access_denied";
+            return false;
+        }
+        catch (FileNotFoundException)
+        {
+            failureCode = "not_found";
+            return false;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            failureCode = "not_found";
+            return false;
+        }
+        catch (IOException)
+        {
+            failureCode = "path_denied";
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            failureCode = "invalid_path";
+            return false;
+        }
+    }
+
+    private async Task HandleLoadArtifactCommandAsync(
+        string rootDir,
+        BackchannelCommand cmd)
+    {
+        var requestedPathFailures = new List<string>();
+        var attachedCanonicalPaths = new HashSet<string>(
+            StringComparer.OrdinalIgnoreCase);
+        var attachedRelativePaths = new List<string>();
+        var attachedCount = 0;
+
+        if (cmd.Payload?.TryGetProperty(
+                "paths",
+                out var pathsElem) != true ||
+            pathsElem.ValueKind != JsonValueKind.Array)
+        {
+            const string invalidRequest =
+                "No repository-relative file paths were supplied. " +
+                "No automatic retry was performed.";
+
+            await LogAsync("LOAD_ARTIFACT_FAILED", invalidRequest);
+            await _sendMessage(invalidRequest, false);
+            return;
+        }
+
+        foreach (var pathElem in pathsElem.EnumerateArray())
+        {
+            if (pathElem.ValueKind != JsonValueKind.String)
+            {
+                requestedPathFailures.Add(
+                    "<non-string path>: invalid_path");
+                continue;
+            }
+
+            var requestedPath = pathElem.GetString();
+            if (!TryResolveRepositoryReadFile(
+                    rootDir,
+                    requestedPath,
+                    out var fullPath,
+                    out var failureCode))
+            {
+                requestedPathFailures.Add(
+                    $"'{requestedPath ?? "<null>"}': {failureCode}");
+                await LogAsync(
+                    "LOAD_ARTIFACT_FAILED",
+                    $"Rejected '{requestedPath ?? "<null>"}': {failureCode}.");
+                continue;
+            }
+
+            var canonicalPath = Path.GetFullPath(fullPath);
+            if (!attachedCanonicalPaths.Add(canonicalPath))
+                continue;
+
+            _attachFile(AttachmentItem.FromFile(fullPath));
+            attachedCount++;
+
+            var repositoryRelativePath = Path
+                .GetRelativePath(
+                    Path.GetFullPath(rootDir),
+                    fullPath)
+                .Replace('\\', '/');
+
+            attachedRelativePaths.Add(repositoryRelativePath);
+
+            await LogAsync("ATTACHED", $"Loaded '{fullPath}'");
+        }
+
+        var responseParts = new List<string>();
+
+        if (requestedPathFailures.Count > 0)
+        {
+            responseParts.Add(
+                "Rejected file requests: " +
+                string.Join("; ", requestedPathFailures));
+        }
+
+        if (attachedRelativePaths.Count > 0)
+        {
+            responseParts.Add(
+                "Attached repository-relative files: " +
+                string.Join(
+                    ", ",
+                    attachedRelativePaths.Select(path => $"'{path}'")));
+        }
+
+        if (attachedCount == 0)
+        {
+            responseParts.Add("No requested files were attached");
+        }
+
+        if (requestedPathFailures.Count > 0 || attachedCount == 0)
+        {
+            responseParts.Add("No automatic retry was performed.");
+        }
+
+        var response = string.Join(". ", responseParts);
+
+        // Exactly one response is emitted for this load_artifact request,
+        // including mixed valid and rejected path requests.
+        await LogAsync(
+            requestedPathFailures.Count == 0 && attachedCount > 0
+                ? "LOAD_ARTIFACT"
+                : "LOAD_ARTIFACT_FAILED",
+            response);
+        await _sendMessage(response, false);
     }
 
     private async Task HandleLoadCurrentArtifactCommandAsync(string rootDir)

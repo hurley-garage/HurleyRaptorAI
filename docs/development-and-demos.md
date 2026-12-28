@@ -85,3 +85,16 @@ See [Q-022 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_C
 Ten controlled runtime tests passed, followed by independent code reviews and CMH acceptance. Scotty2 then completed Q-023 using the new queue_transition capability and reconciled the status report without manually reconstructing the authoritative queue.
 
 See [Q-023 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_Completion.md) and [runtime validation](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_RuntimeValidation.md).
+
+<!-- q028-retrieval-validation -->
+## Q-028 — Independent file retrieval
+
+Raptor specialists investigated, proposed and reviewed a retrieval
+correction. External AI assisted with patch application, review
+and runtime verification.
+
+Builds and focused retrieval tests passed. Scotty2 subsequently
+retrieved completion evidence and reconciled the authoritative
+queue without manual human attachments.
+
+See [Q-028 completion](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-028_Completion.md).

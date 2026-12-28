@@ -50,3 +50,14 @@ reply is not a routed notification. Dispatch alone does not prove delivery.
 
 Load Lesson/Lesson_Raptor_SpecialistEvidence.md only when needed
 for the assigned work.
+
+<!-- q028-retrieval -->
+## Requesting existing files
+
+Use the standalone REQUEST_FILE action marker with a quoted
+repository-relative path, or the load_artifact JSON command
+with a payload.paths array of strings.
+
+Wait for explicit attachment feedback. Distinguish successful,
+failed and partially successful retrievals. Do not automatically
+retry rejected requests.

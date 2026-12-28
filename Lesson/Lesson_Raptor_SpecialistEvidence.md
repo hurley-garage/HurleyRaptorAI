@@ -43,3 +43,14 @@ Saving an artifact and delivering its result are separate events:
 - **Persistence:** Confirm the artifact exists at its stated path before claiming it was saved.
 - **Notification:** Explicitly notify the Manager through the authorized route, including the item state, result, confidence boundary, receipt path, supporting evidence paths, limitations, fallout, and required follow-up.
 - Do not treat an emitted command, conversational response, or receipt alone as proof of delivery or queue reconciliation.
+
+<!-- q028-evidence-recovery -->
+## Recovering missing evidence
+
+Dispatch work with the necessary source and evidence. If evidence
+is missing, retrieve known files within existing authorization.
+Otherwise request the missing evidence from the assigning agent.
+
+Escalate to the human only when judgment, authorization or access
+is genuinely required. Saving a result does not deliver it;
+confirm persistence and explicitly return it to the Manager.

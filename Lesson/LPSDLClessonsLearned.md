@@ -119,3 +119,18 @@ interrupted commands.
 Authoritative queue retrieval through REQUEST_FILE repeatedly failed.
 Human attachment resolved reconciliation. Preserve self-routing
 restrictions and investigate the retrieval failure independently.
+
+<!-- q028-learned -->
+## Q-028 — Autonomous evidence retrieval
+
+Resolve requested files against the repository root in the
+execution handler rather than the response parser.
+
+Report successful attachments and rejected paths explicitly.
+Retrieve missing evidence before escalating to humans.
+
+Illustrative action markers can interfere with artifact persistence.
+Preserve this as separate protocol fallout.
+
+Repository-wide file-access security belongs in HurleyRaptorAISDLC.
+Do not expand a narrowly scoped repair into an architectural rewrite.
