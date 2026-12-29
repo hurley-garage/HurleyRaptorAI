@@ -143,3 +143,45 @@ or removal of historical evidence.
 
 Security investigation does not constitute acceptance of the
 outstanding Raptor intervention and durable recovery live validation.
+
+
+## Discovery 6 - Evidence continuity across reset boundaries
+
+- Observation: ResetRaptorCleanRun.ps1 verifies current log content
+  but does not verify complete run-folder evidence coverage before
+  archiving the working evidence ZIP and establishing a new cutoff.
+- Evidence: Five pre-reset Raptor development artifacts were absent
+  from the current working ZIP and had no exact matching copies in
+  the inspected historical archives. The files remain preserved
+  locally and in GitHub.
+- Follow-up: Investigate a reset preflight check that rejects
+  incomplete or stale evidence. Preserve historical archives.
+- Origin: CMH-supervised evidence refresh investigation,
+  December 29, 2026.
+- Status: Pinned for later investigation. No reset changes authorized.
+  Current scope remains shared asset coverage in RefreshRaptorEvidence.ps1.
+## Discovery 7 — Authorized additional read-only artifact roots
+
+- **Observation:** Retrieval of the authorized G: collaboration receipt path returned `path_denied` because Raptor currently restricts artifact retrieval to its configured `RootPath`.
+- **Origin:** Current Doc consultation, following attempted retrieval of a supporting receipt from `G:\My Drive\RaptorCollaboration\Downloads`.
+- **Available evidence:** Retrieval response reporting `path_denied`; configured-root restriction described by CMH.
+- **Relevance/potential improvement:** Consider a metadata-driven mechanism for explicitly authorized additional read-only file-access roots, such as approved collaboration folders, while preserving existing security boundaries.
+- **Scope status:** Future enhancement; no implementation or promotion authorized.
+- **Limitations/uncertainty:** No design, security review, implementation or runtime validation performed.
+- **Follow-up/harvest note:** Review separately with explicit authorization and preserve the current configured-root protections.
+## Discovery 7 closure
+
+- **Disposition:** `CLOSED`
+- **Rationale:** Raptor works directly on `C:`. The `G:` location is solely a collaboration mirror for external assistants, not an authorized Raptor filesystem root.
+- **Decision:** No application changes or additional read-only root mechanism are needed.
+- **Origin:** Human direction following the read-only investigation.
+- **Evidence:** `Dashboard/Engines/AgentBackchannelCommandHandler.cs` (`TryResolveRepositoryReadFile()`); `Dashboard/Engines/AgentEngine.cs` (`GetRootDirectory()`); current collaboration/access decision.
+- **Limitations:** This closure records the decision and does not alter or remove the original discovery entry.
+- **Follow-up:** None unless the collaboration architecture or Raptor’s direct operating location changes.
+## Discovery 7 disposition — closed
+
+- **Disposition:** Closed by CMH.
+- **Reason:** Raptor does not need G: collaboration-folder access. The existing configured `RootPath` security boundary is sufficient.
+- **Preservation:** The original observation and retrieval failure remain unchanged as historical evidence.
+- **Implementation status:** No implementation, access expansion or promotion authorized or performed.
+- **Related limitation:** Supporting receipts outside the configured root remain inaccessible through Raptor retrieval, by design.

@@ -13,3 +13,10 @@ appsettings.json
 Thumbs.db
 /SandBoxes/
 /RuntimeState/
+
+# Preserve timestamped workspace reset archives
+!/Brain/LPFastFix_Pipeline/runs/*/LPFastFix_Evidence_*.zip
+!/Brain/LPFastFix_Pipeline/runs/*/LPFastFix_Logs_*.zip
+!/Brain/HurleyRaptorAISDLC_Pipeline/runs/*/HurleyRaptorAISDLC_Evidence_*.zip
+!/Brain/HurleyRaptorAISDLC_Pipeline/runs/*/HurleyRaptorAISDLC_Logs_*.zip
+

@@ -142,6 +142,20 @@ try {
         Write-Host '  Working evidence ZIP: verified current logs.'
     }
 
+    # Reuse refresh's exact source selection, cycle and index validation without writes.
+    # Apply already holds the shared mutex; the synchronous nested call is reentrant.
+    $refreshPath = Join-Path $root 'RefreshRaptorEvidence.ps1'
+    $refreshCommand = Get-Command -Name $refreshPath -CommandType ExternalScript
+    if (!$refreshCommand.Parameters -or !$refreshCommand.Parameters.ContainsKey('VerifyOnly')) {
+        throw 'Compatible refresh script with -VerifyOnly required. Nothing cleared.'
+    }
+    & $refreshPath -VerifyOnly
+    foreach ($lane in $active) {
+        if ((Get-FileHash -LiteralPath $lane.Evidence -Algorithm SHA256).Hash -ne $lane.EvidenceHash) {
+            throw "Working evidence ZIP changed during preflight: $($lane.Evidence)"
+        }
+    }
+
     if (!$Apply) {
         Write-Host "`nPREVIEW PASS. No files written or deleted."
         Write-Host 'Close Raptor and all log writers, then run with -Apply -OfflineAcknowledged.'

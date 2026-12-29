@@ -1,5 +1,7 @@
 # Refresh the two local working evidence packages. No live logs or run files are deleted.
 # Run after agent activity settles; if a source changes during capture, refresh again.
+param([switch]$VerifyOnly)
+
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $logDir = Join-Path $root 'Dashboard/Agentlogs'
@@ -9,6 +11,7 @@ $lanes = @(
     @{ Name = 'HurleyRaptorAISDLC'; Run = 'Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001' }
 )
 $marker = '_RaptorEvidenceCycle.txt'
+$indexName = '_RaptorEvidenceIndex.json'
 
 function Hash-Entry($entry) {
     $stream = $entry.Open()
@@ -37,6 +40,49 @@ function Get-RunFiles($dir) {
         else { $item }
     }
 }
+# Only supporting evidence is subject to cross-cycle suppression.
+function Is-Supporting($name) {
+    return $name -match '^(run|Jobs|Lesson|docs)/'
+}
+function Read-EvidenceIndex($path) {
+    $index = @{}
+    $zip = [IO.Compression.ZipFile]::OpenRead($path)
+    try {
+        $records = @($zip.Entries | Where-Object { $_.FullName -eq $indexName })
+        if ($records.Count -gt 1) { throw "Duplicate evidence index: $path" }
+        if ($records.Count -eq 1) {
+            $stored = ConvertFrom-Json -InputObject (Read-EntryText $records[0])
+            if ($stored -isnot [PSCustomObject]) { throw "Invalid evidence index: $path" }
+            foreach ($property in $stored.PSObject.Properties) {
+                if (!(Is-Supporting $property.Name) -or
+                    $property.Value -isnot [string] -or
+                    $property.Value -notmatch '^[0-9A-Fa-f]{64}$' -or
+                    $index.ContainsKey($property.Name)) {
+                    throw "Invalid evidence index entry: $($property.Name)"
+                }
+                $index[$property.Name] = $property.Value
+            }
+        }
+        else {
+            # Legacy package: seed only from bytes actually captured.
+            Write-Host "No cumulative index in $path; seeding from captured entries."
+        }
+        $seen = @{}
+        foreach ($entry in $zip.Entries) {
+            if (!$entry.Name -or !(Is-Supporting $entry.FullName)) { continue }
+            if ($seen.ContainsKey($entry.FullName)) { throw "Duplicate supporting evidence: $($entry.FullName)" }
+            $seen[$entry.FullName] = $true
+            $hash = Hash-Entry $entry
+            if ($records.Count -eq 1 -and
+                (!$index.ContainsKey($entry.FullName) -or $index[$entry.FullName] -ne $hash)) {
+                throw "Evidence index disagrees with captured entry: $($entry.FullName)"
+            }
+            $index[$entry.FullName] = $hash
+        }
+    }
+    finally { $zip.Dispose() }
+    return $index
+}
 function Get-Sources($lane, $owners) {
     $map = @{}
     foreach ($name in @('queue.json', 'status_report.md')) {
@@ -53,6 +99,25 @@ function Get-Sources($lane, $owners) {
         $relative = $file.FullName.Substring($lane.RunPath.Length).TrimStart([char[]]@('\', '/')).Replace('\', '/')
         Add-Source $map $file.FullName "run/$relative"
     }
+    # Shared LP assets represent current knowledge, independent of reset date.
+    foreach ($folder in @('Jobs', 'Lesson', 'docs')) {
+        $sharedRoot = Get-Item -LiteralPath (Join-Path $root $folder)
+
+        if (!$sharedRoot.PSIsContainer -or
+            ($sharedRoot.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Invalid shared evidence directory: $folder"
+        }
+
+        foreach ($file in (Get-RunFiles $sharedRoot.FullName)) {
+            if ($file.Extension -in @('.zip', '.log')) { continue }
+
+            $relative = $file.FullName.Substring($sharedRoot.FullName.Length).
+                TrimStart([char[]]@('\', '/')).Replace('\', '/')
+
+            Add-Source $map $file.FullName "$folder/$relative"
+        }
+    }
+
     return $map
 }
 function Get-ArchiveHashes($path, $owners, $laneName) {
@@ -120,6 +185,7 @@ try {
     foreach ($lane in $lanes) {
         $source = Get-Sources $lane $owners
         $existing = @{}
+        $index = @{}
         $sameCycle = $false
         $targetHash = $null
         if (Test-Path -LiteralPath $lane.Target -PathType Leaf) {
@@ -137,13 +203,37 @@ try {
                 (Get-FileHash -LiteralPath $lane.PreviousArchive).Hash -ne $targetHash) {
                 throw "Prior working ZIP was not confirmed archived: $($lane.Target). Existing package preserved."
             }
+            if ($VerifyOnly -and (!$sameCycle -or !$existing.ContainsKey($indexName))) {
+                throw "Evidence preflight requires a current-cycle ZIP with an index for $($lane.Name). Run refresh first."
+            }
+            $index = Read-EvidenceIndex $lane.Target
+        }
+        elseif ($VerifyOnly) {
+            throw "Evidence preflight: working ZIP missing for $($lane.Name). Run refresh first."
         }
 
         $changes = @($source.Keys | Where-Object {
-            !$existing.ContainsKey($_) -or $existing[$_] -ne $source[$_].Hash
+            $name = $_
+            if ($existing.ContainsKey($name)) {
+                $existing[$name] -ne $source[$name].Hash
+            }
+            elseif (Is-Supporting $name) {
+                !$index.ContainsKey($name) -or $index[$name] -ne $source[$name].Hash
+            }
+            else { $true }
         })
-        if ($sameCycle -and $changes.Count -eq 0) {
-            Write-Host "$($lane.Name): unchanged ($($existing.Count - 1) evidence entries)."
+        if ($VerifyOnly) {
+            if ($changes.Count -ne 0) {
+                throw "Evidence preflight: missing or stale entries for $($lane.Name): $($changes -join ', '). Run refresh first."
+            }
+            if ((Get-FileHash -LiteralPath $lane.Target).Hash -ne $targetHash) {
+                throw "Working ZIP changed during evidence preflight: $($lane.Target)"
+            }
+            Write-Host "$($lane.Name): evidence preflight verified; all eligible sources captured or indexed."
+            continue
+        }
+        if ($sameCycle -and $changes.Count -eq 0 -and $existing.ContainsKey($indexName)) {
+            Write-Host "$($lane.Name): unchanged ($($existing.Count - 2) evidence entries)."
             continue
         }
 
@@ -169,7 +259,20 @@ try {
                     $zip, $source[$name].Path, $name, [IO.Compression.CompressionLevel]::Optimal
                 ) | Out-Null
                 $expected[$name] = $source[$name].Hash
+                if (Is-Supporting $name) { $index[$name] = $source[$name].Hash }
             }
+            # Capture the index in the same staged ZIP as its supporting bytes.
+            if ($sameCycle) {
+                $priorIndex = $zip.GetEntry($indexName)
+                if ($null -ne $priorIndex) { $priorIndex.Delete() }
+            }
+            $indexText = ConvertTo-Json -InputObject $index -Compress
+            $indexWriter = [IO.StreamWriter]::new($zip.CreateEntry($indexName).Open())
+            try { $indexWriter.Write($indexText) }
+            finally { $indexWriter.Dispose() }
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { $expected[$indexName] = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($indexText)))).Replace('-', '') }
+            finally { $sha.Dispose() }
             if (!$sameCycle) {
                 $writer = [IO.StreamWriter]::new($zip.CreateEntry($marker).Open())
                 try { $writer.Write($lane.Cycle) }
@@ -198,10 +301,29 @@ try {
             throw "Published ZIP verification failed. Recovery copy if present: $backup"
         }
         if (Test-Path -LiteralPath $backup -PathType Leaf) { Remove-Item -LiteralPath $backup }
-        Write-Host "$($lane.Name): refreshed $($changes.Count) entries; $($expected.Count - 1) evidence entries total."
+        Write-Host "$($lane.Name): refreshed $($changes.Count) entries; $($expected.Count - 2) evidence entries total."
         Write-Host "  $($lane.Target)"
     }
-    Write-Host 'Evidence refresh complete. Live logs and supporting run files untouched.'
+    if ($VerifyOnly) { Write-Host 'Evidence preflight complete. No files written or deleted.' }
+    else {
+        Write-Host 'Evidence refresh complete. Live logs and supporting run files untouched.'
+        # Only the real C: repository mirrors Agentlogs; never disposable fixtures or preflight.
+        if ($root -eq 'C:\hurley-garage\HurleyRaptorAI-net10') {
+            $mirror = 'G:\My Drive\RaptorCollaboration\Dashboard\Agentlogs'
+            try {
+                if (!(Test-Path -LiteralPath $mirror -PathType Container)) {
+                    throw "Collaboration Agentlogs folder not found: $mirror"
+                }
+                foreach ($file in (Get-ChildItem -LiteralPath $logDir -File)) {
+                    if ($file.Extension -eq '.log' -or $file.Name -in @('LPFastFix_agentlogs.zip', 'HurleyRaptorAISDLC_agentlogs.zip')) {
+                        Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $mirror $file.Name) -Force
+                    }
+                }
+                Write-Host 'Agentlogs collaboration copy complete. No destination files deleted.'
+            }
+            catch { Write-Warning "Local refresh succeeded; G: Agentlogs copy failed: $_" }
+        }
+    }
 }
 finally {
     if ($ownsMutex) { $mutex.ReleaseMutex() }

@@ -2,6 +2,8 @@
 
 **Owner and Director:** Charlie Hurley (CMH)  
 **Recorded:** December 29, 2026  
+**Revision:** v3 — Drive collaboration, verified promotion and receipt-driven evidence continuity; candidate for CMH review.  
+**Baseline:** CMH-identified current non-versioned document in the collaboration `docs/` folder (SHA-256: `47095148c04ed201598d5ce9320437e74dbbf123d2a270b93adccb0e5be1ebc2`). The earlier v2 candidate is retained as historical process-learning evidence, not assumed to be production.  
 **Purpose:** A portable operating guide for working with any capable LLM on Raptor when the fully orchestrated Raptor SDLC is not the most efficient or reliable way to accomplish the work.
 
 This document captures the process CMH and his AI collaborators developed while working on Raptor itself. It also records the intervention/recovery implementation as a practical example, including its outstanding issues and the interruption in the external assistant's continuity. It is a reusable CMH project artifact, not a platform-specific operating requirement.
@@ -20,6 +22,10 @@ The full SDLC can be valuable, but a developing orchestration system must not be
 The lightweight path is not abandonment of LP. It is another execution path within LP, using the same principles of human authority, documented knowledge, independent scrutiny, deterministic evidence, controlled live validation, and learning.
 
 **Primary rule: Choose the least expensive reliable process that achieves the objective. Do not make the process itself the objective.**
+
+**Current collaboration contract:** maintain the evolving process in this document, not in an LLM's memory. The current dated handoff and TODO establish the next decision. Read them and the relevant current source before offering implementation. Historical examples and commit states below are not current instructions.
+
+**Current scope:** reset preflight correction is promoted and its single-lane real reset and cross-cycle unchanged suppression have passed. The positive live new/modified supporting-file check and CMH acceptance remain pending. Do not reconstruct historical missing evidence. Hold/intervention application live acceptance remains pending.
 
 ## 2. Roles and authority
 
@@ -72,6 +78,24 @@ git --no-pager diff HEAD --name-status
 
 Inspect the relevant source files and existing contracts. Prefer the current implementation over assumptions based on old documentation. Historical copies are references, not authoritative current source.
 
+#### Collaboration locations and authority
+
+| Location | Role |
+|---|---|
+| Local C: Raptor repository | Authoritative development files, working evidence ZIPs, real execution and Git history. |
+| `G:\My Drive\RaptorCollaboration` | Shared reference snapshot with repository-relative paths. Read through the Drive connector. It may be stale until explicitly refreshed. |
+| `G:\My Drive\RaptorCollaboration\Downloads` | Versioned candidates, review packages and uniquely named execution receipts. Ask CMH before creating or changing files there. |
+| Private TEMP outside the repository | Disposable test fixtures and independently verified rollback checkpoints. |
+| GitHub | Reviewed publication; CMH controls staging, commit and push through VS Code. |
+
+The non-versioned filename in the C: repository is the production document after an approved promotion. The corresponding non-versioned file in G: docs is the reference baseline for collaboration once CMH confirms its currency. Versioned candidates belong in Downloads; never assume the highest suffix is production. Preserve earlier candidates; do not duplicate the reference file in Downloads. When a reference update is needed, copy the current C: file to its corresponding G: path and verify the hash in the same operation. Timestamps help identify likely changes but do not prove content identity.
+
+Do not run production refresh or reset on the G: reference copy. Test launchers can be invoked from G: when they isolate all mutations under TEMP. Promotion is a deliberate, hash-guarded G: candidate to C: operation only; routine reference synchronization is one-way C: to G:. Never copy the entire reference tree back over the authoritative repository. Keep originals and earlier versioned candidates for exact diffs.
+
+Where temporary evidence copies are supplied for review (such as Downloads/temp), label their origin and freshness; favor the corresponding directory for regular reference updates. Verify content hashes when asserting that a Drive copy matches C:. A connector's successful file listing is not proof of the local repository's state. If the reference is stale, say so rather than guessing or directing an unnecessary copy.
+
+Manual reference updates are acceptable until the actual bottleneck warrants a small separately approved hash-based synchronization utility. Copy adds/changes, skip identical files, report destination-only entries without deleting them, and exclude credentials, Git metadata, unnecessary build output and live runtime state. Do not introduce automatic synchronization in the middle of an unrelated flight.
+
 Agree on an implementation boundary: which files may change, what must remain unchanged, and what is deferred. For example, the intervention project initially focused on new rail code, then expanded with CMH's agreement to the minimal necessary durable inbox, queue adapter, view-model, and UI integration.
 
 ### C. Investigate with Raptor selectively
@@ -107,6 +131,19 @@ When preparing a PowerShell patch:
 - If a patch or test fails, inspect the precise failure and correct it; retain useful evidence of the failure rather than presenting a false success story.
 
 Do not hide a large rewrite inside a supposed minor fix. Do not add dependencies or refactor unrelated application code without a separately approved reason.
+
+#### Versioned candidate lifecycle
+
+1. Verify the actual baseline and scope; preserve existing files. Reuse current source and prior receipts already supplied, rather than repeatedly requesting them.
+2. Deliver complete runnable versioned candidates to the agreed collaboration Downloads directory (e.g. `G:\My Drive\RaptorCollaboration\Downloads\ResetRaptorCleanRun_v1.ps1`). Obtain permission before writing to Drive, verify the uploaded bytes and give the exact Windows path. Increment version on correction; do not ask CMH for hand edits to an earlier candidate. A brief invocation can be inline; complete reusable scripts and larger launchers belong in versioned files. Do not copy them into C: merely to run an isolated test from G:.
+3. Exercise the candidate and its harness in an isolated TEMP workspace. No real repository changes at this stage. Guard exact baseline and candidate identities. TEMP is appropriate for disposable test data and private backup checkpoints, not a competing delivery workflow.
+4. Deliver one self-contained Markdown review package with actual code, diff, candidate hashes, test receipts, scope and limitations. Reviewers need not open ZIPs when text is sufficient. CMH decides disposition of missing/unavailable reviewers.
+5. Promote only the approved, exact tested set to its production location, with a verified independent backup of modified source. Protect both the baseline and candidate hashes before modifying anything. Keep separate original checkpoints, verify installed hashes and run relevant regression once. If promotion stops partway, reconcile the actual hashes before retrying. A candidate does not earn its production location merely by being generated or downloaded.
+6. Obtain supervised live evidence and CMH acceptance. Preserve artifacts and pin separate fallout. Stage only approved paths. Never blanket-stage Downloads/ or temporary checkpoints.
+
+#### Independent pre-test rollback checkpoint
+
+Before testing changes to persistent state, copy affected files to a separate location outside the repository, verify SHA-256 against originals, record the exact checkpoint path, and establish restoration boundaries. The run-folder historical evidence/log ZIPs and reset receipts intended for publication do NOT constitute this independent test checkpoint. A verified backup is not a tested restore; distinguish those claims. Do not replace/delete real evidence to manufacture a test baseline.
 
 ### E. Test deterministically before using paid AI calls
 
@@ -154,6 +191,10 @@ Use one controlled scenario at a time and the smallest useful real workload. Avo
 Before each action, write the current test checkpoint, preconditions, exact action, expected observation and evidence to collect. For a Raptor UI test distinguish the human chat input from the backchannel input explicitly. If a request is to be held, do not resume it until its pending record is observed.
 
 After the action, compare the actual evidence against the expected result. Only then authorize the next action.
+
+For evidence refresh/reset, distinguish working ZIPs (operational evidence, current-cycle supporting delta, cumulative index), historical archives/receipts (run-folder publication artifacts), and independent rollback checkpoints (private local state). Confirm applicable source hashes, starting ZIP contents and checkpoint before mutation. Preview is not Apply; an instruction sent is not an action executed. Verify the resulting archives and receipts, new cycle, operational content, supporting deltas and index continuity. Distinguish migration of an already populated ZIP from a genuine new-cycle incremental test. Check unchanged suppression and positive new/changed capture separately. Use genuine intended documentation changes for live tests where possible instead of synthetic artifacts in production.
+
+Do not repeat a live test without an explicit reason. Reuse verified results, distinguish disposable from actual production behavior, and do not inflate unique checks by rerunning the same harness. The human does not need to compensate for the assistant's uncertainty by repeating costly steps.
 
 If a test fails, HOLD the relevant execution path when safe; preserve pending/in-flight records and logs. Investigate, reconcile, and recover explicitly. Do not retry uncertain side effects automatically.
 
@@ -243,7 +284,7 @@ No final CMH acceptance was given. The external driving assistant lost track of 
 
 ## 5. Commit, evidence and public/private separation
 
-The repository checkpoint at the end of this work was verified from CMH's terminal output:
+The following **historical intervention checkpoint** was verified from CMH's terminal output at that time. Later publication and synchronization occurred. Verify actual current refs and staging; do not treat this example as current instructions:
 
 | Commit | Content and location |
 |---|---|
@@ -251,7 +292,7 @@ The repository checkpoint at the end of this work was verified from CMH's termin
 | `1bb52f8` | Application and documentation checkpoint; 15 changes (including the rail rename), 1,122 insertions and 76 deletions. Pushed to GitHub main. Commit message explicitly says live validation incomplete. |
 | `a514e28` | Separate commit of 31 investigation, test and review evidence files. Preserved locally, not pushed. |
 
-At this checkpoint, local main is at `a514e28`; remote main is at `1bb52f8`. The working tree is clean and local main is one commit ahead. This means the files match the **local** commit, not that local main matches GitHub. The 31 files still exist on the machine and in the local Git history.
+At that historical checkpoint, local main was at `a514e28`; remote main was at `1bb52f8`. The working tree was clean and local main was one commit ahead. This means the files match the **local** commit, not that local main matches GitHub. The 31 evidence files were subsequently separately reviewed and published; the historical private checkpoint is not the present publication state.
 
 An explicit push of the application checkpoint was used:
 
@@ -261,7 +302,7 @@ git push origin 1bb52f8:refs/heads/main
 
 Verification showed the remote at the intended application commit and the local branch still ahead by one.
 
-**Do not blindly run an ordinary push while the raw evidence commit is ahead of the public remote.** An ordinary push can publish that evidence and later commits whose ancestry includes it. Editing the paths in a subsequent commit does not remove the originals from history. If the evidence is to be published, first make and verify a private preservation copy/ref, prepare a sanitized public version and plan its ancestry without the raw commit; review any branch operation with CMH. No such history operation was performed during this cycle.
+**Do not blindly run an ordinary push while the raw evidence commit is ahead of the public remote.** An ordinary push can publish that evidence and later commits whose ancestry includes it. Editing the paths in a subsequent commit does not remove the originals from history. If the evidence is to be published, first make and verify a private preservation copy/ref, prepare a sanitized public version and plan its ancestry without the raw commit; review any branch operation with CMH. This warning belongs to the historical intervention checkpoint; it is not an instruction to alter current Git history.
 
 Read-only verification:
 
@@ -310,7 +351,13 @@ Never advance because an instruction was sent. Advance only because CMH reports 
 
 If a message is truncated, the editor shows a continuation prompt, a tool is unavailable, context is lost, the model changes, or the state cannot be determined, **stop** and establish the checkpoint from actual evidence. Do not guess. Do not ask CMH to execute conflicting actions or repeat costly tests to cover an assistant's uncertainty.
 
-Record explicit action receipts, including failed or incomplete runs. Keep the current step readable in the conversation and, when appropriate, in a small private handoff file, so another LLM can continue without reconstructing a very long chat.
+Record explicit action receipts, including failed or incomplete runs. Direct execution output into uniquely named files in the collaboration Downloads directory; prefer a transcript or equivalent capture covering both the expected result and any error. Use the task, version where applicable, stage and timestamp in the filename, for example `ResetRaptorPreflight_v1_DisposableTest_20261229_155202.md`. Keep the actual receipt, not only a summary. Give CMH a brief runnable invocation and read the completed receipt directly from Drive rather than asking him to paste long output into chat. When a file is already in Drive, give the exact Windows path for execution; web preview is not required. If automatic capture is not yet built into an existing utility, a short transcript invocation is sufficient.
+
+Keep the current step readable in the conversation and, when appropriate, in a small private handoff file, so another LLM can continue without reconstructing a very long chat.
+
+**Resource and continuity discipline:** use the least expensive reliable route. One scoped action and expected result at a time; do not give competing instructions, change candidate paths midway, or ask CMH to hunt for information already established. Stop on a failed or uncertain prerequisite, reconcile the exact state, then resume the next actual action. No speculative execution or claims of successful tests. Do not assert a model switch or usage-limit cause without evidence. Separate technical test success from process success.
+
+Maintain this guide as the process evolves, as well as the handoff and TODO. Pin observed fallout before moving to a new scope. The next LLM must read this contract, not require CMH to teach it from scratch. Record failures of collaboration and the corrective rule; technical success does not excuse avoidable rework.
 
 ### Confidence and publication rules
 
@@ -326,7 +373,7 @@ Record explicit action receipts, including failed or incomplete runs. Keep the c
 
 > You are collaborating with Charlie Hurley (CMH), the human Director of HurleyRaptorAI, using the Lightweight Living Process Development guide. Raptor is a tool within LP, not LP itself. We may use Raptor for targeted investigations or validation and bypass orchestration when that is the more reliable and economical route. Read the current source, relevant lessons, pins and queues, and establish the actual Git baseline. Do not assume the last instructed action was performed.
 >
-> Work one small, clearly defined step at a time. Before each action state its purpose, expected result, and what would cause us to stop. Wait for the actual result before advancing. CMH executes the local PowerShell scripts and authorizes design, scope, queue changes, publication and final acceptance. Preserve existing creative/workflow decisions and prefer KISS. Use Raptor naming in new files and docs.
+> Work one small, clearly defined step at a time. Present the plan before creating candidates. Before each action state its purpose, expected result, and what would cause us to stop. Wait for the actual result before advancing. CMH executes local PowerShell scripts and authorizes design, scope, Drive writes, queue changes, publication and final acceptance. C: is authoritative; G: is shared reference/candidate/receipt storage. Do not copy snapshots back onto C:. Deliver versioned files and brief invocations, capture results to Downloads and read them directly. Preserve existing creative/workflow decisions and prefer KISS. Use Raptor naming in new files and docs.
 >
 > Propose minimal changes, protect existing assets, use deterministic tests before unnecessary real AI calls, retain failures and successes as evidence, and obtain independent reviewer scrutiny prior to supervised live validation when warranted. Never invent test results, permissions, or acceptance. If evidence disagrees with your assumptions, stop and reconcile the state before issuing another script.
 >
@@ -334,4 +381,8 @@ Record explicit action receipts, including failed or incomplete runs. Keep the c
 
 ---
 
-**Handoff status:** The intervention/recovery application is a published WIP checkpoint with its deterministic review evidence preserved in a separate private local commit. The next collaborator should verify the actual working tree, local/remote commits and runtime state before resuming. Do not assume the last proposed live batch was executed or that an agent is currently held or resumed.
+**Current handoff status (December 29, 2026):** Reset preflight v1 and refresh VerifyOnly passed original defect reproduction, 23 disposable checks, independent Gemini review (PASS WITH LIMITATIONS), verified promotion and eight post-promotion refresh regression groups. A real LPFastFix startup produced two Spock2 logs. Both lanes passed live preflight; offline reset archived and cleared the two logs, verified the archive and receipt, and preserved 45 matching historical artifacts and both working ZIPs. Next-cycle LPFastFix refresh captured exactly two operational entries, SDLC remained unchanged, both passed VerifyOnly, and an immediate refresh left both unchanged. Positive new/modified supporting-file capture on the live repository is next; use the genuine v3 process update and new evidence continuity lesson after CMH approves them. CMH final acceptance and Git publication remain pending. Do not reconstruct historical missing evidence. The Raptor intervention/recovery application remains a published WIP with 147 deterministic checks and outstanding supervised live acceptance. Do not clear RuntimeState, assume any agent is held/resumed, or run another real reset without a verified checkpoint and approval.
+
+See `Lesson/Lesson_Raptor_Evidence_Continuity.md` (new lesson candidate in this flight) for the evidence-continuity learning and exact receipt references.
+
+**Process fallout:** CMH assessed earlier driving assistant handling as FAIL despite passing technical checks. It misplaced candidates, asked for manual edits, confused historical evidence with rollback backups, repeated actions, and treated a pre-populated ZIP as proof of incremental capture. The new Drive workflow also exposed duplicate Brain copies, ambiguous reference versus authoritative paths, misleading preview links and unnecessary requests to move files or paste output. The corrective rules above clarify file authority, verified delivery, consent, receipts and explicit acceptance. The existing dated v2 TODO and handoff predate the completed live reset/preflight tests; reconcile them using the current receipts before resuming the separate intervention flight. This v3 is a review candidate, not a claim of CMH acceptance.
