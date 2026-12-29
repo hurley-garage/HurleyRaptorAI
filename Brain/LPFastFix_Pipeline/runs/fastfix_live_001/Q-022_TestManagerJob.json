@@ -1,0 +1,12 @@
+﻿{
+  "state_machine": {
+    "Q022_TEST_RETURN": [
+      {
+        "command": "chat_request",
+        "payload": {
+          "message": "Q-022 do_job Manager return PASS. Acknowledge only and stop. Do not modify files or dispatch work."
+        }
+      }
+    ]
+  }
+}

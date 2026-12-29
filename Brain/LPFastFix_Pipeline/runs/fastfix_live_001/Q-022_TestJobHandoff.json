@@ -1,0 +1,12 @@
+﻿[
+  {
+    "command": "do_job",
+    "routeto": "TARS2",
+    "jobSheet": "C:/hurley-garage/HurleyRaptorAI-net10/Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_TestSpecialistJob.json",
+    "tag": "Q022_TEST",
+    "payload": {
+      "return_tag": "Q022_TEST_RETURN",
+      "manager_sheet": "C:/hurley-garage/HurleyRaptorAI-net10/Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-022_TestManagerJob.json"
+    }
+  }
+]

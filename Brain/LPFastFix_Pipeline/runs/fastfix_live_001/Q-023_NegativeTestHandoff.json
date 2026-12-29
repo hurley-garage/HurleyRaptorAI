@@ -1,0 +1,27 @@
+﻿[
+  {
+    "command":"queue_transition",
+    "routeto":"Scotty2",
+    "payload":{"item_id":"TEST-001","expected_status":"BACKLOG","new_status":"IN_PROGRESS"}
+  },
+  {
+    "command":"queue_transition",
+    "routeto":"Scotty2",
+    "payload":{"item_id":"MISSING","expected_status":"IN_PROGRESS","new_status":"COMPLETED"}
+  },
+  {
+    "command":"queue_transition",
+    "routeto":"Scotty2",
+    "payload":{"item_id":"TEST-001","expected_status":"IN_PROGRESS","new_status":"COMPLETED","next_action":null}
+  },
+  {
+    "command":"queue_transition",
+    "routeto":"Scotty2",
+    "payload":{"item_id":"TEST-001","expected_status":"IN_PROGRESS","new_status":"BACKLOG"}
+  },
+  {
+    "command":"queue_transition",
+    "routeto":"TARS2",
+    "payload":{"item_id":"TEST-001","expected_status":"IN_PROGRESS","new_status":"COMPLETED"}
+  }
+]

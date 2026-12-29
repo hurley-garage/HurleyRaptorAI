@@ -1,0 +1,16 @@
+﻿{
+  "lane": "SDLC",
+  "updated_at": "2026-12-26",
+  "items": [
+    {
+      "id": "IDEA-001",
+      "priority": "P1",
+      "status": "WAITING_FOR_RLH_TEST",
+      "source": "human",
+      "target_lane": "SDLC",
+      "run_dir": "Brain/SDLC_Pipeline/runs/sdlc_demo_001",
+      "summary": "Add run_id tag to status bar display",
+      "next_action": "RLH approval and acceptance criteria (source of truth, format, fallback, dynamic updates, tests)"
+    }
+  ]
+}

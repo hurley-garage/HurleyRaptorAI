@@ -1,0 +1,3 @@
+{"id":"Q-016","priority":"P2","status":"BACKLOG","source":"human","target_lane":"LPFastFix","run_dir":"Brain/LPFastFix_Pipeline/runs/fastfix_live_001","summary":"New-agent capability, action-marker, and specialist handoff orientation","next_action":"Define startup guidance so initialized agents understand Raptor capabilities, action markers, and how to return work to other specialists"}
+
+No work was started on Q-016. Existing queue items, including Q-008, remain preserved.

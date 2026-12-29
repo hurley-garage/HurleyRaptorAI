@@ -1,0 +1,7 @@
+﻿{
+  "id": "SDLC-002",
+  "type": "bug",
+  "target": "Dashboard/ViewModels/WorkspaceViewModel.cs (IsPaused -> BootAgent)",
+  "status": "READY_FOR_STAGE_1",
+  "allow_self_modify": false
+}

@@ -1,0 +1,17 @@
+﻿[
+  {
+    "command":"queue_transition",
+    "routeto":"Scotty2",
+    "payload":{"item_id":"TEST-001","expected_status":"IN_PROGRESS","new_status":"COMPLETED"}
+  },
+  {
+    "command":"replace_file",
+    "routeto":"Scotty2",
+    "payload":{"path":"Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_ReplaceRegression.json","content":"{\"status\":\"AFTER\"}"}
+  },
+  {
+    "command":"replace_file",
+    "routeto":"Scotty2",
+    "payload":{"path":"Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-023_ReplaceRegression.json","content":"INVALID JSON"}
+  }
+]
