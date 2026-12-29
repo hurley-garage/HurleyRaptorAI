@@ -207,3 +207,32 @@ Preserve monitoring-only rails while improving observation accuracy.
 Use deterministic regression evidence before repeated AI reviews.
 Record demonstrated behavior separately from untested concurrency.
 Three AI reviews and supervised live validation preceded CMH acceptance.
+
+<!-- fresh-context-artifact-disposition -->
+## Repository hygiene while context is fresh
+
+Resolve artifact disposition during the current commit cycle.
+Before pushing, review staged, unstaged and untracked files.
+Promote valuable historical evidence and reusable artifacts.
+Explicitly retain legitimate unfinished work.
+Remove confirmed disposable files and obsolete development copies.
+Investigate apparent modifications before restoring or committing.
+Do not force a clean working tree at the expense of valuable evidence.
+Verify repository status after pushing.
+
+Context is cheapest when it is fresh. Deferred housekeeping
+requires rediscovery, consumes resources and introduces avoidable
+mistakes, distractions and unnecessary investigation.
+
+Origin: December 28, 2026 - Repository housekeeping following Q-036.
+
+<!-- shared-startup-knowledge -->
+## Shared startup knowledge and job orientation
+
+Reuse a common startup lesson as the knowledge index.
+Retrieve relevant missing lessons together using load_artifact.
+Complete required startup retrieval before acknowledging readiness.
+Separate common knowledge, agent focus and job-specific responsibility.
+Do not load unrelated context or recursively restart orientation.
+Keep Manager job orientation separate from execution authorization.
+Validate actual knowledge delivery rather than acknowledgment alone.

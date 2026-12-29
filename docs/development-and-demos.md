@@ -160,3 +160,15 @@ human attachment preservation and ordinary job execution.
 No false rail warnings were observed in the supplied live logs.
 Legacy PASS routing and exhaustive concurrent validation remain deferred.
 See [Q-036 validation and review receipt](../Brain/LPFastFix_Pipeline/runs/fastfix_live_001/Q-036_ValidationAndReviewReceipt.md).
+
+<!-- shared-startup-validation -->
+## Shared startup knowledge validation
+
+December 28, 2026 - Q-045 orientation follow-up.
+The initial startup delivered orientation but agents skipped additional knowledge retrieval.
+A supervised TARS2 request confirmed batch retrieval of two lessons.
+After clarifying startup sequencing, all eight agents acquired the common LP foundation and all five specialists acquired specialist evidence guidance.
+Both Manager orientation jobs passed without unauthorized execution.
+Both authoritative queues and status reports remained byte-for-byte unchanged.
+Workspace activation required a human pause/active toggle during the successful test.
+Automatic application-start activation and SDLC workflow execution remain outstanding.

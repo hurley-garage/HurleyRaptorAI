@@ -3,7 +3,7 @@
     "Name": "Spock4",
     "Designation": "AI-12",
     "Focus": "Validator",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",

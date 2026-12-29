@@ -3,7 +3,7 @@
     "Name": "ChristianWolff4",
     "Designation": "AI-13",
     "Focus": "Auditor",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",

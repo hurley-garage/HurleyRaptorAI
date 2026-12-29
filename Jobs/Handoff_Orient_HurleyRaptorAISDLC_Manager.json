@@ -1,0 +1,23 @@
+﻿[
+  {
+    "command": "chat_request",
+    "routeto": "Scotty4",
+    "payload": {
+      "message": "Apply your acquired Living Process knowledge. Review the attached pipeline lesson, authoritative queue, status report and workspace configuration. Present current work, priority, next action, held work, available backlog and configured specialist names concisely. Identify any workflow readiness gaps. Treat existing state-machine instructions as reference, not execution authorization. Ask the human what to work on next and await direction. Do not modify files, transition queues, execute jobs or dispatch specialists during orientation.",
+      "attachments": [
+        {
+          "path": "Lesson/Lesson_HurleyRaptorAISDLC_Pipeline.md"
+        },
+        {
+          "path": "Brain/HurleyRaptorAISDLC_Pipeline/queue.json"
+        },
+        {
+          "path": "Brain/HurleyRaptorAISDLC_Pipeline/status_report.md"
+        },
+        {
+          "path": "Dashboard/WorkspaceConfigs/HurleyRaptorAISDLC.json"
+        }
+      ]
+    }
+  }
+]

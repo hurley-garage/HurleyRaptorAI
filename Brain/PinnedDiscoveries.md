@@ -46,7 +46,9 @@ Legacy PASS routing and dormant response handler
 
 Origin: Q-036 post-review, December 28, 2026.
 
-## Review legacy PASS routing and inactive response-handler code as metadata-driven workflows are replaced by knowledge-driven LP workflows. Confirm dependencies before modifying or retiring either mechanism. No current workflow dependency was identified in the inspected sources, lessons or jobs. Deferred outside Q-036.
+## Review legacy PASS routing and inactive response-handler code as metadata-driven workflows are replaced by knowledge-driven LP workflows. 
+
+Confirm dependencies before modifying or retiring either mechanism. No current workflow dependency was identified in the inspected sources, lessons or jobs. Deferred outside Q-036.
 
 ## File-request protocol knowledge
 
@@ -59,3 +61,7 @@ Origin: Q-036 post-review, December 28, 2026.
 - Follow-up: Review startup orientation and reusable protocol lessons.
 - Scope: Knowledge improvement; no application change demonstrated necessary.
 - Disposition: Pinned for later harvesting.
+
+## Active workspace initialization regression: Workspaces and agents configured Active do not consistently initialize at application startup. 
+
+Toggling the workspace Paused and then Active initiates its agents. Agent initialization is parallel. Preserve parallel initialization and pause semantics when investigating. Compare against existing BUG-001 before creating another queue item. Origin: December 28, 2026, shared startup orientation validation. Activation workaround demonstrated by CMH; root cause not yet established.

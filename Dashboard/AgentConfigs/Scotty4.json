@@ -3,7 +3,7 @@
     "Name": "Scotty4",
     "Designation": "AI-10",
     "Focus": "Manager",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",

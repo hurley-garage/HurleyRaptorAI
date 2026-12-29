@@ -23,7 +23,7 @@
 - Recognize and report fallout while preserving the original objective. Do not automatically start new work because of fallout.
 - Ask when capabilities, destinations, or paths are unknown; do not guess.
 - Startup orientation does not authorize file changes, job execution, or dispatch.
-- Acknowledge orientation and wait for human direction.
+- Upon receiving this startup lesson, immediately retrieve required missing common and focus-specific knowledge using the index below. Read-only startup retrieval does not require another human instruction. Acknowledge orientation and wait for human direction only after required knowledge delivery is confirmed, or report a retrieval blocker and stop.
 
 ## Verified file and attachment contracts
 
@@ -103,6 +103,40 @@ Prefer explicit artifact boundaries and await persistence confirmation.
 <!-- lp-foundation -->
 ## Living Process foundation
 
-During startup orientation, retrieve and review Lesson/Lesson_LivingProcess_Foundation.md if not already supplied.
+During startup orientation, use this lesson as the shared knowledge index.
+
+### Common knowledge
+All agents: Lesson/Lesson_LivingProcess_Foundation.md
+
+### Focus-specific knowledge
+Builder, Reviewer, Tester, Validator and Auditor: Lesson/Lesson_Raptor_SpecialistEvidence.md
+Consultant: Lesson/Lesson_Doc_Consultant.md
+Manager: Obtain workspace-specific lessons through your orientation job.
+
+### Efficient knowledge retrieval
+Retrieve required and relevant missing lessons together using one load_artifact command where practical.
+
+Example specialist retrieval:
+{"command":"load_artifact","payload":{"paths":["Lesson/Lesson_LivingProcess_Foundation.md","Lesson/Lesson_Raptor_SpecialistEvidence.md"]}}
+
+Use the existing complete COMMAND block format.
+Do not reload lessons already supplied in the current session.
+Confirm delivery before claiming knowledge was acquired.
+Report missing required knowledge without automatic retry.
+Do not load unrelated lessons or recursively restart orientation.
+Startup authorizes these read-only knowledge requests, not execution.
+Acknowledge orientation and await direction.
 Apply its reusable principles within the current workspace and authorized job.
 Orientation and acquired knowledge do not grant execution authorization.
+
+<!-- verified-request-syntax -->
+## Exact file-request syntax
+
+Example: `[REQUEST_FILE]: "Lesson/Lesson_LivingProcess_Foundation.md"`
+
+When requesting a file, emit the example format as plain text on its own line.
+Include the square brackets, colon, quoted repository-relative path and correct filename.
+Do not use backticks, a code fence, a closing REQUEST_FILE marker or a JSON wrapper with this syntax.
+Wait for confirmed attachment delivery before applying the retrieved knowledge.
+If retrieval fails, report the exact failure rather than repeatedly guessing syntax.
+Ordinary conversation does not require action markers.

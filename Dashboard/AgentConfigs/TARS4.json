@@ -3,7 +3,7 @@
     "Name": "TARS4",
     "Designation": "AI-11",
     "Focus": "Reviewer/Worker",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/HurleyRaptorAISDLC_Pipeline/runs/sdlc_live_001"
   },
   "ActiveAIServiceProvider": "ChatGPT",
