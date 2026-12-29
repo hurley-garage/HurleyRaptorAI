@@ -327,7 +327,10 @@
                      CaretBrush="{StaticResource TextPrimary}" Foreground="{StaticResource TextPrimary}" 
                      FontSize="14" KeyDown="OnInputKeyDown" PreviewKeyDown="OnInputPreviewKeyDown"/>
             <Button Grid.Column="2" Content="Send" Width="88" Height="40" Margin="10,0,0,0" Style="{StaticResource SendButtonStyle}" IsEnabled="{Binding CanSend}" Click="OnSendClick"/>
-            <Button Grid.Column="3" Content="Stop" Width="72" Height="40" Margin="8,0,0,0" Style="{StaticResource StopButtonStyle}" IsEnabled="{Binding CanStop}" Click="OnStopClick"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                <Button Content="{Binding RaptorInterventionButtonLabel}" Width="110" Height="40" Margin="8,0,0,0" Background="{StaticResource SurfaceDark}" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderDark}" Click="OnRaptorInterventionClick" ToolTip="Pause or recover autonomous command execution"/>
+                <Button Content="Stop" Width="72" Height="40" Margin="8,0,0,0" Style="{StaticResource StopButtonStyle}" Click="OnStopClick" ToolTip="Hard stop autonomous execution and cancel the active turn"/>
+            </StackPanel>
         </Grid>
 
         <!-- Backchannel Drawer Toggle Button -->

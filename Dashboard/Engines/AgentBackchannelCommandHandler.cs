@@ -32,7 +32,8 @@ public sealed class AgentBackchannelCommandHandler
     private readonly Func<string, string?, IEnumerable<AgentViewModel>>? _peerResolver;
     private readonly Func<string, string, Task> _notifyUi;
     private readonly Func<string, bool, IReadOnlyList<AttachmentItem>, Task> _sendMessage;
-    private static readonly IFlightDeckRail[] _beforeCommandRails =
+    private readonly Func<bool>? _isExecutionSuspended;
+    private static readonly IRaptorRail[] _beforeCommandRails =
     [
         new NonEmptyPayloadRail()
     ];
@@ -44,7 +45,8 @@ public sealed class AgentBackchannelCommandHandler
         Func<string?> getActiveDirectory,
         Func<string, string?, IEnumerable<AgentViewModel>>? peerResolver,
         Func<string, string, Task> notifyUi,
-        Func<string, bool, IReadOnlyList<AttachmentItem>, Task> sendMessage)
+        Func<string, bool, IReadOnlyList<AttachmentItem>, Task> sendMessage,
+        Func<bool>? isExecutionSuspended = null)
     {
         _agentEngine = agentEngine ?? throw new ArgumentNullException(nameof(agentEngine));
         _getAgentName = getAgentName ?? throw new ArgumentNullException(nameof(getAgentName));
@@ -52,6 +54,7 @@ public sealed class AgentBackchannelCommandHandler
         _peerResolver = peerResolver;
         _notifyUi = notifyUi ?? throw new ArgumentNullException(nameof(notifyUi));
         _sendMessage = sendMessage ?? throw new ArgumentNullException(nameof(sendMessage));
+        _isExecutionSuspended = isExecutionSuspended;
     }
 
     private Task SendProtocolMessageAsync(string text, bool waitForFollowUp,
@@ -94,8 +97,15 @@ public sealed class AgentBackchannelCommandHandler
         }
     }
 
+    private void ThrowIfSuspended()
+    {
+        if (_isExecutionSuspended?.Invoke() == true)
+            throw new InvalidOperationException("Raptor Intervention: command execution suspended.");
+    }
+
     public async Task ExecuteCommandAsync(BackchannelCommand cmd)
     {
+        ThrowIfSuspended();
         var agentName = _getAgentName();
         var routeTarget = cmd.RouteTo?.ToString()?.Trim();
 
@@ -117,6 +127,7 @@ public sealed class AgentBackchannelCommandHandler
                         peerCmd.Attachments.AddRange(cmd.Attachments);
 
                     peerCmd.RouteTo = "";
+                    ThrowIfSuspended();
                     peer.EnqueueExternalCommand(peerCmd);
                 }
                 return;
@@ -153,6 +164,7 @@ public sealed class AgentBackchannelCommandHandler
             }
         }
 
+        ThrowIfSuspended();
         switch (cmd.Command.ToLowerInvariant())
         {
             case "replace_file":
@@ -335,6 +347,9 @@ public sealed class AgentBackchannelCommandHandler
                 return;
             }
 
+            if (LibrarianService.IsRuntimeStatePath(rootDir, path))
+                throw new InvalidOperationException("RuntimeState attachments are reserved for human recovery.");
+
             if (!attachedPaths.Add(Path.GetFullPath(path)))
                 return;
 
@@ -422,6 +437,9 @@ public sealed class AgentBackchannelCommandHandler
         var fullPath = Path.IsPathRooted(jobSheetPath)
             ? jobSheetPath
             : Path.Combine(sourceDir, jobSheetPath);
+
+        if (LibrarianService.IsRuntimeStatePath(rootDir, fullPath))
+            throw new InvalidOperationException("RuntimeState cannot be executed as a job sheet.");
 
         if (!File.Exists(fullPath))
         {
@@ -531,6 +549,9 @@ public sealed class AgentBackchannelCommandHandler
             ? managerSheet
             : Path.Combine(managerJobSheetSourceDir, managerSheet);
 
+        if (LibrarianService.IsRuntimeStatePath(rootDir, managerJobSheetFullPath))
+            throw new InvalidOperationException("RuntimeState cannot be executed as a job sheet.");
+
         if (!File.Exists(managerJobSheetFullPath))
         {
             await LogAsync("JOB_ERROR", $"JobSheet not found: {managerJobSheetFullPath}");
@@ -634,7 +655,8 @@ public sealed class AgentBackchannelCommandHandler
             var candidateFull = Path.GetFullPath(
                 Path.Combine(rootFull, platformRelativePath));
 
-            if (!IsWithinRoot(rootFull, candidateFull))
+            if (!IsWithinRoot(rootFull, candidateFull) ||
+                LibrarianService.IsRuntimeStatePath(rootFull, candidateFull))
             {
                 failureCode = "path_denied";
                 return false;

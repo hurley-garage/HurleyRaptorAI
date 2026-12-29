@@ -101,9 +101,13 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
             var vm = new AgentViewModel(engine);
             Agents.Add(vm);
         }
-        catch
+        catch (Exception ex)
         {
-            // Skip unreadable agent configs
+            System.Windows.MessageBox.Show(
+                $"Unable to initialize agent '{agentName}' in workspace '{WorkspaceTitle}'.\n\n{ex.Message}",
+                "Raptor Agent Initialization",
+                System.Windows.MessageBoxButton.OK,
+                System.Windows.MessageBoxImage.Warning);
         }
     }
 

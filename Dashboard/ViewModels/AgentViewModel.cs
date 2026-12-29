@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Dashboard.Engines;
+using Dashboard.Engines.Rails;
 using Dashboard.Models;
 using Dashboard.Models.Backchannel;
 using Dashboard.Models.Settings;
@@ -16,7 +17,9 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
     private readonly AgentBackchannelQueue _backchannelQueue;
     private readonly AgentResponseProtocolHandler _protocolHandler;
     private readonly AgentBackchannelCommandHandler _commandHandler;
+    private readonly TurnActivityGate _turnActivityGate = new(RailFailAction.Block);
 
+    private bool _requiresSessionRecovery;
     private bool _isBusy;
     private bool _isBackchannelBusy;
     private bool _isBackchannelExpanded;
@@ -193,10 +196,14 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
             getActiveDirectory: () => ActiveDirectory,
             peerResolver: (target, sender) => PeerResolver?.Invoke(target, sender) ?? Enumerable.Empty<AgentViewModel>(),
             notifyUi: NotifyBackchannelUIAsync,
-            sendMessage: (text, wait, attachments) => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => SendMessageCoreAsync(text, wait, attachments)).Task.Unwrap()
+            sendMessage: (text, wait, attachments) => System.Windows.Application.Current.Dispatcher.InvokeAsync(() => SendMessageCoreAsync(text, wait, attachments)).Task.Unwrap(),
+            isExecutionSuspended: () => _backchannelQueue?.IsSuspended == true
         );
 
-        _backchannelQueue = new AgentBackchannelQueue(_agentEngine, _commandHandler.ExecuteCommandAsync);
+        _backchannelQueue = new AgentBackchannelQueue(
+            _agentEngine, _commandHandler.ExecuteCommandAsync, NotifyRaptorInterventionState);
+
+        _requiresSessionRecovery = _backchannelQueue.IsSuspended;
 
         SyncModelsFromSettings();
         
@@ -211,12 +218,52 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
 
     public async Task BootAgent()
     {
-        if (IsPaused) return;
-        await _commandHandler.ExecuteCommandAsync(new BackchannelCommand { Command = "boot_identity", From = AgentName });
-        await _commandHandler.ExecuteCommandAsync(new BackchannelCommand { Command = "load_current_artifact", From = AgentName });
+        if (IsPaused || _backchannelQueue.IsSuspended)
+            return;
 
-        //EnqueueExternalCommand(new BackchannelCommand { Command = "boot_identity" });
-        //EnqueueExternalCommand(new BackchannelCommand { Command = "load_artifact" });
+        try
+        {
+            var identity = _backchannelQueue.EnqueueWithSequence(
+                new BackchannelCommand
+                {
+                    Command = "boot_identity",
+                    From = AgentName
+                });
+
+            var artifact = _backchannelQueue.EnqueueWithSequence(
+                new BackchannelCommand
+                {
+                    Command = "load_current_artifact",
+                    From = AgentName
+                });
+
+            // Preserve awaited startup semantics without blocking
+            // parallel initialization across independent agents.
+            while (!_backchannelQueue.IsSuspended)
+            {
+                var pending = _backchannelQueue.PendingSequences();
+                var inflight = _backchannelQueue.InFlightSequences();
+
+                if (!pending.Contains(identity) &&
+                    !pending.Contains(artifact) &&
+                    !inflight.Contains(identity) &&
+                    !inflight.Contains(artifact))
+                    break;
+
+                await Task.Delay(25);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // Agent removed or application shutting down.
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+            _agentEngine.AppendBackchannelLog(
+                "BOOT_FAILED", ex.ToString());
+            NotifyRaptorInterventionState();
+        }
     }
 
     public void AddAttachment(AttachmentItem item)
@@ -379,21 +426,75 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
         return savedPath;
     }
 
+    private void HoldMachineTurnFailure()
+    {
+        try
+        {
+            _backchannelQueue.RequestHardStop();
+
+            _agentEngine.AppendBackchannelLog(
+                "RAPTOR_INTERVENTION_PROVIDER_FAILURE",
+                "Machine provider turn failed or was cancelled; recovery required.");
+        }
+        catch (Exception ex)
+        {
+            _agentEngine.AppendBackchannelLog(
+                "RAPTOR_INTERVENTION_HOLD_ERROR", ex.ToString());
+        }
+        finally
+        {
+            NotifyRaptorInterventionState();
+        }
+    }
+
     public Task SendMessageAsync(string text, bool waitForFollowUp = false)
         => SendMessageCoreAsync(text, waitForFollowUp, null);
 
     private async Task SendMessageCoreAsync(string text, bool waitForFollowUp,
         IReadOnlyList<AttachmentItem>? protocolAttachments)
     {
-        if (IsBusy)
-        {
-            if (protocolAttachments != null)
-                throw new InvalidOperationException($"Agent '{AgentName}' is busy; machine turn not sent.");
+        if (protocolAttachments == null && IsBusy)
             return;
+
+        // A human conversation is not a failed machine operation.
+        // Wait without blocking the UI or issuing a provider request.
+        while (IsBusy)
+        {
+            if (_backchannelQueue.IsSuspended)
+                throw new InvalidOperationException(
+                    "Raptor Intervention: waiting machine turn interrupted.");
+
+            await Task.Delay(25);
         }
 
         if (string.IsNullOrWhiteSpace(text) &&
             (protocolAttachments?.Count ?? PendingAttachments.Count) == 0) return;
+
+        if (protocolAttachments != null)
+        {
+            if (_backchannelQueue.IsSuspended)
+                throw new InvalidOperationException("Raptor Intervention: machine turn suspended.");
+
+            if (protocolAttachments.Any(a =>
+                !string.IsNullOrWhiteSpace(a.FilePath) &&
+                Dashboard.Services.LibrarianService.IsRuntimeStatePath(
+                    AgentEngine.GetRootDirectory(), a.FilePath)))
+                throw new InvalidOperationException("RuntimeState cannot be delivered through machine turns.");
+
+            var decision = _turnActivityGate.Evaluate(
+                new RailContext("local", AgentName, RailHook.BeforeTurn,
+                    null, null, new Dictionary<string, string>(),
+                    protocolAttachments.Count), true);
+
+            if (!decision.Allowed)
+            {
+                _backchannelQueue.RequestHardStop();
+                _agentEngine.AppendBackchannelLog("RAIL_BLOCK",
+                    $"[TurnActivity] {decision.Observation}");
+                NotifyRaptorInterventionState();
+                throw new InvalidOperationException(decision.Observation);
+            }
+        }
 
         IsBusy = true;
         ErrorMessage = null;
@@ -466,6 +567,12 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
                 agentMsg.Text += " [Stopped]";
             }
             _agentEngine.AppendChatLog(agentRoleName, agentMsg.Text);
+
+            if (protocolAttachments != null)
+            {
+                HoldMachineTurnFailure();
+                throw;
+            }
         }
         catch (Exception ex)
         {
@@ -473,6 +580,12 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
             if (string.IsNullOrWhiteSpace(agentMsg.Text))
             {
                 Messages.Remove(agentMsg);
+            }
+
+            if (protocolAttachments != null)
+            {
+                HoldMachineTurnFailure();
+                throw;
             }
         }
         finally
@@ -597,9 +710,83 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
         });
     }
 
+    public bool IsRaptorInterventionSuspended => _backchannelQueue.IsSuspended;
+
+    public string RaptorInterventionButtonLabel =>
+        IsRaptorInterventionSuspended ? "Held - Recover" : "Hold";
+
+    public IReadOnlyList<long> RaptorInterventionPending()
+        => _backchannelQueue.PendingSequences();
+
+    public IReadOnlyList<long> RaptorInterventionInFlight()
+        => _backchannelQueue.InFlightSequences();
+
+    public string? RaptorInterventionError => _backchannelQueue.LastError;
+
+    private void NotifyRaptorInterventionState()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher != null && !dispatcher.CheckAccess())
+        {
+            if (!dispatcher.HasShutdownStarted)
+                dispatcher.BeginInvoke(new Action(NotifyRaptorInterventionState));
+            return;
+        }
+
+        OnPropertyChanged(nameof(IsRaptorInterventionSuspended));
+        OnPropertyChanged(nameof(RaptorInterventionButtonLabel));
+        OnPropertyChanged(nameof(CanStop));
+    }
+
+    public void PauseRaptorIntervention()
+    {
+        _backchannelQueue.Suspend();
+        NotifyRaptorInterventionState();
+    }
+
+    public void ResolveRaptorInterventionCommand(long sequence)
+    {
+        _backchannelQueue.ResolveInFlight(sequence);
+        NotifyRaptorInterventionState();
+    }
+
+    public bool RequiresRaptorInterventionSessionRecovery =>
+        _requiresSessionRecovery;
+
+    public void ResumeRaptorIntervention(bool sessionContextConfirmed = false)
+    {
+        if (_requiresSessionRecovery &&
+            (!sessionContextConfirmed || IsBusy))
+        {
+            throw new InvalidOperationException(
+                "Re-establish and confirm the new agent session context before resuming.");
+        }
+
+        _turnActivityGate.Resume();
+        _backchannelQueue.Resume();
+
+        _requiresSessionRecovery = false;
+
+        NotifyRaptorInterventionState();
+    }
+
     public void Stop()
     {
-        _cts?.Cancel();
+        try
+        {
+            _backchannelQueue.RequestHardStop();
+            _agentEngine.AppendBackchannelLog(
+                "RAPTOR_INTERVENTION_STOP", "Human hard stop requested.");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            _cts?.Cancel();
+            NotifyRaptorInterventionState();
+        }
     }
 
     public void DismissError() => ErrorMessage = null;

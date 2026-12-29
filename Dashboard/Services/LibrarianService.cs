@@ -115,7 +115,19 @@ public static class LibrarianService
     /// Combines rootDir with a relative path and verifies the fully-resolved, canonical result
     /// still lives under rootDir - blocking "../" traversal regardless of how it's encoded.
     /// </summary>
-    internal static string ResolveAndRequireWithinRoot(string rootDir, string relativePath, string what)
+    internal static bool IsRuntimeStatePath(string rootDir, string path)
+    {
+        var root = Path.GetFullPath(rootDir);
+        var full = Path.GetFullPath(path, root);
+        var relative = Path.GetRelativePath(root, full);
+        var first = relative.Split(
+            new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar })[0];
+
+        return string.Equals(first.TrimEnd(' ', '.'),
+            "RuntimeState", StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static string ResolveAndRequireWithinRoot(string rootDir, string relativePath, string what, bool allowRuntimeState = false)
     {
         var fullRoot = Path.GetFullPath(AgentEngine.NormalizePath(rootDir));
         var combined = Path.GetFullPath(Path.Combine(fullRoot, relativePath));
@@ -127,6 +139,9 @@ public static class LibrarianService
         {
             throw new InvalidOperationException($"{what} '{relativePath}' resolves outside the workspace root and was rejected.");
         }
+
+        if (!allowRuntimeState && IsRuntimeStatePath(fullRoot, combined))
+            throw new InvalidOperationException("RuntimeState is reserved for application recovery.");
 
         return AgentEngine.NormalizePath(combined);
     }

@@ -1,75 +1,96 @@
-using System.Threading.Channels;
+using System.IO;
 using Dashboard.Models.Backchannel;
+using Dashboard.Services;
 
 namespace Dashboard.Engines;
 
 public sealed class AgentBackchannelQueue : IDisposable
 {
-    private readonly Channel<BackchannelCommand> _channel;
-    private readonly CancellationTokenSource _cts = new();
     private readonly AgentEngine _engine;
-    private readonly Func<BackchannelCommand, Task> _commandHandler;
+    private readonly DurableBackchannelConsumer _consumer;
 
-    public AgentBackchannelQueue(AgentEngine engine, Func<BackchannelCommand, Task> commandHandler)
+    public AgentBackchannelQueue(
+        AgentEngine engine,
+        Func<BackchannelCommand, Task> commandHandler,
+        Action? stateChanged = null)
     {
-        _engine = engine ?? throw new ArgumentNullException(nameof(engine));
-        _commandHandler = commandHandler ?? throw new ArgumentNullException(nameof(commandHandler));
+        _engine = engine ??
+            throw new ArgumentNullException(nameof(engine));
 
-        _channel = Channel.CreateUnbounded<BackchannelCommand>(new UnboundedChannelOptions
-        {
-            SingleReader = true,
-            SingleWriter = false
-        });
+        ArgumentNullException.ThrowIfNull(commandHandler);
 
-        Task.Run(ProcessQueueAsync);
+        var root = AgentEngine.GetRootDirectory();
+
+        var agent = LibrarianService.RequireBareFileName(
+            engine.Name, "Agent config name");
+
+        var directory = LibrarianService.ResolveAndRequireWithinRoot(
+            root,
+            Path.Combine("RuntimeState", "Backchannel", agent),
+            "Durable backchannel directory",
+            allowRuntimeState: true);
+
+        _consumer = new DurableBackchannelConsumer(
+            directory,
+            async cmd =>
+            {
+                _engine.AppendBackchannelLog(
+                    $"QUEUE_EXEC [{cmd.Command}]",
+                    $"CorrelationId: {cmd.CorrelationId ?? "none"} | From: {cmd.From ?? "manual"}\nPayload: {cmd.Payload?.GetRawText()}");
+
+                await commandHandler(cmd);
+
+                _engine.AppendBackchannelLog(
+                    $"QUEUE_HANDLER_RETURNED [{cmd.Command}]",
+                    $"MessageId: {cmd.MessageId}");
+            },
+            error =>
+            {
+                try
+                {
+                    _engine.AppendBackchannelLog("QUEUE_ERROR", error);
+                }
+                finally
+                {
+                    stateChanged?.Invoke();
+                }
+            });
     }
+
+    public bool IsSuspended => _consumer.IsSuspended;
+
+    public string? LastError => _consumer.LastError;
+
+    public Task Completion => _consumer.Completion;
+
+    public IReadOnlyList<long> PendingSequences()
+        => _consumer.PendingSequences();
+
+    public IReadOnlyList<long> InFlightSequences()
+        => _consumer.InFlightSequences();
 
     public void Enqueue(BackchannelCommand command)
+        => EnqueueWithSequence(command);
+
+    public long EnqueueWithSequence(BackchannelCommand command)
     {
-        _channel.Writer.TryWrite(command);
+        var sequence = _consumer.Enqueue(command);
+
+        _engine.AppendBackchannelLog(
+            $"QUEUE_ADMITTED [{command.Command}]",
+            $"Sequence: {sequence} | MessageId: {command.MessageId}");
+
+        return sequence;
     }
 
-    private async Task ProcessQueueAsync()
-    {
-        var reader = _channel.Reader;
+    public void Suspend() => _consumer.Suspend();
 
-        try
-        {
-            // When _cts is cancelled on Dispose, WaitToReadAsync throws OperationCanceledException
-            while (await reader.WaitToReadAsync(_cts.Token))
-            {
-                while (reader.TryRead(out var cmd))
-                {
-                    try
-                    {
-                        _engine.AppendBackchannelLog(
-                            $"QUEUE_EXEC [{cmd.Command}]",
-                            $"CorrelationId: {cmd.CorrelationId ?? "none"} | From: {cmd.From ?? "manual"}\nPayload: {cmd.Payload?.GetRawText()}");
+    public void RequestHardStop() => _consumer.RequestHardStop();
 
-                        await _commandHandler(cmd);
+    public void ResolveInFlight(long sequence)
+        => _consumer.ResolveInFlight(sequence);
 
-                        _engine.AppendBackchannelLog(
-                            $"QUEUE_COMPLETE [{cmd.Command}]",
-                            $"MessageId: {cmd.MessageId} completed.");
-                    }
-                    catch (Exception ex)
-                    {
-                        _engine.AppendBackchannelLog(
-                            $"QUEUE_ERROR [{cmd.Command}]",
-                            ex.ToString());
-                    }
-                }
-            }
-        }
-        catch (OperationCanceledException)
-        {
-            // Graceful shutdown on app exit or agent disposal
-        }
-    }
+    public void Resume() => _consumer.Resume();
 
-    public void Dispose()
-    {
-        _cts.Cancel();
-        _cts.Dispose();
-    }
+    public void Dispose() => _consumer.Dispose();
 }

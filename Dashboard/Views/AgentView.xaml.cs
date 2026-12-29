@@ -550,6 +550,78 @@ public partial class AgentView : UserControl
         }
     }
 
+    private void OnRaptorInterventionClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not AgentViewModel vm)
+            return;
+
+        try
+        {
+            if (!vm.IsRaptorInterventionSuspended)
+            {
+                vm.PauseRaptorIntervention();
+                return;
+            }
+
+            var pending = vm.RaptorInterventionPending();
+            var inflight = vm.RaptorInterventionInFlight();
+
+            var reason = vm.RaptorInterventionError?
+                .Split('\n')[0].Trim()
+                ?? "Manual suspension or persisted recovery hold.";
+
+            var sessionRecovery = vm.RequiresRaptorInterventionSessionRecovery;
+
+            var directory = System.IO.Path.Combine(
+                Dashboard.Engines.AgentEngine.GetRootDirectory(),
+                "RuntimeState", "Backchannel", vm.ConfigFileName);
+
+            if (inflight.Count > 0)
+            {
+                var answer = System.Windows.MessageBox.Show(
+                    $"Agent: {vm.AgentName}\n" +
+                    $"Reason: {reason}\n" +
+                    $"Pending: {pending.Count}\n" +
+                    $"Unresolved: {string.Join(", ", inflight)}\n\n" +
+                    $"Inspect the in-flight records in:\n{directory}\n\n" +
+                    "Select Yes only after inspecting and reconciling the interrupted work. " +
+                    "The records will be preserved as resolved. Execution will remain suspended. " +
+                    "Interrupted commands are not replayed automatically.",
+                    "Raptor Intervention - Resolve interrupted work",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+
+                if (answer == MessageBoxResult.Yes)
+                {
+                    foreach (var sequence in inflight)
+                        vm.ResolveRaptorInterventionCommand(sequence);
+                }
+
+                return;
+            }
+
+            var resume = System.Windows.MessageBox.Show(
+                $"Agent: {vm.AgentName}\nReason: {reason}\nPending commands: {pending.Count}\n\n" +
+                (sessionRecovery
+                    ? "This is a new application session. Restore identity and required knowledge through human conversation and attachments before resuming. Select Yes only if that recovery is complete."
+                    : "Confirm that the agent context and outstanding commands are ready to continue."),
+                "Raptor Intervention - Resume",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question,
+                MessageBoxResult.No);
+
+            if (resume == MessageBoxResult.Yes)
+                vm.ResumeRaptorIntervention(sessionContextConfirmed: sessionRecovery);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(
+                ex.Message, "Raptor Intervention",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OnStopClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is AgentViewModel vm)

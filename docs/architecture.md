@@ -146,5 +146,5 @@ Human messages consume human pending attachments only.
 Machine messages carry their own explicit attachment collection.
 Peer forwarding preserves parser-discovered attachments.
 Ordinary conversation does not require an action marker.
-Flight Deck rails remain monitoring-only.
+The original Raptor command rails remain monitoring-only. The separate per-agent activity gate supports active intervention and human-controlled recovery.
 Shared-view architecture is unchanged.

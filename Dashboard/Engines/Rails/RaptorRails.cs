@@ -39,14 +39,14 @@ public sealed record RailResult(
         => new(false, reason, details);
 }
 
-public interface IFlightDeckRail
+public interface IRaptorRail
 {
     string Name { get; }
     IReadOnlyList<RailHook> Hooks { get; }
     RailResult Evaluate(RailContext context);
 }
 
-public sealed class NonEmptyPayloadRail : IFlightDeckRail
+public sealed class NonEmptyPayloadRail : IRaptorRail
 {
     private static readonly HashSet<string> _payloadOptionalCommands = new(StringComparer.OrdinalIgnoreCase)
     {

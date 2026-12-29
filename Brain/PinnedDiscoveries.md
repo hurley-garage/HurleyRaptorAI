@@ -30,9 +30,11 @@ Each entry records an observation, origin, available evidence, relevance or pote
 - Limitations/uncertainty: The exact malformed markers and failure details were not provided.
 - Follow-up/harvest note: Review later with the affected startup transcripts or artifacts.
 
-## Discovery 3 — Flight Deck observability
+## Discovery 3 — Raptor observability and intervention
 
 Expand monitoring-only rails to observe repeated specialist revisions, command failures, excessive continuation cycles and resource consumption. Validate existing rails for false positives, including attachment-only messages. Collect evidence before introducing automated intervention or enforcement.
+
+Progress: Per-agent activity intervention, durable command continuity and human-controlled recovery implemented. All 147 deterministic checks passed. Supervised live validation and CMH acceptance remain pending. Workspace-wide intervention, additional triggers and retention policies remain outstanding.
 
 Origin: Q-036 investigation, December 28, 2026.
 
