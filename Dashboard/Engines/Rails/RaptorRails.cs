@@ -5,7 +5,8 @@ public enum RailHook
     BeforeTurn,
     BeforeCommand,
     AfterCommand,
-    AfterTurn
+    AfterTurn,
+    BeforeAcceptance
 }
 
 public enum RailFailAction

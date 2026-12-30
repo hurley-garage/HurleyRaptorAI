@@ -293,6 +293,13 @@ public sealed class AgentBackchannelCommandHandler
                 // attachments (see AgentViewModel.SendMessageAsync's early-return guard), so an
                 // empty-string nudge here would silently do nothing.
                 var nudge = $"Saved to '{Path.GetFileName(resolvedRelPath)}'. Continue to your next action per the protocol.";
+                if (cmd.Payload.Value.TryGetProperty("followUpRejection", out var rejectionElem) &&
+                    rejectionElem.ValueKind == JsonValueKind.String)
+                {
+                    nudge = $"{AgentResponseProtocolHandler.FollowUpRejectedMarker} {rejectionElem.GetString()} " +
+                        $"Saved to '{Path.GetFileName(resolvedRelPath)}'; do not append it again. Send only the corrected " +
+                        "follow-up command under the existing authorization. If it is also rejected, Raptor will stop and report to the human.";
+                }
                 await LogAsync("CHAT_SEND", $"Prompt: \"{nudge}\"");
                 await SendProtocolMessageAsync(nudge, false);
                 return;

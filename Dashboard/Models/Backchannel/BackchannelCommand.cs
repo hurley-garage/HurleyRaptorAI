@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Dashboard.Engines;
+using Dashboard.Engines.Rails;
 using Dashboard.Models;
 
 namespace Dashboard.Models.Backchannel;
@@ -44,6 +45,10 @@ public sealed class BackchannelCommand
 
     [JsonIgnore]
     public List<AttachmentItem> Attachments { get; set; } = new();
+
+    // Set only by Raptor on its own rejection feedback. Non-public, so agent JSON
+    // cannot supply it and it is never serialized.
+    internal RailResult? JsonRejection { get; set; }
 
     /// <summary>
     /// Parses either a single JSON command object or a root array batch.

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Dashboard.Engines.Rails;
 using Dashboard.Models;
 using Dashboard.Models.Backchannel;
 
@@ -14,6 +15,16 @@ public sealed class AgentResponseProtocolHandler
     {
         PropertyNameCaseInsensitive = true
     };
+    private static readonly IRaptorRail[] _beforeAcceptanceRails =
+    [
+        new CommandJsonRail()
+    ];
+
+    // Raptor's own correction prompts start with these. AgentViewModel recognizes the
+    // turn it is about to run by them, the same way it recognizes the boot prompt.
+    internal const string JsonRejectedMarker = "Raptor rejected a command before acceptance";
+    internal const string FollowUpRejectedMarker =
+        JsonRejectedMarker + ": your append was saved, but its follow-up command has invalid JSON.";
 
     public AgentResponseProtocolHandler(Action<AttachmentItem> attachFile, Func<Task> sendNextTurn)
     {
@@ -89,6 +100,51 @@ public sealed class AgentResponseProtocolHandler
             obj.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.Array && el.GetArrayLength() > 0;
     }
 
+    // The single deserialization used for agent-emitted command JSON.
+    internal static BackchannelCommand? DeserializeCandidate(string json) =>
+        JsonSerializer.Deserialize<BackchannelCommand>(json, JsonOptions);
+
+    // Returns the first BeforeAcceptance failure, or null when every rail passes.
+    private static RailResult? RejectBeforeAcceptance(string candidate, string senderName)
+    {
+        var context = new RailContext(
+            "local", senderName, RailHook.BeforeAcceptance,
+            null, candidate, new Dictionary<string, string>());
+
+        return _beforeAcceptanceRails
+            .Select(rail => rail.Evaluate(context))
+            .FirstOrDefault(result => !result.Passed);
+    }
+
+    // rejection is null when the JSON is valid but names no actionable command.
+    private static bool TryAcceptCandidate(
+        string candidate, string senderName, out RailResult? rejection)
+    {
+        rejection = RejectBeforeAcceptance(candidate, senderName);
+        if (rejection != null)
+            return false;
+
+        var command = DeserializeCandidate(candidate);
+        return command != null &&
+            !string.IsNullOrWhiteSpace(command.Command) &&
+            (!command.Command.Equals("chat_request", StringComparison.OrdinalIgnoreCase) ||
+             HasActionablePayload(command));
+    }
+
+    private static BackchannelCommand BuildJsonRejection(string senderName, RailResult rejection) => new()
+    {
+        Command = "chat_request",
+        From = senderName,
+        CorrelationId = Guid.NewGuid().ToString("N"),
+        JsonRejection = rejection,
+        Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            message = $"{JsonRejectedMarker}: its JSON is invalid. {rejection.Reason} " +
+                      "Nothing in that reply was executed. Send one corrected command under the existing " +
+                      "authorization. If it is also rejected, Raptor will stop and report to the human."
+        })).RootElement
+    };
+
     internal static BackchannelCommand BuildEmptyPayloadNudge(string senderName, string? correlationId) => new()
     {
         Command = "chat_request",
@@ -149,6 +205,7 @@ public sealed class AgentResponseProtocolHandler
             }
 
             string? followUpCommandJson = null;
+            RailResult? followUpRejection = null;
             if (closeBoundary != null)
             {
                 var trailingText =
@@ -156,26 +213,8 @@ public sealed class AgentResponseProtocolHandler
 
                 if (TryExtractSingleTerminalCommandJson(trailingText, out var candidateJson))
                 {
-                    try
-                    {
-                        var candidateCommand =
-                            JsonSerializer.Deserialize<BackchannelCommand>(
-                                candidateJson,
-                                JsonOptions);
-
-                        if (candidateCommand != null &&
-                            !string.IsNullOrWhiteSpace(candidateCommand.Command) &&
-                            (!candidateCommand.Command.Equals(
-                                 "chat_request",
-                                 StringComparison.OrdinalIgnoreCase) ||
-                             HasActionablePayload(candidateCommand)))
-                        {
-                            followUpCommandJson = candidateJson;
-                        }
-                    }
-                    catch (JsonException)
-                    {
-                    }
+                    if (TryAcceptCandidate(candidateJson, senderName, out followUpRejection))
+                        followUpCommandJson = candidateJson;
                 }
             }
 
@@ -184,11 +223,13 @@ public sealed class AgentResponseProtocolHandler
                 Command = "append_file",
                 From = senderName,
                 CorrelationId = Guid.NewGuid().ToString("N"),
+                JsonRejection = followUpRejection,
                 Payload = JsonDocument.Parse(JsonSerializer.Serialize(new
                 {
                     path = appendPath,
                     content = appendContent,
-                    followUpCommand = followUpCommandJson
+                    followUpCommand = followUpCommandJson,
+                    followUpRejection = followUpRejection?.Reason
                 })).RootElement
             };
         }
@@ -196,6 +237,7 @@ public sealed class AgentResponseProtocolHandler
         string blockContent = rawText.Trim();
         var foundRecognizedCommandBlock = false;
         var hadAnyCommandSpan = false;
+        RailResult? commandRejection = null;
         var commandSpans = FindCommandSpans(rawText);
         for (int i = commandSpans.Count - 1; i >= 0; i--)
         {
@@ -206,36 +248,28 @@ public sealed class AgentResponseProtocolHandler
                 rawText[span.ContentStart..(span.ContentStart + span.ContentLength)]
                     .Trim();
 
-            try
+            if (TryAcceptCandidate(candidate, senderName, out var rejection))
             {
-                var candidateCmd =
-                    JsonSerializer.Deserialize<BackchannelCommand>(
-                        candidate,
-                        JsonOptions);
-
-                if (candidateCmd != null &&
-                    !string.IsNullOrWhiteSpace(candidateCmd.Command) &&
-                    (!candidateCmd.Command.Equals(
-                         "chat_request",
-                         StringComparison.OrdinalIgnoreCase) ||
-                     HasActionablePayload(candidateCmd)))
-                {
-                    blockContent = candidate;
-                    foundRecognizedCommandBlock = true;
-                    break;
-                }
+                blockContent = candidate;
+                foundRecognizedCommandBlock = true;
+                break;
             }
-            catch (JsonException)
+
+            // Never fall back to an older command past a newer malformed one. Text with
+            // no JSON punctuation is a mention of the markers, not a command attempt.
+            if (rejection != null && candidate.IndexOfAny(['{', '[', '"']) >= 0)
             {
+                commandRejection = rejection;
+                break;
             }
         }
 
         var hasUnrecognizedCommandBlock = hadAnyCommandSpan && !foundRecognizedCommandBlock;
 
         BackchannelCommand? cmd = null;
-        try
+        if (RejectBeforeAcceptance(blockContent, senderName) == null)
         {
-            cmd = JsonSerializer.Deserialize<BackchannelCommand>(blockContent, JsonOptions);
+            cmd = DeserializeCandidate(blockContent);
             if (hasUnrecognizedCommandBlock)
             {
                 if (cmd == null || string.IsNullOrWhiteSpace(cmd.Command) ||
@@ -244,9 +278,6 @@ public sealed class AgentResponseProtocolHandler
                     cmd = null;
                 }
             }
-        }
-        catch (JsonException)
-        {
         }
 
         // Conversation alone must not enter the legacy command parser.
@@ -259,6 +290,11 @@ public sealed class AgentResponseProtocolHandler
         }
         if (cmd == null)
         {
+            // Return before the line scan below so text in a rejected reply
+            // cannot redirect the feedback or change its command.
+            if (commandRejection != null)
+                return BuildJsonRejection(senderName, commandRejection);
+
             cmd = new BackchannelCommand
             {
                 Command = "chat_request",
