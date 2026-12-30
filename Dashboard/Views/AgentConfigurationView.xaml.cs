@@ -107,6 +107,10 @@ public partial class AgentConfigurationView : UserControl
                 combo.Items.Add(m);
         }
 
+        // Show the model in use even when the saved list does not include it.
+        if (!string.IsNullOrWhiteSpace(selected) && !combo.Items.Contains(selected))
+            combo.Items.Insert(0, selected);
+
         if (!string.IsNullOrEmpty(selected) && combo.Items.Contains(selected))
             combo.SelectedItem = selected;
         else if (combo.Items.Count > 0)
@@ -201,6 +205,7 @@ public partial class AgentConfigurationView : UserControl
         if (!_isSyncing && _settings != null && CmbChatGPTModel.SelectedItem is string m)
         {
             _settings.ChatGPT.SelectedModel = m;
+            _settings.ChatGPT.ReasoningEffort = string.Empty;   // chosen for the previous model
             Notify(true);
         }
     }

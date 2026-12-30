@@ -7,6 +7,7 @@ using Dashboard.Engines.Rails;
 using Dashboard.Models;
 using Dashboard.Models.Backchannel;
 using Dashboard.Models.Settings;
+using Dashboard.Services.AIServices;
 using Dashboard.Services.AIServices.Gemini;
 
 namespace Dashboard.ViewModels;
@@ -90,7 +91,70 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
                 {
                     geminiService.SetModel(value);
                 }
+                if (ShowReasoningEffort)
+                {
+                    // An effort level was chosen for the previous model; the new one may refuse it.
+                    _agentEngine.Settings.ChatGPT.ReasoningEffort = string.Empty;
+                    OnPropertyChanged(nameof(ReasoningEffort));
+                    SaveChoice(null, ("SelectedModel", value), ("ReasoningEffort", string.Empty));
+                }
+                else
+                {
+                    SaveChoice(null, ("SelectedModel", value));
+                }
+                OnModelListStatusChanged();
             }
+        }
+    }
+
+    private const string DefaultEffort = "default";
+    private static readonly string[] Efforts = [DefaultEffort, "low", "medium", "high", "xhigh", "max"];
+    public IReadOnlyList<string> ReasoningEfforts => Efforts;
+
+    public bool ShowReasoningEffort => _agentEngine.Settings.SelectedProvider == AIProviderType.ChatGPT;
+
+    // "default" is stored as blank and is not sent.
+    public string ReasoningEffort
+    {
+        get => string.IsNullOrWhiteSpace(_agentEngine.Settings.ChatGPT.ReasoningEffort)
+            ? DefaultEffort
+            : _agentEngine.Settings.ChatGPT.ReasoningEffort.Trim().ToLowerInvariant();
+        set
+        {
+            if (Efforts.Contains(value) && value != ReasoningEffort)
+            {
+                var stored = value == DefaultEffort ? string.Empty : value;
+                _agentEngine.Settings.ChatGPT.ReasoningEffort = stored;
+                OnPropertyChanged();
+                SaveChoice(_selectedModel, ("ReasoningEffort", stored));
+            }
+        }
+    }
+
+    // Null for providers that do not report where their model list came from.
+    public string? ModelListStatus => _agentEngine.Service is not ChatGPTAIService service ? null
+        : service.AccountModels == null ? $"Not confirmed for this account. {service.DiscoveryProblem}"
+        : IsModelListed(service) ? "OpenAI lists this model for this account."
+        : "OpenAI does not list this model for this account, so it may be refused.";
+
+    public bool IsModelUnconfirmed => _agentEngine.Service is ChatGPTAIService service && !IsModelListed(service);
+
+    private bool IsModelListed(ChatGPTAIService service) =>
+        service.AccountModels?.Contains(_selectedModel, StringComparer.OrdinalIgnoreCase) == true;
+
+    private void OnModelListStatusChanged()
+    {
+        OnPropertyChanged(nameof(ModelListStatus));
+        OnPropertyChanged(nameof(IsModelUnconfirmed));
+    }
+
+    // Saved at once because opening Settings reloads the agent from disk.
+    private void SaveChoice(string? forModel, params (string Name, string Value)[] values)
+    {
+        try { _agentEngine.SaveProviderValues(forModel, values); }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"The change applies now but was not saved, so reloading the agent will undo it: {ex.Message}";
         }
     }
 
@@ -352,6 +416,9 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
 
         OnPropertyChanged(nameof(AvailableModels));
         OnPropertyChanged(nameof(SelectedModel));
+        OnPropertyChanged(nameof(ShowReasoningEffort));
+        OnPropertyChanged(nameof(ReasoningEffort));
+        OnModelListStatusChanged();
     }
 
     private void SetModelOnActiveSettings(string model)
@@ -371,16 +438,20 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
 
     public async Task LoadModelsAsync()
     {
-        if (IsPaused || _agentEngine.Service == null) return;
+        var service = _agentEngine.Service;
+        if (IsPaused || service == null) return;
 
         try
         {
-            var discoveredModels = await _agentEngine.Service.GetAvailableModelsAsync();
+            var discoveredModels = await service.GetAvailableModelsAsync();
 
             if (discoveredModels is { Count: > 0 })
             {
                 await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
                 {
+                    // A late answer from a replaced provider must not enter this list.
+                    if (!ReferenceEquals(service, _agentEngine.Service)) return;
+
                     foreach (var model in discoveredModels)
                     {
                         if (!AvailableModels.Contains(model))
@@ -395,6 +466,7 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
                     }
                     OnPropertyChanged(nameof(AvailableModels));
                     OnPropertyChanged(nameof(SelectedModel));
+                    OnModelListStatusChanged();
                 });
             }
         }

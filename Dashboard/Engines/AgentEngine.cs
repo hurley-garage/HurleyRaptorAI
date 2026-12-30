@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Dashboard.Models;
 using Dashboard.Models.Settings;
 using Dashboard.Services.AIServices;
@@ -177,6 +178,49 @@ public sealed class AgentEngine : IDisposable
         File.WriteAllText(targetPath, json);
         _sourceFilePath = targetPath;
         return _sourceFilePath;
+    }
+
+    // Writes only these values of the active provider. Settings may hold unsaved edits from the
+    // configuration drawer, so everything else is kept as it is on disk. When forModel is given,
+    // the values belong to that model and are refused if a different one is saved.
+    public void SaveProviderValues(string? forModel, params (string Name, string Value)[] values)
+    {
+        if (string.IsNullOrWhiteSpace(_sourceFilePath) || !File.Exists(_sourceFilePath))
+            throw new FileNotFoundException("This agent has no saved configuration file.");
+
+        var section = Settings.SelectedProvider switch
+        {
+            AIProviderType.GeminiAiStudio => nameof(AgentSettings.AiStudio),
+            AIProviderType.GeminiEnterprise => nameof(AgentSettings.EnterpriseAi),
+            AIProviderType.ChatGPT => nameof(AgentSettings.ChatGPT),
+            AIProviderType.Claude => nameof(AgentSettings.Claude),
+            _ => nameof(AgentSettings.VertexAi)
+        };
+
+        // Property names match regardless of case, as they do when a configuration is loaded.
+        var root = JsonNode.Parse(File.ReadAllText(_sourceFilePath), new JsonNodeOptions { PropertyNameCaseInsensitive = true })!.AsObject();
+        if (root[section] is not JsonObject provider)
+            root[section] = provider = new JsonObject(root.Options);
+        if (forModel != null)
+        {
+            var saved = (string?)provider["SelectedModel"] ?? new ChatGptAIServiceSettings().SelectedModel;
+            if (!string.Equals(saved.Trim(), forModel.Trim(), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"The saved model is still {saved}.");
+        }
+        foreach (var (name, value) in values)
+            provider[name] = value;
+
+        // Replaced in one step, so a failed write leaves the saved file as it was.
+        var copy = _sourceFilePath + ".tmp";
+        try
+        {
+            File.WriteAllText(copy, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(copy, _sourceFilePath, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(copy);
+        }
     }
 
     public static string GetAgentConfigsDirectory()

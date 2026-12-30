@@ -21,13 +21,13 @@ public sealed class ClaudeAIService : IAIService
 
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
-    private readonly string _model;
+    private readonly ClaudeAIServiceSettings _settings;
     private readonly List<ClaudeMessage> _history = new();
 
     public ClaudeAIService(AgentSettings settings)
     {
         _apiKey = DpapiHelper.DecryptOrLegacy(settings.Claude.ApiKey ?? string.Empty).Trim();
-        _model = settings.Claude.SelectedModel?.Trim() ?? "claude-sonnet-5";
+        _settings = settings.Claude;
         _httpClient = new HttpClient
         {
             Timeout = TimeSpan.FromMinutes(10)
@@ -90,7 +90,10 @@ public sealed class ClaudeAIService : IAIService
         if (string.IsNullOrWhiteSpace(_apiKey))
             throw new InvalidOperationException("Anthropic API key is not configured.");
 
-        if (string.IsNullOrWhiteSpace(_model))
+        // Read per request, so a change applies to the next message and keeps the conversation.
+        var model = _settings.SelectedModel?.Trim() ?? "claude-sonnet-5";
+
+        if (string.IsNullOrWhiteSpace(model))
             throw new InvalidOperationException("Anthropic model is not configured.");
 
         var content = new List<object>();
@@ -119,7 +122,7 @@ public sealed class ClaudeAIService : IAIService
 
         var requestBody = new Dictionary<string, object>
         {
-            ["model"] = _model,
+            ["model"] = model,
             ["max_tokens"] = 8192,
             ["messages"] = messages
         };

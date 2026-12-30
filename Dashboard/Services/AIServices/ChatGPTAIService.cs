@@ -20,13 +20,13 @@ public sealed class ChatGPTAIService : IAIService
 
     private readonly HttpClient _httpClient;
     private readonly string _apiKey;
-    private readonly string _model;
+    private readonly ChatGptAIServiceSettings _settings;
     private string? _previousResponseId;
 
     public ChatGPTAIService(AgentSettings settings)
     {
         _apiKey = DpapiHelper.DecryptOrLegacy(settings.ChatGPT.ApiKey ?? string.Empty).Trim();
-        _model = settings.ChatGPT.SelectedModel?.Trim() ?? "gpt-5.6-luna";
+        _settings = settings.ChatGPT;
         _httpClient = new HttpClient();
         _httpClient.Timeout = TimeSpan.FromMinutes(10);
 
@@ -35,6 +35,10 @@ public sealed class ChatGPTAIService : IAIService
     }
 
     public string ProviderName => "ChatGPT";
+
+    // Every model OpenAI lists for this account, or null while that is unknown.
+    public IReadOnlyList<string>? AccountModels { get; private set; }
+    public string DiscoveryProblem { get; private set; } = "The model list is checked when the agent is active.";
 
     public void Dispose()
     {
@@ -48,15 +52,15 @@ public sealed class ChatGPTAIService : IAIService
 
     public async Task<List<string>> GetAvailableModelsAsync()
     {
-        var fallback = new List<string>
+        List<string> Fallback(string problem)
         {
-            "gpt-5.6-sol",
-            "gpt-5.6-terra",
-            "gpt-5.6-luna"
-        };
+            AccountModels = null;
+            DiscoveryProblem = problem;
+            return ["gpt-6.2-sol", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"];
+        }
 
         if (string.IsNullOrWhiteSpace(_apiKey))
-            return fallback;
+            return Fallback("No OpenAI API key is set.");
 
         try
         {
@@ -66,25 +70,32 @@ public sealed class ChatGPTAIService : IAIService
             using var response = await _httpClient.SendAsync(request);
             var rawJson = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
-                return fallback;
+                return Fallback($"OpenAI refused the model list request (HTTP {(int)response.StatusCode}).");
 
             using var doc = JsonDocument.Parse(rawJson);
             if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
-                return fallback;
+                return Fallback("OpenAI's model list could not be read.");
 
             var models = data.EnumerateArray()
                 .Where(x => x.TryGetProperty("id", out var id) && IsChatModel(id.GetString()))
                 .Select(x => x.GetProperty("id").GetString()!)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderByDescending(IsPreferredModel)
+                .OrderByDescending(x => x.StartsWith("gpt-6.2-", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(IsPreferredModel)
                 .ThenBy(x => x, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            return models.Count > 0 ? models : fallback;
+            if (models.Count == 0)
+                return Fallback("OpenAI listed no GPT models for this account.");
+
+            AccountModels = data.EnumerateArray()
+                .Select(x => x.TryGetProperty("id", out var id) ? id.GetString() ?? string.Empty : string.Empty)
+                .ToList();
+            return models;
         }
         catch
         {
-            return fallback;
+            return Fallback("OpenAI's model list could not be retrieved or read.");
         }
     }
 
@@ -97,7 +108,11 @@ public sealed class ChatGPTAIService : IAIService
         if (string.IsNullOrWhiteSpace(_apiKey))
             throw new InvalidOperationException("OpenAI API key is not configured.");
 
-        if (string.IsNullOrWhiteSpace(_model))
+        // Read per request, so a change applies to the next message and keeps the conversation.
+        var model = _settings.SelectedModel?.Trim() ?? "gpt-5.6-luna";
+        var effort = _settings.ReasoningEffort?.Trim().ToLowerInvariant();
+
+        if (string.IsNullOrWhiteSpace(model))
             throw new InvalidOperationException("OpenAI model is not configured.");
 
         var content = new List<object>();
@@ -133,10 +148,13 @@ public sealed class ChatGPTAIService : IAIService
 
         var requestBody = new Dictionary<string, object>
         {
-            ["model"] = _model,
+            ["model"] = model,
             ["input"] = input,
             ["store"] = true
         };
+
+        if (!string.IsNullOrEmpty(effort))
+            requestBody["reasoning"] = new { effort };
 
         if (!string.IsNullOrWhiteSpace(_previousResponseId))
             requestBody["previous_response_id"] = _previousResponseId!;

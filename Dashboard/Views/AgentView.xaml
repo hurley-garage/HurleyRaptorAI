@@ -235,8 +235,18 @@
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                     <TextBlock Text="Model:" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
-                    <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                    <TextBlock Text="?" ToolTip="{Binding ModelListStatus}" Visibility="{Binding IsModelUnconfirmed, Converter={StaticResource BoolToVis}}"
+                               Foreground="#F59E0B" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                    <ComboBox x:Name="CmbHeaderModel" ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                              SelectionChanged="OnHeaderSelectionChanged" DropDownOpened="OnHeaderListOpened" DropDownClosed="OnHeaderChoice" ToolTip="{Binding ModelListStatus}"
                               Width="180" Height="28" Style="{StaticResource DarkComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"/>
+                    <StackPanel Orientation="Horizontal" Margin="6,0,0,0" Visibility="{Binding ShowReasoningEffort, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Effort:" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12"/>
+                        <ComboBox x:Name="CmbHeaderEffort" ItemsSource="{Binding ReasoningEfforts}" SelectedItem="{Binding ReasoningEffort, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                                  SelectionChanged="OnHeaderSelectionChanged" DropDownOpened="OnHeaderListOpened" DropDownClosed="OnHeaderChoice"
+                                  Width="84" Height="28" Style="{StaticResource DarkComboBoxStyle}" ItemContainerStyle="{StaticResource DarkComboBoxItemStyle}"
+                                  ToolTip="Sent with the next message. Levels vary by model. Default sends nothing. Changing the model returns this to default."/>
+                    </StackPanel>
 
                     <ToggleButton Content="{Binding PauseButtonLabel}"
                                   IsChecked="{Binding IsPaused, Mode=TwoWay}"

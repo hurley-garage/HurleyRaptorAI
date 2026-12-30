@@ -356,6 +356,37 @@ public partial class AgentView : UserControl
         }
     }
 
+    // Model and effort apply only when picked from an open list. Switching agents, refilling a
+    // list or scrolling over a closed one must not change or save an agent's settings.
+    private object? _headerListAgent;
+
+    private void OnHeaderListOpened(object? sender, EventArgs e) => _headerListAgent = DataContext;
+
+    private void OnHeaderChoice(object? sender, EventArgs e)
+    {
+        // Queued because the Enter key selects just after the list closes. A choice belongs to
+        // the agent the list was opened for, so it is dropped if another agent is shown by then.
+        var agent = _headerListAgent;
+        if (sender is ComboBox combo)
+            Dispatcher.InvokeAsync(() =>
+            {
+                var binding = combo.GetBindingExpression(ComboBox.SelectedItemProperty);
+                if (ReferenceEquals(agent, DataContext)) binding?.UpdateSource();
+                else binding?.UpdateTarget();
+            });
+    }
+
+    // Any other selection change is display only, so show the agent's real value again.
+    private void OnHeaderSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox { IsDropDownOpen: false } combo)
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (!combo.IsDropDownOpen)
+                    combo.GetBindingExpression(ComboBox.SelectedItemProperty)?.UpdateTarget();
+            });
+    }
+
     private void OnToggleBackchannelClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is AgentViewModel vm)
