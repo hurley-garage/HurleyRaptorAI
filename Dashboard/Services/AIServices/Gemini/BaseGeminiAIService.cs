@@ -9,11 +9,12 @@ using Dashboard.Services.AIServices;
 
 namespace Dashboard.Services.AIServices.Gemini;
 
-public abstract class BaseGeminiAIService : IAIService
+public abstract class BaseGeminiAIService : IAIService, ITurnHistory
 {
     protected readonly HttpClient HttpClient = new();
     protected readonly List<ChatMessagePayload> History = new();
     protected string Model;
+    private Action? _acceptTurn;
 
     protected BaseGeminiAIService(string model)
     {
@@ -24,7 +25,18 @@ public abstract class BaseGeminiAIService : IAIService
     public string CurrentModel => Model;
 
     public void SetModel(string model) => Model = model;
-    public void ClearHistory() => History.Clear();
+    public void ClearHistory()
+    {
+        History.Clear();
+        _acceptTurn = null;
+    }
+
+    public void AcceptTurn()
+    {
+        _acceptTurn?.Invoke();
+        _acceptTurn = null;
+    }
+
     public abstract Task<List<string>> GetAvailableModelsAsync();
 
     protected abstract Task PrepareRequestHeadersAsync(HttpRequestMessage request, CancellationToken cancellationToken);
@@ -36,6 +48,8 @@ public abstract class BaseGeminiAIService : IAIService
         IProgress<string>? progress = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        _acceptTurn = null;
+
         if (string.IsNullOrWhiteSpace(userMessage))
         {
             yield break;
@@ -47,25 +61,13 @@ public abstract class BaseGeminiAIService : IAIService
             Parts = new List<ChatPart> { new() { Text = userMessage } }
         };
 
-        History.Add(userPayload);
-
         var url = BuildStreamGenerateContentUrl();
-        var requestJson = JsonSerializer.Serialize(new { contents = History });
+        var requestJson = JsonSerializer.Serialize(new { contents = History.Append(userPayload) });
 
-        HttpResponseMessage response;
-        try
-        {
-            response = await SendWithRetryAsync(url, requestJson, cancellationToken, progress);
-        }
-        catch
-        {
-            History.Remove(userPayload);
-            throw;
-        }
+        using var response = await SendWithRetryAsync(url, requestJson, cancellationToken, progress);
 
         if (!response.IsSuccessStatusCode)
         {
-            History.Remove(userPayload);
             var err = await response.Content.ReadAsStringAsync(cancellationToken);
             throw new HttpRequestException($"{ProviderName} Error ({response.StatusCode}): {err}");
         }
@@ -74,19 +76,23 @@ public abstract class BaseGeminiAIService : IAIService
         using var reader = new StreamReader(stream);
 
         var fullReplyBuilder = new StringBuilder();
+        string? problem = null;
+        var finished = false;
 
-        while (!reader.EndOfStream && !cancellationToken.IsCancellationRequested)
+        // Never test EndOfStream here: it blocks the screen until the next part arrives.
+        while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
-            var line = await reader.ReadLineAsync(cancellationToken);
             if (string.IsNullOrWhiteSpace(line) || !line.StartsWith("data: ")) continue;
 
             var jsonChunk = line["data: ".Length..].Trim();
             if (string.Equals(jsonChunk, "[DONE]", StringComparison.OrdinalIgnoreCase)) break;
 
             string? piece = null;
+            var stop = false;
             try
             {
                 using var doc = JsonDocument.Parse(jsonChunk);
+                stop = ReadOutcome(doc.RootElement, ref problem);
                 if (doc.RootElement.TryGetProperty("candidates", out var candidates) &&
                     candidates.GetArrayLength() > 0 &&
                     candidates[0].TryGetProperty("content", out var content) &&
@@ -116,25 +122,30 @@ public abstract class BaseGeminiAIService : IAIService
 
                         if (part.TryGetProperty("text", out var textProp))
                         {
-                            piece = textProp.GetString();
+                            piece += textProp.GetString();
                         }
                     }
                 }
             }
-            catch (JsonException) { }
+            catch (JsonException ex)
+            {
+                throw new InvalidOperationException($"{ProviderName} sent part of a reply that could not be read.", ex);
+            }
+
+            // Text after the finish contradicts it for good, even if the provider says STOP again.
+            if (finished && !string.IsNullOrEmpty(piece)) problem ??= "text after STOP";
+            finished |= stop;
 
             if (!string.IsNullOrEmpty(piece))
             {
                 fullReplyBuilder.Append(piece);
                 yield return piece;
             }
+
+            if (problem != null) break;
         }
 
-        History.Add(new ChatMessagePayload
-        {
-            Role = "model",
-            Parts = new List<ChatPart> { new() { Text = fullReplyBuilder.ToString() } }
-        });
+        PrepareTurn(userPayload, fullReplyBuilder.ToString(), finished, problem);
     }
 
     public virtual async Task<string> SendMessageAsync(
@@ -143,6 +154,8 @@ public abstract class BaseGeminiAIService : IAIService
         CancellationToken cancellationToken = default,
         IProgress<string>? status = null)
     {
+        _acceptTurn = null;
+
         var parts = new List<ChatPart>();
 
         if (!string.IsNullOrWhiteSpace(userMessage))
@@ -201,26 +214,26 @@ public abstract class BaseGeminiAIService : IAIService
             Parts = parts
         };
 
-        History.Add(userPayload);
-
         var url = BuildGenerateContentUrl();
-        var requestJson = JsonSerializer.Serialize(new { contents = History });
+        var requestJson = JsonSerializer.Serialize(new { contents = History.Append(userPayload) });
 
-        var response = await SendWithRetryAsync(url, requestJson, cancellationToken, status);
+        using var response = await SendWithRetryAsync(url, requestJson, cancellationToken, status);
 
         if (!response.IsSuccessStatusCode)
         {
-            History.Remove(userPayload);
             var err = await response.Content.ReadAsStringAsync(cancellationToken);
             throw new HttpRequestException($"{ProviderName} Error ({response.StatusCode}): {err}");
         }
 
         var responseJson = await response.Content.ReadAsStringAsync(cancellationToken);
         var replyText = string.Empty;
+        string? problem = null;
+        bool finished;
 
         try
         {
             using var doc = JsonDocument.Parse(responseJson);
+            finished = ReadOutcome(doc.RootElement, ref problem);
             if (doc.RootElement.TryGetProperty("candidates", out var candidates) &&
                 candidates.GetArrayLength() > 0 &&
                 candidates[0].TryGetProperty("content", out var content) &&
@@ -237,15 +250,52 @@ public abstract class BaseGeminiAIService : IAIService
                 replyText = sb.ToString();
             }
         }
-        catch (JsonException) { }
-
-        History.Add(new ChatMessagePayload
+        catch (JsonException ex)
         {
-            Role = "model",
-            Parts = new List<ChatPart> { new() { Text = replyText } }
-        });
+            throw new InvalidOperationException($"{ProviderName} sent a reply that could not be read.", ex);
+        }
+
+        PrepareTurn(userPayload, replyText, finished, problem);
 
         return replyText;
+    }
+
+    // True if this part says the reply finished normally. Keeps the first sign that it did not.
+    private static bool ReadOutcome(JsonElement root, ref string? problem)
+    {
+        problem ??= ReplyJson.Error(root);
+
+        if (root.TryGetProperty("promptFeedback", out var feedback) && ReplyJson.Has(feedback, "blockReason"))
+            problem ??= ReplyJson.Text(feedback, "blockReason") ?? "blocked";
+
+        if (!root.TryGetProperty("candidates", out var candidates)
+            || candidates.GetArrayLength() == 0
+            || !ReplyJson.Has(candidates[0], "finishReason"))
+            return false;
+
+        var reason = ReplyJson.Text(candidates[0], "finishReason") ?? "unreadable";
+        if (reason != "STOP") problem ??= reason;
+        return reason == "STOP";
+    }
+
+    // Both sides of a turn join the conversation together, once the caller accepts the reply.
+    private void PrepareTurn(ChatMessagePayload userPayload, string replyText, bool finished, string? problem)
+    {
+        if (!finished || problem != null)
+            throw new IncompleteReplyException(ProviderName, problem, replyText);
+
+        if (string.IsNullOrWhiteSpace(replyText))
+            throw new InvalidOperationException($"{ProviderName} returned a successful response without any text output.");
+
+        _acceptTurn = () =>
+        {
+            History.Add(userPayload);
+            History.Add(new ChatMessagePayload
+            {
+                Role = "model",
+                Parts = new List<ChatPart> { new() { Text = replyText } }
+            });
+        };
     }
 
     private Task<HttpResponseMessage> SendWithRetryAsync(

@@ -571,6 +571,7 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
         IsBusy = true;
         ErrorMessage = null;
         _cts = new CancellationTokenSource();
+        var stopToken = _cts.Token;
 
         var attachmentsList = protocolAttachments?.ToList() ?? PendingAttachments.ToList();
         if (protocolAttachments == null)
@@ -613,22 +614,19 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
 
         try
         {
-            if (_agentEngine.Service is BaseGeminiAIService geminiService && (attachmentsList == null || attachmentsList.Count == 0))
-            {
-                await foreach (var chunk in geminiService.StreamMessageAsync(text, progress: progress, cancellationToken: _cts.Token))
-                {
-                    agentMsg.Text += chunk;
-                }
-            }
-            else
-            {
-                agentMsg.Text = await _agentEngine.SendMessageAsync(text, attachmentsList, cancellationToken: _cts.Token, status: progress);
-            }
+            agentMsg.Text = await _agentEngine.SendMessageAsync(text, attachmentsList, cancellationToken: stopToken,
+                status: progress, onText: part => agentMsg.Text += part, acceptTurn: false);
+
+            // The one point of acceptance. A stopped turn is neither remembered nor acted on, and nothing
+            // below waits before a command is queued, so Stop cannot come between the two.
+            stopToken.ThrowIfCancellationRequested();
+            _agentEngine.AcceptTurn();
 
             responseText = agentMsg.Text;
             _agentEngine.AppendChatLog(agentRoleName, agentMsg.Text);
         }
-        catch (OperationCanceledException)
+        // After Stop, a late timeout or connection error is still shown as Stop.
+        catch (Exception ex) when (ex is OperationCanceledException || stopToken.IsCancellationRequested)
         {
             if (string.IsNullOrWhiteSpace(agentMsg.Text))
             {
@@ -649,9 +647,19 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
         catch (Exception ex)
         {
             ErrorMessage = ex.ToString();
+            if (string.IsNullOrWhiteSpace(agentMsg.Text) && ex is IncompleteReplyException incomplete)
+            {
+                agentMsg.Text = incomplete.PartialText;
+            }
+
             if (string.IsNullOrWhiteSpace(agentMsg.Text))
             {
                 Messages.Remove(agentMsg);
+            }
+            else
+            {
+                agentMsg.Text += " [Incomplete - not acted on]";
+                _agentEngine.AppendChatLog(agentRoleName, agentMsg.Text);
             }
 
             if (protocolAttachments != null)

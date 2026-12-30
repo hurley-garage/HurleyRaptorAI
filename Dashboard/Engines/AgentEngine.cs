@@ -1,9 +1,11 @@
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Dashboard.Models;
 using Dashboard.Models.Settings;
 using Dashboard.Services.AIServices;
+using Dashboard.Services.AIServices.Gemini;
 
 namespace Dashboard.Engines;
 
@@ -12,6 +14,7 @@ public sealed class AgentEngine : IDisposable
     private IAIService? _service;
     private string? _sourceFilePath;
     private readonly object _logLock = new();
+    private readonly TimeSpan _requestTimeout = TimeSpan.FromSeconds(120);
 
     public string Name { get; private set; }
     public AgentSettings Settings { get; private set; }
@@ -74,26 +77,50 @@ public sealed class AgentEngine : IDisposable
         string userMessage,
         IEnumerable<AttachmentItem>? attachments = null,
         CancellationToken cancellationToken = default,
-        IProgress<string>? status = null)
+        IProgress<string>? status = null,
+        Action<string>? onText = null,
+        bool acceptTurn = true)
     {
         if (_service == null)
             throw new InvalidOperationException("Agent does not have an active AI service. Check API keys and provider configuration.");
 
         var requestAttachments = attachments?.ToList() ?? new List<AttachmentItem>();
 
-        const int timeoutSeconds = 120;
-        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(timeoutSeconds));
+        using var timeoutCts = new CancellationTokenSource(_requestTimeout);
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
         try
         {
-            return await _service.SendMessageAsync(userMessage, requestAttachments, linkedCts.Token, status);
+            string reply;
+            if (onText != null && requestAttachments.Count == 0 && _service is BaseGeminiAIService gemini)
+            {
+                var text = new StringBuilder();
+                await foreach (var part in gemini.StreamMessageAsync(userMessage, status, linkedCts.Token))
+                {
+                    text.Append(part);
+                    onText(part);
+                }
+                reply = text.ToString();
+            }
+            else
+            {
+                reply = await _service.SendMessageAsync(userMessage, requestAttachments, linkedCts.Token, status);
+            }
+
+            // A provider may finish in spite of Stop or the time limit. Its reply is still too late.
+            linkedCts.Token.ThrowIfCancellationRequested();
+
+            if (acceptTurn) AcceptTurn();
+            return reply;
         }
-        catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested)
+        catch (OperationCanceledException) when (timeoutCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
-            throw new TimeoutException($"The request to {_service.ProviderName} timed out after {timeoutSeconds} seconds. Check network and credentials.");
+            throw new TimeoutException($"The request to {_service.ProviderName} timed out after {_requestTimeout.TotalSeconds} seconds. Check network and credentials.");
         }
     }
+
+    // The provider remembers the last reply only after this. A caller that still has to decide passes acceptTurn: false.
+    public void AcceptTurn() => (_service as ITurnHistory)?.AcceptTurn();
 
     public void AppendChatLog(string role, string text)
     {

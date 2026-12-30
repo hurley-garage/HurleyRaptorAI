@@ -13,7 +13,7 @@ namespace Dashboard.Services.AIServices;
 /// Maintains multi-turn conversation state locally because the Messages API
 /// accepts the conversation as an explicit messages array.
 /// </summary>
-public sealed class ClaudeAIService : IAIService
+public sealed class ClaudeAIService : IAIService, ITurnHistory
 {
     private const string MessagesUrl = "https://api.anthropic.com/v1/messages";
     private const string ModelsUrl = "https://api.anthropic.com/v1/models";
@@ -23,6 +23,7 @@ public sealed class ClaudeAIService : IAIService
     private readonly string _apiKey;
     private readonly ClaudeAIServiceSettings _settings;
     private readonly List<ClaudeMessage> _history = new();
+    private Action? _acceptTurn;
 
     public ClaudeAIService(AgentSettings settings)
     {
@@ -38,7 +39,17 @@ public sealed class ClaudeAIService : IAIService
 
     public void Dispose() => _httpClient.Dispose();
 
-    public void ClearHistory() => _history.Clear();
+    public void ClearHistory()
+    {
+        _history.Clear();
+        _acceptTurn = null;
+    }
+
+    public void AcceptTurn()
+    {
+        _acceptTurn?.Invoke();
+        _acceptTurn = null;
+    }
 
     public async Task<List<string>> GetAvailableModelsAsync()
     {
@@ -87,6 +98,8 @@ public sealed class ClaudeAIService : IAIService
         CancellationToken cancellationToken = default,
         IProgress<string>? status = null)
     {
+        _acceptTurn = null;
+
         if (string.IsNullOrWhiteSpace(_apiKey))
             throw new InvalidOperationException("Anthropic API key is not configured.");
 
@@ -158,14 +171,24 @@ public sealed class ClaudeAIService : IAIService
 
         using var document = JsonDocument.Parse(rawJson);
         var replyText = ExtractOutputText(document.RootElement);
+
+        // Finished only if Anthropic says so and nothing else in the answer disagrees.
+        var stopReason = ReplyJson.Text(document.RootElement, "stop_reason");
+        var error = ReplyJson.Error(document.RootElement);
+        if (stopReason != "end_turn" || error != null)
+            throw new IncompleteReplyException(ProviderName, error ?? stopReason, replyText);
+
         if (string.IsNullOrWhiteSpace(replyText))
             throw new InvalidOperationException("Anthropic returned a successful response without any text output.");
 
-        _history.Add(new ClaudeMessage("user", content));
-        _history.Add(new ClaudeMessage("assistant", new object[]
+        _acceptTurn = () =>
         {
-            new { type = "text", text = replyText }
-        }));
+            _history.Add(new ClaudeMessage("user", content));
+            _history.Add(new ClaudeMessage("assistant", new object[]
+            {
+                new { type = "text", text = replyText }
+            }));
+        };
 
         return replyText;
     }

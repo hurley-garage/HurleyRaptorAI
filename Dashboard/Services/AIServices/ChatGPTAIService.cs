@@ -13,7 +13,7 @@ namespace Dashboard.Services.AIServices;
 /// OpenAI implementation using the Responses API.
 /// Keeps multi-turn state through the API's previous_response_id mechanism.
 /// </summary>
-public sealed class ChatGPTAIService : IAIService
+public sealed class ChatGPTAIService : IAIService, ITurnHistory
 {
     private const string ResponsesUrl = "https://api.openai.com/v1/responses";
     private const string ModelsUrl = "https://api.openai.com/v1/models";
@@ -22,6 +22,7 @@ public sealed class ChatGPTAIService : IAIService
     private readonly string _apiKey;
     private readonly ChatGptAIServiceSettings _settings;
     private string? _previousResponseId;
+    private Action? _acceptTurn;
 
     public ChatGPTAIService(AgentSettings settings)
     {
@@ -48,6 +49,7 @@ public sealed class ChatGPTAIService : IAIService
     public void ClearHistory()
     {
         _previousResponseId = null;
+        _acceptTurn = null;
     }
 
     public async Task<List<string>> GetAvailableModelsAsync()
@@ -99,12 +101,20 @@ public sealed class ChatGPTAIService : IAIService
         }
     }
 
+    public void AcceptTurn()
+    {
+        _acceptTurn?.Invoke();
+        _acceptTurn = null;
+    }
+
     public async Task<string> SendMessageAsync(
         string userMessage,
         IEnumerable<AttachmentItem>? attachments = null,
         CancellationToken cancellationToken = default,
         IProgress<string>? status = null)
     {
+        _acceptTurn = null;
+
         if (string.IsNullOrWhiteSpace(_apiKey))
             throw new InvalidOperationException("OpenAI API key is not configured.");
 
@@ -195,11 +205,24 @@ public sealed class ChatGPTAIService : IAIService
         var root = document.RootElement;
 
         var replyText = ExtractOutputText(root);
+
+        // Finished only if OpenAI says so and nothing else in the answer disagrees.
+        var state = ReplyJson.Text(root, "status");
+        var error = ReplyJson.Error(root);
+        if (state != "completed" || error != null || ReplyJson.Has(root, "incomplete_details"))
+        {
+            var reason = root.TryGetProperty("incomplete_details", out var details) ? ReplyJson.Text(details, "reason") : null;
+            throw new IncompleteReplyException(ProviderName, error ?? reason ?? state, replyText);
+        }
+
         if (string.IsNullOrWhiteSpace(replyText))
             throw new InvalidOperationException("OpenAI returned a successful response without any text output.");
 
         if (root.TryGetProperty("id", out var responseId))
-            _previousResponseId = responseId.GetString();
+        {
+            var id = responseId.GetString();
+            _acceptTurn = () => _previousResponseId = id;
+        }
 
         return replyText;
     }
