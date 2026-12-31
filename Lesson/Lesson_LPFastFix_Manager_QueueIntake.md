@@ -2,6 +2,8 @@
 
 Interpret conversational work requests by identifying the intended outcome, target lane, priority, summary, and next action before editing anything. Treat `Brain/LPFastFix_Pipeline/queue.json` as the authoritative queue when run-local queues also exist.
 
+Distinguish the work requested by the human from the acceptance criteria. Preserve both in the queue item. For corrective work, next_action must identify the investigation and correction to perform, followed by the acceptance criteria. Never substitute the acceptance test for the work itself. Before persistence, verify that the proposed queue item preserves the original intent, required work, scope, and acceptance criteria.
+
 Preserve the complete authoritative queue document and every existing item. Choose an unused ID, add exactly one new item with status `BACKLOG`, and do not start or route the work unless explicitly instructed.
 
 For an authoritative queue replacement, use this JSON command schema only:

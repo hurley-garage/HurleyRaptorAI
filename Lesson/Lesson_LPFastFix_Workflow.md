@@ -50,7 +50,7 @@ Optional fields are:
 - `consultant`
 - `failure_escalation_route`
 
-For this workspace, resolve the default role destinations to the exact names above. A workflow may override a role only through explicit authorized mapping. If a required mapping is absent or contradictory, report the exact gap and leave the queue unchanged.
+For this workspace, resolve the default role destinations to the exact names above. A workflow may override a role only through explicit authorized mapping. If no selected-item mapping is supplied, Manager must derive it from the authoritative queue, workspace configuration, and applicable lessons using existing role and evidence contracts. Stop and report only unresolved or contradictory required mapping values; leave the queue unchanged.
 
 ## Manager orchestration validation
 
@@ -96,9 +96,11 @@ Do not route work back to the current agent or guess an alias.
 
 A self-check is not independent review.
 
+**Review-artifact readiness and bounded correction:** When independent review is required, the specialist dispatch must explicitly include authorized persistence of the required run-local evidence, even for analysis-only work, unless the human prohibits evidence writes. Before dispatching the reviewer, Manager must confirm the specialist artifact path, persistence, and delivery, and attach the actual artifact. If the completed result was returned conversationally without an attempted artifact write, Manager must use the existing authorization to request persistence and return of that result from the specialist once, without involving the human. Do not repeat uncertain writes or duplicate evidence. Stop if the follow-up fails, evidence remains unconfirmed, or a genuine authorization, scope, or access blocker arises.
+
 ## Independent review/validation
 
-When `reviewer_validator` is mapped or required, Manager sends the specialist artifact and objective/acceptance criteria to `Spock2`. `Spock2` independently assesses the result, records checks, outcome, confidence boundary, disagreement, and follow-up, and returns the review evidence through the existing route. Use a separate review artifact when practical.
+When `reviewer_validator` is mapped or required, Manager must dispatch the confirmed specialist artifact and objective/acceptance criteria to the mapped reviewer `Spock2` under the existing selected-item authorization, without another human gate. `Spock2` independently assesses the result, records checks, outcome, confidence boundary, disagreement, and follow-up, and returns the review evidence through the existing route. Use a separate review artifact when practical.
 
 A failed, conflicting, unavailable, or undelivered review stops acceptance and completion. If independent review is required but cannot be proven, report `NOT PROVEN`. A specialist self-check must never be represented as independent validation.
 

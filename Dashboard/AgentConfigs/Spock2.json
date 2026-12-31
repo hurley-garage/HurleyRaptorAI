@@ -6,7 +6,7 @@
     "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001"
   },
-  "ActiveAIServiceProvider": "ChatGPT",
+  "ActiveAIServiceProvider": "AiStudio",
   "ActiveStorageProvider": "Local",
   "IsPaused": false,
   "VertexAi": {
@@ -33,8 +33,8 @@
     ]
   },
   "AiStudio": {
-    "ApiKey": "",
-    "SelectedModel": "gemini-3.5-flash",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAABjmN7ko\u002B4r4BUFYJx/nqYOD90cCO\u002BVYPDjjfEKlLeXuwAAAAAOgAAAAAIAACAAAACQnAdaDiMYBPv1wEqpb8J514WgdjqCE4JCWC6jMUTCtkAAAAC8iZYaCprUAlVA4LkWThrDBu3zHcs6Lm4niQp1v48O3I3YT8pkZYiERfzfoE5ppZZMIXSGjhZVBCfLdDiYxSogQAAAAAI3RxBAiaaTtcqo4YRZ0/0wLARy6GdpfZUmbqGn4HGJeREzlw5u4zf\u002BKETJsFqn3NqjHyVcfmZXz7D1FjsMPqE=",
+    "SelectedModel": "gemini-helium",
     "Models": [
       "gemini-3.5-flash",
       "gemini-3.5-flash-lite",
@@ -48,6 +48,7 @@
   "ChatGPT": {
     "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAADjnUg4hVJ7UfnxJAQUMuZHo8TmJ42dD7w/3QLR3PiflgAAAAAOgAAAAAIAACAAAACMulP3F/8lAaHrf33PmsOwRpWfkelJgtnDx/KSzU9sLbAAAADFRKDpUHQ5YlcYFBbH9ukXJRfjEeMKjUP/\u002BxBL0vZQviXN28OOfJv5m/7I\u002BgN0C6TwP8gMV5bJU6p79TggWEHkcg4xCNY7hblQGlpD0mpxRaPiwSCYFdFj2tDbWNUQPRN4ZHhENdZuBl5QwaHrBDYie\u002BtkIKGRNjmPPaejo6a1Uc4tVCUnEQvTgbVq0G6YY38tetms7BZPcjYAEDVFNt8QBLdOx32J9bBN2jKtlPv2z0AAAACq8oKd/DroYMO33JJapxgnhkTVfwwOe96pvF\u002BeE/6ZOr8T86j4KAZqht6dm2Iy/uMBGMA3Ns52E2W3sS12ZiKd",
     "SelectedModel": "gpt-5.6-luna",
+    "ReasoningEffort": "",
     "Models": [
       "gpt-5.6-luna",
       "gpt-5.6-sol",
