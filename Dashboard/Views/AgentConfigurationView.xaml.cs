@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Dashboard.Models.Settings;
 using Dashboard.Services.Configuration;
 
@@ -84,6 +86,7 @@ public partial class AgentConfigurationView : UserControl
             PopulateList(CmbEnterpriseModel, s.EnterpriseAi.Models, s.EnterpriseAi.SelectedModel);
             PopulateList(CmbChatGPTModel, s.ChatGPT.Models, s.ChatGPT.SelectedModel);
             PopulateList(CmbClaudeModel, s.Claude.Models, s.Claude.SelectedModel);
+            ShowClaudeMaxTokens(s.Claude);
 
             UpdatePanelVisibility();
         }
@@ -262,8 +265,46 @@ public partial class AgentConfigurationView : UserControl
         TxtClaudeKeyHint.Text = string.IsNullOrEmpty(TxtClaudeKey.Password) ? "Not set" : "New key entered - click Save";
     }
 
+    // Shows the limit that is really sent, which differs from a stored value outside the bounds.
+    private void ShowClaudeMaxTokens(ClaudeAIServiceSettings claude)
+    {
+        TxtClaudeMaxTokens.Text = ClaudeAIServiceSettings.ResolveMaxOutputTokens(claude.MaxOutputTokens).ToString(CultureInfo.InvariantCulture);
+        TxtClaudeMaxTokensHint.Text = $"Tokens per reply, thinking included: {ClaudeAIServiceSettings.LowestMaxOutputTokens} to " +
+            $"{ClaudeAIServiceSettings.HighestMaxOutputTokens}. Long replies can still reach Raptor's time limit.";
+        TxtClaudeMaxTokensHint.Foreground = Brushes.DarkGray;
+    }
+
+    // Taken when the box is left or Save is clicked, never while typing, so a turn that starts in
+    // between cannot use half a number. A refused entry stays visible and changes nothing.
+    private bool CommitClaudeMaxTokens(ClaudeAIServiceSettings claude)
+    {
+        if (ClaudeAIServiceSettings.TryParseMaxOutputTokens(TxtClaudeMaxTokens.Text, out var value))
+        {
+            claude.MaxOutputTokens = value;
+            ShowClaudeMaxTokens(claude);
+            return true;
+        }
+
+        TxtClaudeMaxTokensHint.Text = $"Not saved. Enter a whole number from {ClaudeAIServiceSettings.LowestMaxOutputTokens} to " +
+            $"{ClaudeAIServiceSettings.HighestMaxOutputTokens}. Still using {ClaudeAIServiceSettings.ResolveMaxOutputTokens(claude.MaxOutputTokens)}.";
+        TxtClaudeMaxTokensHint.Foreground = Brushes.Orange;
+        return false;
+    }
+
+    private void TxtClaudeMaxTokens_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (!_isSyncing && _settings != null) CommitClaudeMaxTokens(_settings.Claude);
+    }
+
     private void BtnSaveConfig_Click(object sender, RoutedEventArgs e)
     {
+        // Nothing is saved while the visible Claude limit is not valid.
+        if (_settings != null && ClaudePanel.Visibility == Visibility.Visible && !CommitClaudeMaxTokens(_settings.Claude))
+        {
+            TxtSaveFeedback.Text = string.Empty;
+            return;
+        }
+
         if (_settings != null)
         {
             _settings.Agent ??= new AgentIdentityConfig();

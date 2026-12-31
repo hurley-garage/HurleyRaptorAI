@@ -212,6 +212,12 @@
                         <TextBlock Text="Model:" Foreground="#D1D5DB" VerticalAlignment="Center" FontWeight="SemiBold"/>
                         <ComboBox x:Name="CmbClaudeModel" Grid.Column="1" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="CmbClaudeModel_SelectionChanged"/>
                     </Grid>
+                    <Grid Margin="0,3,0,3">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Max Output:" Foreground="#D1D5DB" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <TextBox x:Name="TxtClaudeMaxTokens" Grid.Column="1" Style="{StaticResource DarkInputBox}" LostFocus="TxtClaudeMaxTokens_LostFocus"/>
+                    </Grid>
+                    <TextBlock x:Name="TxtClaudeMaxTokensHint" Text="" Foreground="#9CA3AF" FontSize="10" TextWrapping="Wrap" Margin="110,-2,0,3"/>
                 </StackPanel>
             </StackPanel>
             <Border Margin="0,14,0,0" Padding="0,10,0,0" BorderBrush="#3F3F46" BorderThickness="0,1,0,0">

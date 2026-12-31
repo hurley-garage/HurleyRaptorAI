@@ -105,6 +105,7 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
 
         // Read per request, so a change applies to the next message and keeps the conversation.
         var model = _settings.SelectedModel?.Trim() ?? "claude-sonnet-5";
+        var maxTokens = ClaudeAIServiceSettings.ResolveMaxOutputTokens(_settings.MaxOutputTokens);
 
         if (string.IsNullOrWhiteSpace(model))
             throw new InvalidOperationException("Anthropic model is not configured.");
@@ -136,7 +137,7 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
         var requestBody = new Dictionary<string, object>
         {
             ["model"] = model,
-            ["max_tokens"] = 8192,
+            ["max_tokens"] = maxTokens,
             ["messages"] = messages
         };
 
@@ -176,7 +177,10 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
         var stopReason = ReplyJson.Text(document.RootElement, "stop_reason");
         var error = ReplyJson.Error(document.RootElement);
         if (stopReason != "end_turn" || error != null)
-            throw new IncompleteReplyException(ProviderName, error ?? stopReason, replyText);
+        {
+            var reason = stopReason == "max_tokens" ? $"max_tokens, limit {maxTokens}" : stopReason;
+            throw new IncompleteReplyException(ProviderName, error ?? reason, replyText);
+        }
 
         if (string.IsNullOrWhiteSpace(replyText))
             throw new InvalidOperationException("Anthropic returned a successful response without any text output.");
