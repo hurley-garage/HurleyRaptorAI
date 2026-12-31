@@ -369,3 +369,50 @@ Follow-up / harvest note: Define an authorized validation scenario and acceptanc
 - **Human report:** After clearing Spock2, the human switched the workspace to **Paused**, and initialization appeared to occur. The human also reported accidentally initiating startup twice.
 - **Evidence and limits:** The report establishes the observed sequence, not its cause. It does not establish whether clearing Spock2, switching to **Paused**, or either startup attempt caused initialization.
 - **Scope:** Supplement to the existing BUG-001 discovery only. No separate defect, implementation, or queue change.
+
+## Managed AI Agent Integration
+
+- **Mode:** DESIGN_OR_INVESTIGATE
+- **Status:** Future investigation. Do not interrupt LPFastFix.
+- **Objective:** Investigate managed AI agents as optional Raptor collaborators alongside existing API agents.
+- **Initial scope:** OpenAI Agents API and Claude Managed Agents, with extensibility to additional providers.
+
+**Investigate:**
+
+- Existing collaborator contracts and backchannels.
+- Asynchronous execution and persistent sessions.
+- Canonical LP state versus provider-managed state.
+- MCP and A2A interoperability.
+- Interruption, reconnection and recovery.
+- Authorization, resource limits and measured costs.
+
+**Constraints:**
+
+- Raptor remains provider-independent.
+- LP owns canonical knowledge, authorization, job state and accepted outcomes.
+- Provider-managed state is non-authoritative. Its loss must not compromise LP integrity.
+- Provider memories cannot silently modify accepted LP lessons.
+- Existing API agents remain supported.
+- Managed agents are optional and replaceable.
+- No unauthorized automatic replay.
+- No production Raptor code changes during investigation.
+
+**Proof of concept:** Permit a disposable external test harness with an approved spending limit. Perform an authorized read-only tool request, simulate host interruption, reconnect, reconcile state and verify authorization and execution integrity for each provider.
+
+**Completion:** Dated findings, supporting evidence, measured costs, risks and GO / NO-GO / DEFER recommendation.
+
+**Dependencies:** Confirm Q-002, Q-014 and app-level human authorization requirements before production integration.
+
+## Progressive Living Process Capabilities
+
+- **Status:** Future product vision.
+- **Guiding principle:** Start simple enough for Jennifer, but build extensibly enough for Charlie.
+- **Beginner:** Natural conversation, personal copilots, everyday assistance and guided approval.
+- **Intermediate:** Specialized collaborators, project workspaces, validated lessons and bounded delegation.
+- **Advanced:** Dynamic agent teams, sophisticated orchestration, configurable autonomy and validated process evolution.
+
+These are configurable capability profiles, not rigid user classifications or subscription tiers.
+
+Users should be able to expand their capabilities without replacing their Living Process or losing accumulated knowledge.
+
+This vision is independent of any specific provider or managed agent implementation.
