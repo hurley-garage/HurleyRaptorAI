@@ -46,6 +46,33 @@ function Check-LogEntries($archivePath, $expected, $ownerMap, $laneName, [switch
     finally { $zip.Dispose() }
 }
 
+function Assert-PlainPath($path) {
+    # No link or junction in the path itself or in any folder above it.
+    $folder = [IO.DirectoryInfo]::new([IO.Path]::GetFullPath($path))
+    while ($null -ne $folder) {
+        if ($folder.Exists -and $null -ne $folder.Parent -and
+            ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Link or junction in path: $($folder.FullName). Nothing cleared."
+        }
+        $folder = $folder.Parent
+    }
+}
+
+function Check-UnassignedArchive($archivePath, $expected) {
+    # The archive must hold exactly the expected names, once each, with the expected bytes.
+    $zip = [IO.Compression.ZipFile]::OpenRead($archivePath)
+    try {
+        if ($zip.Entries.Count -ne $expected.Count) { throw "Unexpected archive entry count: $archivePath" }
+        foreach ($log in $expected) {
+            $found = @($zip.Entries | Where-Object { $_.FullName -ceq $log.Name })
+            if ($found.Count -ne 1 -or (Get-EntryHash $found[0]) -ne $log.Hash) {
+                throw "Missing, duplicate or changed log in ${archivePath}: $($log.Name)"
+            }
+        }
+    }
+    finally { $zip.Dispose() }
+}
+
 function Write-Receipt($lane, $message) {
     Add-Content -LiteralPath $lane.Receipt -Encoding UTF8 -Value (
         (Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff') + ' ' + $message
@@ -55,6 +82,8 @@ function Write-Receipt($lane, $message) {
 $mutex = $null
 $ownsMutex = $false
 $active = @()
+# Live logs of agents outside both lanes. They get their own archive and never enter a lane.
+$unassigned = @{ Name = 'Unassigned'; Logs = @(); ReceiptCreated = $false; Completed = $false }
 
 try {
     if ($Apply) {
@@ -99,14 +128,22 @@ try {
         }
     }
 
-    $logs = @(Get-ChildItem -LiteralPath $logDir -File -Filter '*.log')
+    $logs = @(Get-ChildItem -LiteralPath $logDir -File -Filter '*.log' | Where-Object { $_.Extension -eq '.log' })
     if ($logs.Count -eq 0) {
         Write-Host 'No live logs to archive. Nothing changed.'
         return
     }
     foreach ($log in $logs) {
         if (!$owners.ContainsKey($log.Name)) {
-            throw "Unassigned log: $($log.Name). Nothing cleared."
+            if ($log.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "Unassigned log is a link: $($log.FullName). Nothing cleared."
+            }
+            $unassigned.Logs += @{
+                Name = $log.Name
+                Path = $log.FullName
+                Hash = (Get-FileHash -LiteralPath $log.FullName -Algorithm SHA256).Hash
+            }
+            continue
         }
         $lane = $lanes | Where-Object { $_.Name -eq $owners[$log.Name] }
         $lane.Logs += @{
@@ -114,6 +151,30 @@ try {
             Path = $log.FullName
             Hash = (Get-FileHash -LiteralPath $log.FullName -Algorithm SHA256).Hash
         }
+    }
+
+    if ($unassigned.Logs.Count -gt 0) {
+        if (!$env:LOCALAPPDATA -or ![IO.Path]::IsPathRooted($env:LOCALAPPDATA)) {
+            throw 'LOCALAPPDATA is not available for the unassigned-log archive. Nothing cleared.'
+        }
+        $archiveRoot = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'RaptorArchive'))
+        $separator = [string][IO.Path]::DirectorySeparatorChar
+        if (($archiveRoot + $separator).StartsWith([IO.Path]::GetFullPath($root).TrimEnd('\', '/') + $separator, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "The unassigned-log archive must be outside the repository: $archiveRoot. Nothing cleared."
+        }
+        Assert-PlainPath $logDir
+        Assert-PlainPath $archiveRoot
+        if (Test-Path -LiteralPath $archiveRoot -PathType Leaf) { throw "Not a folder: $archiveRoot. Nothing cleared." }
+        $base = Join-Path $archiveRoot "UnassignedLogs_${stamp}_$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
+        $unassigned.Archive = "$base.zip"
+        $unassigned.Stage = "$base.incomplete.zip"
+        $unassigned.Receipt = "$base.status.txt"
+        foreach ($destination in @($unassigned.Archive, $unassigned.Stage, $unassigned.Receipt)) {
+            if (Test-Path -LiteralPath $destination) { throw "Archive already exists: $destination" }
+        }
+        Write-Host "`nUNASSIGNED: $($unassigned.Logs.Count) live logs outside both workspaces"
+        $unassigned.Logs | ForEach-Object { Write-Host "  $($_.Name)" }
+        Write-Host "  Separate archive on apply: $($unassigned.Archive)"
     }
 
     $active = @($lanes | Where-Object { $_.Logs.Count -gt 0 })
@@ -160,6 +221,31 @@ try {
         Write-Host "`nPREVIEW PASS. No files written or deleted."
         Write-Host 'Close Raptor and all log writers, then run with -Apply -OfflineAcknowledged.'
         return
+    }
+
+    # Unassigned logs first: if their archive fails, no workspace receipt or archive exists yet.
+    if ($unassigned.Logs.Count -gt 0) {
+        New-Item -ItemType Directory -Path $archiveRoot -Force | Out-Null
+        Assert-PlainPath $archiveRoot
+        New-Item -ItemType File -Path $unassigned.Receipt | Out-Null
+        $unassigned.ReceiptCreated = $true
+        Write-Receipt $unassigned "START: unassigned live logs; offline acknowledged; reset $stamp"
+        foreach ($log in $unassigned.Logs) { Write-Receipt $unassigned "SOURCE: $($log.Path) SHA256=$($log.Hash)" }
+        $zip = [IO.Compression.ZipFile]::Open($unassigned.Stage, [IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($log in $unassigned.Logs) {
+                [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                    $zip, $log.Path, $log.Name, [IO.Compression.CompressionLevel]::Optimal
+                ) | Out-Null
+            }
+        }
+        finally { $zip.Dispose() }
+        Check-UnassignedArchive $unassigned.Stage $unassigned.Logs
+        $unassigned.ArchiveHash = (Get-FileHash -LiteralPath $unassigned.Stage -Algorithm SHA256).Hash
+        [IO.File]::Move($unassigned.Stage, $unassigned.Archive)
+        Check-UnassignedArchive $unassigned.Archive $unassigned.Logs
+        Write-Receipt $unassigned "ARCHIVE_VERIFIED: $($unassigned.Archive) SHA256=$($unassigned.ArchiveHash)"
+        Write-Host 'Verified the separate archive of unassigned logs.'
     }
 
     # All active workspaces must pass preflight before any archive is written.
@@ -211,7 +297,7 @@ try {
     if (Get-Process -Name Dashboard -ErrorAction SilentlyContinue) {
         throw 'Raptor is running. Archives preserved; live logs not cleared.'
     }
-    $current = @(Get-ChildItem -LiteralPath $logDir -File -Filter '*.log')
+    $current = @(Get-ChildItem -LiteralPath $logDir -File -Filter '*.log' | Where-Object { $_.Extension -eq '.log' })
     if ($current.Count -ne $logs.Count) {
         throw 'Live log set changed during archive. Nothing cleared.'
     }
@@ -221,6 +307,17 @@ try {
                 (Get-FileHash -LiteralPath $log.Path -Algorithm SHA256).Hash -ne $log.Hash) {
                 throw "Live log changed: $($log.Path). Nothing cleared."
             }
+        }
+    }
+    if ($unassigned.Logs.Count -gt 0) {
+        foreach ($log in $unassigned.Logs) {
+            if (!(Test-Path -LiteralPath $log.Path -PathType Leaf) -or
+                (Get-FileHash -LiteralPath $log.Path -Algorithm SHA256).Hash -ne $log.Hash) {
+                throw "Live log changed: $($log.Path). Nothing cleared."
+            }
+        }
+        if ((Get-FileHash -LiteralPath $unassigned.Archive -Algorithm SHA256).Hash -ne $unassigned.ArchiveHash) {
+            throw "Unassigned-log archive changed: $($unassigned.Archive). Nothing cleared."
         }
     }
 
@@ -240,13 +337,31 @@ try {
         Write-Receipt $lane 'LANE_COMPLETED'
         Write-Host "Archived and cleared $($lane.Logs.Count) $($lane.Name) logs."
     }
-    foreach ($lane in $active) { Write-Receipt $lane 'RESET_COMPLETED' }
+    foreach ($lane in $active) {
+        Write-Receipt $lane 'RESET_COMPLETED'
+        $lane.Completed = $true
+    }
+
+    # Last, so that a failure here leaves completed workspace resets valid.
+    if ($unassigned.Logs.Count -gt 0) {
+        foreach ($log in $unassigned.Logs) {
+            if ((Get-FileHash -LiteralPath $log.Path -Algorithm SHA256).Hash -ne $log.Hash) {
+                throw "Live log changed during cleanup: $($log.Path)"
+            }
+            Write-Receipt $unassigned "DELETE_BEGIN: $($log.Path)"
+            Remove-Item -LiteralPath $log.Path -ErrorAction Stop
+            Write-Receipt $unassigned "DELETED: $($log.Path)"
+        }
+        Write-Receipt $unassigned 'UNASSIGNED_COMPLETED'
+        $unassigned.Completed = $true
+        Write-Host "Archived and cleared $($unassigned.Logs.Count) unassigned logs: $($unassigned.Archive)"
+    }
     Write-Host 'Reset complete. Working ZIPs, existing run files and historical archives preserved.'
 }
 catch {
     $failure = $_
-    foreach ($lane in $active) {
-        if ($lane.ReceiptCreated) {
+    foreach ($lane in (@($active) + @($unassigned))) {
+        if ($lane.ReceiptCreated -and !$lane.Completed) {
             try {
                 Write-Receipt $lane "FAILED: $($failure.Exception.Message)"
                 foreach ($log in $lane.Logs) {

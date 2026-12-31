@@ -6,7 +6,7 @@
     "CurrentArtifact": "Lesson/Lesson_Raptor_StartupOrientation.md",
     "ActiveDirectory": "Brain/LPFastFix_Pipeline/runs/fastfix_live_001"
   },
-  "ActiveAIServiceProvider": "Claude",
+  "ActiveAIServiceProvider": "AiStudio",
   "ActiveStorageProvider": "Local",
   "IsPaused": false,
   "VertexAi": {
@@ -33,8 +33,8 @@
     ]
   },
   "AiStudio": {
-    "ApiKey": "",
-    "SelectedModel": "gemini-3.5-flash",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAABJT6K\u002BcRuegiAofnvzzMkHCGdPVyAyTj6mmF6OAFREewAAAAAOgAAAAAIAACAAAABgZJDd\u002B37c97YPziQcXahH\u002BIYsF7azzpJK0K4v\u002BdhH30AAAABl5akxoIFrXZxBtdoSsnu\u002B9nXUbiAW4DFktI5a7/YZ9Rd4wpG/ATIF7lpx1H3D49qEwDmiQNkD84MpTg/HWupAQAAAAL3xxeDQMdLVfUBraR4TOC0IrBXK1uZS95MdYRLOu2JTrTNmehks10dijLVS6ta01WZ5fbQB99Y35wr6KtzyutE=",
+    "SelectedModel": "gemini-helium",
     "Models": [
       "gemini-3.5-flash",
       "gemini-3.5-flash-lite",

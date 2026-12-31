@@ -83,13 +83,23 @@ function Read-EvidenceIndex($path) {
     finally { $zip.Dispose() }
     return $index
 }
+# A live log of an agent outside both lanes. It is only reported here; reset archives it.
+function Get-UnassignedLogs($owners) {
+    foreach ($log in (Get-ChildItem -LiteralPath $logDir -File -Filter '*.log' | Where-Object { $_.Extension -eq '.log' })) {
+        if ($owners.ContainsKey($log.Name)) { continue }
+        if ($log.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Unassigned live log is a link; review it first: $($log.FullName)"
+        }
+        $log
+    }
+}
 function Get-Sources($lane, $owners) {
     $map = @{}
     foreach ($name in @('queue.json', 'status_report.md')) {
         Add-Source $map (Join-Path $lane.Pipeline $name) $name
     }
     foreach ($log in (Get-ChildItem -LiteralPath $logDir -File -Filter '*.log')) {
-        if (!$owners.ContainsKey($log.Name)) { throw "Unassigned live log: $($log.Name)" }
+        # Unassigned logs never enter a lane's evidence.
         if ($owners[$log.Name] -eq $lane.Name) { Add-Source $map $log.FullName $log.Name }
     }
     foreach ($file in (Get-RunFiles $lane.RunPath)) {
@@ -180,6 +190,12 @@ try {
         $lane.Cutoff = $receipt.LastWriteTimeUtc
         $stamp = $receipt.Name.Substring(("$($lane.Name)_Reset_").Length).Replace('.status.txt','')
         $lane.PreviousArchive = Join-Path $lane.RunPath "$($lane.Name)_Evidence_$stamp.zip"
+    }
+
+    $unassigned = @(Get-UnassignedLogs $owners)
+    if ($unassigned.Count) {
+        Write-Host "PENDING ARCHIVAL: $($unassigned.Count) unassigned live logs. Not in any evidence ZIP, not verified, left untouched."
+        $unassigned | ForEach-Object { Write-Host "  $($_.Name)" }
     }
 
     foreach ($lane in $lanes) {
@@ -315,7 +331,7 @@ try {
                     throw "Collaboration Agentlogs folder not found: $mirror"
                 }
                 foreach ($file in (Get-ChildItem -LiteralPath $logDir -File)) {
-                    if ($file.Extension -eq '.log' -or $file.Name -in @('LPFastFix_agentlogs.zip', 'HurleyRaptorAISDLC_agentlogs.zip')) {
+                    if ($owners.ContainsKey($file.Name) -or $file.Name -in @('LPFastFix_agentlogs.zip', 'HurleyRaptorAISDLC_agentlogs.zip')) {
                         Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $mirror $file.Name) -Force
                     }
                 }
