@@ -6,6 +6,14 @@ This isn't a finished product or a SaaS pitch. It's a working environment for or
 
 **Part of Hurley Garage:** [Visit the HurleyRaptorAI page](https://hurley-garage.netlify.app/) for the broader project story, architecture overview, and live-project context. This repository is the hands-on source, setup, and demonstration area.
 
+## HurleyRaptorAI in Action
+
+Watch a short demonstration of the working application,
+including agent configuration, workspace controls,
+startup orientation, and backchannel communication.
+
+[▶ Watch the demonstration](https://drive.google.com/file/d/1Zibeew1j_QnWzf1Be1fbO74naXhRf7_I/view?usp=sharing)
+
 ## What HurleyRaptorAI Is
 
 HurleyRaptorAI separates human interaction from machine collaboration.
