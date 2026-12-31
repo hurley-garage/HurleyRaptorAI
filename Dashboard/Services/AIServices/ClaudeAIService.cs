@@ -206,13 +206,7 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
         AttachmentItem attachment,
         CancellationToken cancellationToken)
     {
-        byte[]? bytes = attachment.RawBytes;
-
-        if (bytes == null && !string.IsNullOrWhiteSpace(attachment.FilePath) && File.Exists(attachment.FilePath))
-            bytes = await File.ReadAllBytesAsync(attachment.FilePath, cancellationToken);
-
-        if (bytes == null)
-            throw new InvalidOperationException($"The attachment '{attachment.DisplayName}' could not be read.");
+        var (bytes, text) = await attachment.ReadAsync(allowBmp: false, cancellationToken);
 
         if (attachment.IsImage)
         {
@@ -229,7 +223,7 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
             return;
         }
 
-        if (string.Equals(attachment.MimeType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+        if (text == null)
         {
             content.Add(new
             {
@@ -244,27 +238,11 @@ public sealed class ClaudeAIService : IAIService, ITurnHistory
             return;
         }
 
-        if (IsTextAttachment(attachment.MimeType))
+        content.Add(new
         {
-            var text = Encoding.UTF8.GetString(bytes);
-            content.Add(new
-            {
-                type = "text",
-                text = $"--- File: {attachment.DisplayName} ---\n{text}\n--- End File ---"
-            });
-            return;
-        }
-
-        throw new InvalidOperationException(
-            $"The attachment '{attachment.DisplayName}' is not a supported image, PDF, or text document for Claude.");
-    }
-
-    private static bool IsTextAttachment(string mimeType)
-    {
-        return mimeType.StartsWith("text/", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(mimeType, "application/json", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(mimeType, "application/xml", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(mimeType, "application/javascript", StringComparison.OrdinalIgnoreCase);
+            type = "text",
+            text = $"--- File: {attachment.DisplayName} ---\n{text}\n--- End File ---"
+        });
     }
 
     private static bool IsPreferredModel(string model)

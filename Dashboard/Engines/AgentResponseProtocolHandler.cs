@@ -333,8 +333,7 @@ public sealed class AgentResponseProtocolHandler
             // Keep parser-side attachment behavior for all unrelated command lines.
             // REQUEST_FILE is metadata and is resolved only by load_artifact handling.
             if (!isRequestFileLine &&
-                TryExtractFilepath(trimmedLine, out var filePath) &&
-                File.Exists(filePath))
+                TryExtractFileReference(trimmedLine, out var filePath))
             {
                 cmd.Attachments ??= new List<AttachmentItem>();
                 if (!cmd.Attachments.Any(a =>
@@ -343,7 +342,7 @@ public sealed class AgentResponseProtocolHandler
                             filePath,
                             StringComparison.OrdinalIgnoreCase)))
                 {
-                    cmd.Attachments.Add(AttachmentItem.FromFile(filePath));
+                    cmd.Attachments.Add(FileReference(filePath));
                 }
             }
 
@@ -674,14 +673,29 @@ public sealed class AgentResponseProtocolHandler
                 line.StartsWith("\u005BCOMMAND]", StringComparison.OrdinalIgnoreCase) ||
                 line.StartsWith("\u005BPASS:", StringComparison.OrdinalIgnoreCase))
             {
-                if (TryExtractFilepath(line, out var filePath) && File.Exists(filePath))
+                if (TryExtractFileReference(line, out var filePath))
                 {
-                    attachments.Add(AttachmentItem.FromFile(filePath));
+                    attachments.Add(FileReference(filePath));
                 }
             }
         }
 
         return attachments;
+    }
+
+    // The name only. Whether the file is allowed, exists and can be read is decided when the command runs.
+    private static AttachmentItem FileReference(string filePath) =>
+        new() { DisplayName = Path.GetFileName(filePath), FilePath = filePath };
+
+    // Decided from the text alone, so the disk is never touched for a path that may not be allowed:
+    // only a full absolute path is a file reference. "//" is what remains of a web address.
+    private static bool TryExtractFileReference(string line, out string filePath)
+    {
+        static bool IsFullPath(string path) => Path.IsPathFullyQualified(path) &&
+            !path.StartsWith("//", StringComparison.Ordinal);
+
+        filePath = line;
+        return IsFullPath(filePath) || TryExtractFilepath(line, out filePath) && IsFullPath(filePath);
     }
 
     private static bool TryExtractFilepath(string line, out string filePath)

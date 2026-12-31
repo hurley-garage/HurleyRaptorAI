@@ -167,39 +167,10 @@ public abstract class BaseGeminiAIService : IAIService, ITurnHistory
         {
             foreach (var att in attachments)
             {
-                try
-                {
-                    if (att.IsImage)
-                    {
-                        byte[]? bytes = att.RawBytes;
-                        if (bytes == null && !string.IsNullOrWhiteSpace(att.FilePath) && File.Exists(att.FilePath))
-                        {
-                            bytes = await File.ReadAllBytesAsync(att.FilePath, cancellationToken);
-                        }
-
-                        if (bytes != null)
-                        {
-                            var base64 = Convert.ToBase64String(bytes);
-                            parts.Add(new ChatPart
-                            {
-                                InlineData = new InlineDataPart
-                                {
-                                    MimeType = string.IsNullOrWhiteSpace(att.MimeType) ? "image/png" : att.MimeType,
-                                    Data = base64
-                                }
-                            });
-                        }
-                    }
-                    else if (!string.IsNullOrWhiteSpace(att.FilePath) && File.Exists(att.FilePath))
-                    {
-                        var content = await File.ReadAllTextAsync(att.FilePath, cancellationToken);
-                        parts.Add(new ChatPart { Text = $"--- FILE: {att.DisplayName} ---\n{content}\n--- END FILE ---" });
-                    }
-                }
-                catch (Exception ex)
-                {
-                    parts.Add(new ChatPart { Text = $"[Error reading {att.DisplayName}: {ex.ToString()}]" });
-                }
+                var (bytes, text) = await att.ReadAsync(allowBmp: true, cancellationToken);
+                parts.Add(text == null
+                    ? new ChatPart { InlineData = new InlineDataPart { MimeType = att.MimeType, Data = Convert.ToBase64String(bytes) } }
+                    : new ChatPart { Text = $"--- FILE: {att.DisplayName} ---\n{text}\n--- END FILE ---" });
             }
         }
 

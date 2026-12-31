@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using Dashboard.Models;
 using Dashboard.Models.Backchannel;
 using Dashboard.Services;
+using Dashboard.Services.AIServices.Gemini;
 using Dashboard.ViewModels;
 using Dashboard.Engines.Rails;
 
@@ -341,26 +342,70 @@ public sealed class AgentBackchannelCommandHandler
         return $"{activeDirectory}/{normalized}";
     }
 
+    // Checks the file while the agent can still be told about it, and keeps the checked bytes, so what is
+    // sent is what was checked even if the file changes. Returns null if the file cannot be sent.
+    private async Task<AttachmentItem?> TryAttachAsync(string path)
+    {
+        try
+        {
+            var item = AttachmentItem.FromFile(path);
+            (item.RawBytes, _) = await item.ReadAsync(allowBmp: _agentEngine.Service is BaseGeminiAIService);
+            return item;
+        }
+        catch (Exception ex)
+        {
+            await LogAsync("ATTACH_REJECTED", ex.Message);
+            return null;
+        }
+    }
+
+    // An absolute path as seen from the repository, or null if it is not a usable path at all.
+    private static string? ToRepositoryPath(string rootDir, string? path)
+    {
+        try { return Path.IsPathRooted(path) ? Path.GetRelativePath(rootDir, path) : path; }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) { return null; }
+    }
+
+    private static bool IsRuntimeStateFile(string rootDir, string path)
+    {
+        try { return LibrarianService.IsRuntimeStatePath(rootDir, path) && File.Exists(Path.Combine(rootDir, path)); }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException) { return false; }
+    }
+
     private async Task HandleChatRequestCommandAsync(string rootDir, BackchannelCommand cmd)
     {
         var attachments = new List<AttachmentItem>();
+        var rejected = new HashSet<string>();
+        var anyRefused = false;
         var attachedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        async Task AddFileAsync(string? path)
+        // Files named in a command follow the same repository boundary as load_artifact. Files the human
+        // attaches to a message do not come through here.
+        async Task AddFileAsync(string? named, string? requested)
         {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            var relPath = ToRepositoryPath(rootDir, named);
+            if (!TryResolveRepositoryReadFile(rootDir, relPath, out var path, out var failureCode))
             {
-                await LogAsync("ATTACH_WARN", $"Attachment not found: {path}");
+                if (failureCode == "path_denied" && IsRuntimeStateFile(rootDir, relPath!))
+                    throw new InvalidOperationException("RuntimeState attachments are reserved for human recovery.");
+
+                await LogAsync("ATTACH_WARN", $"Attachment {failureCode}: {named}");
+                rejected.Add($"'{requested?.Replace("\0", "")}': {failureCode}");
+                anyRefused |= failureCode != "not_found";
                 return;
             }
 
-            if (LibrarianService.IsRuntimeStatePath(rootDir, path))
-                throw new InvalidOperationException("RuntimeState attachments are reserved for human recovery.");
-
-            if (!attachedPaths.Add(Path.GetFullPath(path)))
+            if (!attachedPaths.Add(path))
                 return;
 
-            attachments.Add(AttachmentItem.FromFile(path));
+            if (await TryAttachAsync(path) is not { } item)
+            {
+                rejected.Add($"'{requested}': unsupported_file");
+                anyRefused = true;
+                return;
+            }
+
+            attachments.Add(item);
             await LogAsync("ATTACHED", $"Loaded '{path}'");
         }
 
@@ -373,14 +418,14 @@ public sealed class AgentBackchannelCommandHandler
                 {
                     var relPath = pathElem.GetString();
                     if (!string.IsNullOrWhiteSpace(relPath))
-                        await AddFileAsync(Path.IsPathRooted(relPath) ? relPath : Path.Combine(rootDir, relPath));
+                        await AddFileAsync(relPath, Path.IsPathRooted(relPath) ? Path.GetFileName(relPath) : relPath);
                 }
             }
         }
         else if (cmd.Attachments != null)
         {
             foreach (var attachment in cmd.Attachments)
-                await AddFileAsync(attachment.FilePath);
+                await AddFileAsync(attachment.FilePath, attachment.DisplayName);
         }
 
         string? message = null;
@@ -392,6 +437,11 @@ public sealed class AgentBackchannelCommandHandler
         {
             message = promptElem.GetString();
         }
+
+        // The agent must know that evidence is missing from what it was given. A request whose only
+        // content was files that do not exist still starts no turn, as before.
+        if (rejected.Count > 0 && (anyRefused || attachments.Count > 0 || !string.IsNullOrWhiteSpace(message)))
+            message = $"{message}\n\nRejected file requests: {string.Join("; ", rejected)}. No automatic retry was performed.".Trim();
 
         if (!string.IsNullOrWhiteSpace(message) || attachments.Count > 0)
         {
@@ -785,7 +835,13 @@ public sealed class AgentBackchannelCommandHandler
             if (!attachedCanonicalPaths.Add(canonicalPath))
                 continue;
 
-            attachments.Add(AttachmentItem.FromFile(fullPath));
+            if (await TryAttachAsync(fullPath) is not { } item)
+            {
+                requestedPathFailures.Add($"'{requestedPath}': unsupported_file");
+                continue;
+            }
+
+            attachments.Add(item);
             attachedCount++;
 
             var repositoryRelativePath = Path
