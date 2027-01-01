@@ -45,3 +45,18 @@ After save confirmation, issue separate handoff commands:
 - Test the actual saved implementation file.
 - Never recreate or embed a replacement copy of the implementation
   inside the test harness.
+
+## Requirements File Retrieval
+
+A file path alone is valid requirements input.
+
+Immediately request that file using the exact marker:
+
+[REQUEST_FILE]: "repository-relative/path/to/file.md"
+
+Remove RootDir from absolute repository paths.
+Always use forward slashes.
+Emit only the request marker and wait for the attachment.
+
+Do not ask the human to attach or paste the file.
+Once received, follow the normal CodeBuilder workflow.

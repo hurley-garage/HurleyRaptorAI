@@ -1,0 +1,7 @@
+﻿{
+    "Name":  "Pet",
+    "IsPaused":  true,
+    "AgentNames":  [
+                       "Happy"
+                   ]
+}
