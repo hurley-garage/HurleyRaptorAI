@@ -216,3 +216,17 @@ Success means the Living Process can continue after losing
 its original machine.
 
 Status: Brainstorming - future disaster recovery experiment.
+
+## January 1, 2027 - Happy R2 discoveries
+
+- Preserve capabilities, not merely previous source files.
+- Builders must not silently remove previously approved behavior.
+- Validators must test new requirements and existing capabilities.
+- Prefer targeted patches over full regeneration for defect repairs.
+- Measure model effectiveness through actual execution evidence.
+- Explore a bounded rejection and correction feedback loop.
+- Preserve malformed and rejected messages as diagnostic evidence.
+- KISS does not mean sacrificing previously accepted functionality.
+
+Evidence:
+Brain/Experiments/Pet/HappyAquariumBridgeMilestone2_R2/Happy_Bridge_Milestone2_R2_Receipt.md
