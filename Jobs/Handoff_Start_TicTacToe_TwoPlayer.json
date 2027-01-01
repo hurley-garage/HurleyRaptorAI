@@ -1,0 +1,12 @@
+[
+  {
+    "command": "chat_request",
+    "routeto": "PlayerX",
+    "payload": {
+      "message": "Start one new 4×4 Tic-Tac-Toe game against PlayerO. You are X and go first. Empty board: ..../..../..../.... . Apply the attached shared player lesson. Make one legal move and send the updated board to PlayerO.",
+      "attachments": [
+        { "path": "Lesson/Lesson_TicTacToe_TwoPlayer.md" }
+      ]
+    }
+  }
+]

@@ -6,11 +6,12 @@ Use a minimal, reusable, metadata-only process for specialist evidence and Manag
 
 ## Artifact naming
 
-- Save run-local artifacts in the active run directory.
+- Save run-local artifacts in the selected item's `run_dir`. If your active directory is a different folder, use the complete `Brain/...` path.
 - Use clear names containing the queue item and purpose, such as:
   - `Q-017_SpecialistEvidenceProtocol_Proposal.md`
   - `Q-017_Validation.md`
   - `Q-017_Completion.md`
+- For another attempt or review round, use a new name, such as `Q-017_Validation_r2.md`. Appending to the earlier file would mix the two results.
 - Use one authoritative receipt or result artifact when practical; reference supporting artifacts rather than duplicating them.
 
 ## Proportionate evidence
@@ -41,7 +42,13 @@ State what was checked and report an explicit outcome. A successful recovery may
 Saving an artifact and delivering its result are separate events:
 
 - **Persistence:** Confirm the artifact exists at its stated path before claiming it was saved.
-- **Notification:** Explicitly notify the Manager through the authorized route, including the item state, result, confidence boundary, receipt path, supporting evidence paths, limitations, fallout, and required follow-up.
+- **Notification:** Return to the Manager with `chat_request`. Attach the saved artifact and keep the message to one short line each:
+  - item ID and state;
+  - outcome;
+  - artifact path, plus supporting paths if needed;
+  - limitations, confidence boundary and fallout;
+  - required follow-up.
+- Files carry the work; chat carries the next action. Do not paste the artifact into the message.
 - Do not treat an emitted command, conversational response, or receipt alone as proof of delivery or queue reconciliation.
 
 <!-- q028-evidence-recovery -->

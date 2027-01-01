@@ -1,0 +1,8 @@
+{
+  "Name": "TicTacToe",
+  "AgentNames": [
+    "PlayerX",
+    "PlayerO"
+  ],
+  "IsPaused": false
+}

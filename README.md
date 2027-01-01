@@ -130,3 +130,12 @@ current compatibility guarantees.
 ## Operator quick reference
 
 See the [Raptor Operator Cheat Sheet](docs/operator-cheat-sheet.md) for prerequisites, builds, evidence maintenance, and safe workspace resets.
+
+## Living Process — Tic-Tac-Toe Proof of Concept
+
+The first successful two-agent 4x4 Tic-Tac-Toe experiment completed autonomously through Raptor's backchannel.
+
+PlayerX lost the first match, persisted a lesson, retrieved it in a fresh session, and applied it during a rematch that ended in a draw.
+
+The activity rail intermittently interrupted execution and acknowledgments. This remains an improvement area.
+

@@ -24,6 +24,10 @@ The current LPFastFix role mapping is:
 | Consultant | `Doc` | Provide authorized consultation or workflow/domain guidance; do not assume implementation, review, routing, or availability unless explicitly mapped. |
 | Human/acceptance owner | Human | Name exactly one item and direct continuation; provide required acceptance after result and review evidence. |
 
+In the SDLC documents, Coordinator means Manager, Builder means Specialist/implementer, and independent reviewer and validator mean Reviewer/Validator. This workspace uses one independent reviewer. A second takes part only when the selected-item mapping names one.
+
+The job-sheet pipeline in `Lesson/Lesson_LPFastFix_Pipeline.md` (`do_job` tags, fixed filenames, `ChristianWolff3`) is a separate route. Do not mix it into an item run under this lesson.
+
 Configured membership is not proof of availability. Do not recursively ask a specialist to validate its own availability. Use the existing authorized routing and delivery mechanisms. An accepted/delivered dispatch or return, together with the applicable persistence and acceptance evidence, is the operational confirmation of the route. If routing or delivery fails or is unconfirmed, stop and report the failure as `NOT PROVEN`.
 
 ## Workflow mapping
@@ -73,14 +77,9 @@ This is orchestration validation. It is not specialist self-check, independent r
 
 When authorized, Manager dispatches only the selected workflow through the existing `chat_request` mechanism, using `routeto` at the top level and relevant complete repository-relative attachments. The request includes the item ID, priority, status, exact summary and next action, lane, run directory, objective, scope, inputs, artifact rules, return destination, authorization boundaries, stop conditions, and an instruction not to start another queue item.
 
-Use the configured role mapping:
+If the item changes C#, XAML, scripts or configuration, or its job says so, it is an SDLC item. Attach `docs/Raptor_SDLC_Raptor_Operating_Profile.md` and `docs/Raptor_Lightweight_LP_Development_Process.md` to the specialist and reviewer dispatches. Independent review is then required. Other items do not need these documents.
 
-- Manager: `Scotty2`
-- Specialist/implementer: `TARS2`
-- Reviewer/Validator: `Spock2`
-- Consultant: `Doc`
-
-Do not route work back to the current agent or guess an alias.
+Use the role mapping above. Do not route work back to the current agent or guess an alias.
 
 ## Specialist self-check
 
@@ -137,6 +136,6 @@ Preserve confirmed evidence and report fallout. Do not silently retry or erase a
 
 ## Evidence and return contract
 
-Persistence and notification are separate events. The specialist saves the run-local result artifact and returns it through the authorized Manager route. The reviewer saves or returns review evidence when required. Manager confirms delivery independently of persistence and records artifact paths, outcomes, limitations, fallout, and follow-up.
+Artifact naming and the short `chat_request` return are defined in `Lesson/Lesson_Raptor_SpecialistEvidence.md`. The specialist and reviewer save their run-local artifacts and return them to Manager. Manager confirms delivery separately from persistence.
 
 No emitted marker, dispatch, saved artifact, notification, readiness statement, or route membership alone proves completion.

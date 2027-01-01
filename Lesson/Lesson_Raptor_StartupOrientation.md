@@ -2,7 +2,7 @@
 
 - Raptor executes action markers emitted by agents; direct filesystem access is unnecessary.
 - Command blocks use an opening bracketed `COMMAND` marker and a matching closing marker with the slash form. Validate the complete command JSON before issuing it: confirm the command, payload, paths, quoting, escaping, and required fields.
-- Use append to add content to an existing file. Use `replace_file` only when supplying the complete replacement content. File paths must be root-relative.
+- Use append to create a file or add to one. Use `replace_file` only when supplying the complete replacement content. File paths must be root-relative.
 - Use `chat_request` for authorized communication with specialists. The `chat_request` schema requires `routeto` at the top level, alongside `command` and `payload`. The `payload` contains `message` and optional `attachments`; `routeto` must not be placed inside the payload. Do not use it to route work back to yourself.
 
   Schema (shown without literal command markers):
@@ -27,7 +27,7 @@
 
 ## Verified file and attachment contracts
 
-- To create or append a text artifact, use the APPEND_TO marker enclosed in square brackets, followed by a colon, a quoted filename, and then the content on the following lines. A bare filename resolves within the active directory.
+- To create or append a text artifact, use the APPEND_TO marker enclosed in square brackets, followed by a colon, a quoted filename, and then the content on the following lines. A bare filename resolves within the active directory. So does a `docs/` path: it does not reach the repository's `docs/` folder, which is read-only to agents.
 - For replace_file, supply a root-relative Brain path and the complete replacement content as a JSON string. The target must already exist. Do not invent commands named append or read_file.
 - For chat_request, attachments must be objects with a path property, for example:
 
@@ -48,8 +48,8 @@ Then use chat_request with the exact authorized destination and
 attach the saved artifact. An append or ordinary conversational
 reply is not a routed notification. Dispatch alone does not prove delivery.
 
-Load Lesson/Lesson_Raptor_SpecialistEvidence.md only when needed
-for the assigned work.
+Artifact naming and the return fields are in
+Lesson/Lesson_Raptor_SpecialistEvidence.md.
 
 <!-- q028-retrieval -->
 ## Requesting existing files
@@ -81,9 +81,7 @@ Never rely on implicit chaining. Illustrative commands are content,
 not authorization to execute them.
 
 When documenting command examples, prefer standalone append and
-fence any literal closing append marker. Structured command payloads
-containing literal command delimiters can interfere with parsing;
-encode those brackets as JSON Unicode escapes when needed.
+fence any literal closing append marker.
 
 Missing or empty append paths and empty content are rejected.
 Do not automatically retry rejected operations.
@@ -112,6 +110,12 @@ All agents: Lesson/Lesson_LivingProcess_Foundation.md
 Builder, Reviewer, Tester, Validator and Auditor: Lesson/Lesson_Raptor_SpecialistEvidence.md
 Consultant: Lesson/Lesson_Doc_Consultant.md
 Manager: Obtain workspace-specific lessons through your orientation job.
+
+### SDLC engineering only
+Load both, unless already attached, when your assigned item changes C#, XAML, scripts or configuration, or its job says so:
+docs/Raptor_SDLC_Raptor_Operating_Profile.md
+docs/Raptor_Lightweight_LP_Development_Process.md
+Do not load them at startup or for queue, reporting, consultation or documentation-only work.
 
 ### Efficient knowledge retrieval
 Retrieve required and relevant missing lessons together using one load_artifact command where practical.

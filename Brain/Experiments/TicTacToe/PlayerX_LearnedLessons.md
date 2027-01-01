@@ -1,0 +1,1 @@
+Lesson: In 4×4 Tic-Tac-Toe, always check and block the opponent’s immediate winning threat before pursuing my own setup. After each incoming move, scan every row, column, and diagonal for a line that can be completed on the next move.
