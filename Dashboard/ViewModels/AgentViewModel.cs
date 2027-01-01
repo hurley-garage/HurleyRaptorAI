@@ -392,6 +392,10 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
                 configModels = s.Claude.Models;
                 activeSelected = s.Claude.SelectedModel;
                 break;
+            case "grok":
+                configModels = s.Grok.Models;
+                activeSelected = s.Grok.SelectedModel;
+                break;
             default:
                 configModels = s.VertexAi.Models;
                 activeSelected = s.VertexAi.SelectedModel;
@@ -432,6 +436,7 @@ public sealed class AgentViewModel : INotifyPropertyChanged, IDisposable
             case "enterpriseai": s.EnterpriseAi.SelectedModel = model; break;
             case "chatgpt": s.ChatGPT.SelectedModel = model; break;
             case "claude": s.Claude.SelectedModel = model; break;
+            case "grok": s.Grok.SelectedModel = model; break;
             default: s.VertexAi.SelectedModel = model; break;
         }
     }

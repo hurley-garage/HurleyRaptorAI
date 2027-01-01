@@ -127,6 +127,7 @@
                         <ComboBoxItem Content="Gemini Enterprise"/>
                         <ComboBoxItem Content="ChatGPT"/>
                         <ComboBoxItem Content="Claude"/>
+                        <ComboBoxItem Content="Grok (xAI)"/>
                     </ComboBox>
                 </Grid>
 
@@ -218,6 +219,21 @@
                         <TextBox x:Name="TxtClaudeMaxTokens" Grid.Column="1" Style="{StaticResource DarkInputBox}" LostFocus="TxtClaudeMaxTokens_LostFocus"/>
                     </Grid>
                     <TextBlock x:Name="TxtClaudeMaxTokensHint" Text="" Foreground="#9CA3AF" FontSize="10" TextWrapping="Wrap" Margin="110,-2,0,3"/>
+                </StackPanel>
+
+                <!-- Grok (xAI) -->
+                <StackPanel x:Name="GrokPanel" Visibility="Collapsed">
+                    <Grid Margin="0,3,0,3">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="xAI Key:" Foreground="#D1D5DB" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <PasswordBox x:Name="TxtGrokKey" Grid.Column="1" Style="{StaticResource DarkPasswordBox}" PasswordChanged="TxtGrokKey_PasswordChanged" LostFocus="ConfigField_LostFocus"/>
+                    </Grid>
+                    <TextBlock x:Name="TxtGrokKeyHint" Text="" Foreground="#9CA3AF" FontSize="10" Margin="110,-2,0,3"/>
+                    <Grid Margin="0,3,0,3">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Model:" Foreground="#D1D5DB" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="CmbGrokModel" Grid.Column="1" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="CmbGrokModel_SelectionChanged"/>
+                    </Grid>
                 </StackPanel>
             </StackPanel>
             <Border Margin="0,14,0,0" Padding="0,10,0,0" BorderBrush="#3F3F46" BorderThickness="0,1,0,0">

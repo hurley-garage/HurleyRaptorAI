@@ -16,6 +16,7 @@ public class AgentSettings
     public AiStudioAIServiceSettings AiStudio { get; set; } = new();
     public ChatGptAIServiceSettings ChatGPT { get; set; } = new();
     public ClaudeAIServiceSettings Claude { get; set; } = new();
+    public GrokAIServiceSettings Grok { get; set; } = new();
 
     [JsonIgnore]
     public AIProviderType SelectedProvider => (ActiveAIServiceProvider ?? string.Empty).Trim().ToLowerInvariant() switch
@@ -24,6 +25,7 @@ public class AgentSettings
         "enterprise" or "enterpriseai" => AIProviderType.GeminiEnterprise,
         "chatgpt" => AIProviderType.ChatGPT,
         "claude" => AIProviderType.Claude,
+        "grok" or "xai" or "grokxai" => AIProviderType.Grok,
         _ => AIProviderType.GeminiVertex
     };
 }

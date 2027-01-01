@@ -131,5 +131,16 @@
       "claude-opus-4-7",
       "claude-sonnet-4-5-20250929"
     ]
+  },
+  "Grok": {
+    "ApiKey": "",
+    "SelectedModel": "grok-4.7",
+    "Models": [
+      "grok-4.7",
+      "grok-4.3",
+      "grok-4.20",
+      "grok-4.6",
+      "grok-4.5"
+    ]
   }
 }

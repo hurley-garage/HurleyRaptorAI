@@ -58,6 +58,7 @@ public partial class AgentConfigurationView : UserControl
                 "enterprise" or "enterpriseai" => 2,
                 "chatgpt" => 3,
                 "claude" => 4,
+                "grok" => 5,
                 _ => 0
             };
 
@@ -80,12 +81,15 @@ public partial class AgentConfigurationView : UserControl
             SetKeyHint(TxtChatGPTKeyHint, s.ChatGPT.ApiKey);
             TxtClaudeKey.Password = string.Empty;
             SetKeyHint(TxtClaudeKeyHint, s.Claude.ApiKey);
+            TxtGrokKey.Password = string.Empty;
+            SetKeyHint(TxtGrokKeyHint, s.Grok.ApiKey);
 
             PopulateList(CmbVertexModel, s.VertexAi.Models, s.VertexAi.SelectedModel);
             PopulateList(CmbAiStudioModel, s.AiStudio.Models, s.AiStudio.SelectedModel);
             PopulateList(CmbEnterpriseModel, s.EnterpriseAi.Models, s.EnterpriseAi.SelectedModel);
             PopulateList(CmbChatGPTModel, s.ChatGPT.Models, s.ChatGPT.SelectedModel);
             PopulateList(CmbClaudeModel, s.Claude.Models, s.Claude.SelectedModel);
+            PopulateList(CmbGrokModel, s.Grok.Models, s.Grok.SelectedModel);
             ShowClaudeMaxTokens(s.Claude);
 
             UpdatePanelVisibility();
@@ -127,6 +131,7 @@ public partial class AgentConfigurationView : UserControl
         EnterprisePanel.Visibility = CmbAiServiceProvider.SelectedIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
         ChatGPTPanel.Visibility = CmbAiServiceProvider.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         ClaudePanel.Visibility = CmbAiServiceProvider.SelectedIndex == 4 ? Visibility.Visible : Visibility.Collapsed;
+        GrokPanel.Visibility = CmbAiServiceProvider.SelectedIndex == 5 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Notify(bool replaceService)
@@ -145,6 +150,7 @@ public partial class AgentConfigurationView : UserControl
             2 => "Enterprise",
             3 => "ChatGPT",
             4 => "Claude",
+            5 => "Grok",
             _ => "VertexAi"
         };
 
@@ -263,6 +269,22 @@ public partial class AgentConfigurationView : UserControl
         if (_isSyncing || _settings == null) return;
         _settings.Claude.ApiKey = DpapiHelper.Encrypt(TxtClaudeKey.Password);
         TxtClaudeKeyHint.Text = string.IsNullOrEmpty(TxtClaudeKey.Password) ? "Not set" : "New key entered - click Save";
+    }
+
+    private void TxtGrokKey_PasswordChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isSyncing || _settings == null) return;
+        _settings.Grok.ApiKey = DpapiHelper.Encrypt(TxtGrokKey.Password);
+        TxtGrokKeyHint.Text = string.IsNullOrEmpty(TxtGrokKey.Password) ? "Not set" : "New key entered - click Save";
+    }
+
+    private void CmbGrokModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSyncing && _settings != null && CmbGrokModel.SelectedItem is string m)
+        {
+            _settings.Grok.SelectedModel = m;
+            Notify(true);
+        }
     }
 
     // Shows the limit that is really sent, which differs from a stored value outside the bounds.

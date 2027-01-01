@@ -221,6 +221,7 @@ public sealed class AgentEngine : IDisposable
             AIProviderType.GeminiEnterprise => nameof(AgentSettings.EnterpriseAi),
             AIProviderType.ChatGPT => nameof(AgentSettings.ChatGPT),
             AIProviderType.Claude => nameof(AgentSettings.Claude),
+            AIProviderType.Grok => nameof(AgentSettings.Grok),
             _ => nameof(AgentSettings.VertexAi)
         };
 

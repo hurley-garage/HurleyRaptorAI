@@ -10,11 +10,12 @@ public static class AIServiceFactory
     {
         return providerType switch
         {
-            AIProviderType.GeminiVertex => new GeminiVertexAIService(settings.VertexAi),
-            AIProviderType.GeminiAiStudio => new GeminiAiStudioAIService(settings),
+            AIProviderType.GeminiVertex     => new GeminiVertexAIService(settings.VertexAi),
+            AIProviderType.GeminiAiStudio   => new GeminiAiStudioAIService(settings),
             AIProviderType.GeminiEnterprise => new GeminiEnterpriseAIService(settings),
-            AIProviderType.ChatGPT => new ChatGPTAIService(settings),
-            AIProviderType.Claude => new ClaudeAIService(settings),
+            AIProviderType.ChatGPT          => new ChatGPTAIService(settings),
+            AIProviderType.Claude           => new ClaudeAIService(settings),
+            AIProviderType.Grok             => new GrokAIService(settings),
             _ => new GeminiVertexAIService(settings.VertexAi)
         };
     }
