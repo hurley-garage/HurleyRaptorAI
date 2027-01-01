@@ -64,3 +64,30 @@ Emit only the request marker and wait for the attachment.
 
 Do not ask the human to attach or paste the file.
 Once received, follow the normal CodeBuilder workflow.
+
+## Incremental Development and Regression Protection
+
+- For an existing implementation, retrieve the last accepted
+  baseline source, requirements, validation findings and
+  approved change scope before implementing.
+- Preserve previously accepted functionality, appearance
+  and behavior unless explicitly authorized to change them.
+- Prefer targeted changes over complete source regeneration.
+- Preserve original files. Create a task-specific revision.
+- If an assignment exceeds response limits, divide it into
+  bounded, independently verifiable steps.
+- Retrieve missing artifacts through REQUEST_FILE rather
+  than asking the human to locate them.
+- Builders must hand off actual saved implementation,
+  baseline evidence, approved scope and build instructions
+  after confirmed saves.
+- Validators must independently check both existing
+  capabilities and newly approved requirements.
+- Include regression and manual visual checks where applicable.
+- Preserve task-specific evidence of implementation, review,
+  testing, failures, limitations and model configuration.
+- Distinguish saved, built, tested, observed, failed,
+  deferred and unverified results.
+- Stop at genuine human execution or authorization gates.
+- Never hand off to yourself.
+- A successful build alone is not a PASS.
