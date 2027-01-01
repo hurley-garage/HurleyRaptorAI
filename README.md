@@ -61,28 +61,45 @@ Role labels such as Scotty (Manager), TARS (Builder/Reviewer), Spock (Tester/Val
 
 ## Prerequisites
 
-- Git for Windows (`git` on PATH)
+- Git for Windows (optional when using the ZIP download)
 - .NET 10 SDK (verified on 10.0.405; Dashboard targets `net10.0-windows`)
 - API access and credentials for the model provider(s) you configure
 
 ## Quick Start
 
-Clone the repository:
+### 1. Obtain the source
+
+[Download the ZIP](https://github.com/hurley-garage/HurleyRaptorAI/archive/refs/heads/main.zip)
+and extract it, or clone the repository:
 
 ```powershell
 git clone https://github.com/hurley-garage/HurleyRaptorAI.git
 cd HurleyRaptorAI
 ```
 
-Create your local config by copying the example configuration file inside `Dashboard`:
+For a ZIP download, open PowerShell in the extracted folder containing
+README.md, Dashboard, Brain, Jobs, and Lesson. Extraction may create
+an extra enclosing folder.
+
+### 2. Configure
 
 ```powershell
 Copy-Item Dashboard\appsettings.example.json Dashboard\appsettings.json
 ```
 
-Keep `appsettings.json` local (never commit secrets). The default `"RootPath": "."` works as-is when you run the app from the `Dashboard` directory.
+Edit `Dashboard/appsettings.json` and set RootPath to the full
+repository root, not the Dashboard directory. For example:
 
-Build and run:
+```json
+"RootPath": "C:/RaptorCleanTest/HurleyRaptorAI-main"
+```
+
+Substitute your actual path and use forward slashes.
+
+The demonstration workspace and player configurations are included.
+No workspace names or agent paths need to be changed.
+
+### 3. Build and run
 
 ```powershell
 cd Dashboard
@@ -91,7 +108,11 @@ dotnet build
 dotnet run
 ```
 
-Workspaces and individual agents start Paused so nothing runs before you configure and activate them.
+A clean ZIP installation successfully restored, built, and launched
+on Windows with warnings but no build errors.
+
+Continue to [Try Tic-Tac-Toe](#try-it--tic-tac-toe-and-the-living-process).
+
 
 ## Documentation Trail
 
@@ -110,46 +131,71 @@ The motivation is deeply personal: to build something my wife can use as a co-pi
 We are building toward that goal openly, using Raptor to improve Raptor, learning from real experiences, sharing our discoveries, and practicing Good Stewardship along the way.
 
 The journey is ongoing. Inspect it, run it, challenge it, contribute to it, and discover what the Living Process might become for you.
+
 ## Try It — Tic-Tac-Toe and the Living Process
 
-The TicTacToe workspace is a working demonstration of
-two-agent collaboration and experiential learning.
+### Configure the players
 
-### Run a game
+1. Select the TicTacToe workspace.
+2. Select PlayerX and click the gear icon.
+3. Choose your AI provider, enter your API key, select a model,
+   and click Save Changes.
+4. Repeat for PlayerO.
+5. Ensure both players are Active using their header toggles.
+6. Activate the workspace. If already Active, toggle Paused then
+   Active to initialize fresh sessions.
 
-1. Open Raptor and select the `TicTacToe` workspace.
-2. Configure PlayerX and PlayerO with valid model provider credentials.
-3. Set both agents' Current Artifact to
-   `Lesson/Lesson_TicTacToe_TwoPlayer.md`.
-4. Set both agents' ActiveDirectory to
-   `Brain/Experiments/TicTacToe`.
-5. Start both agents with fresh sessions.
-6. Load `Jobs/Handoff_Start_TicTacToe_TwoPlayer.json`
-   through the backchannel.
-7. Watch the agents play independently.
+Both players automatically load their preconfigured game lesson.
+Keep unrelated workspaces paused.
+
+Never publish your API credentials.
+
+### Optionally load previous learning
+
+Select PlayerX and use the plus button beside the main chat input
+to attach the included file:
+
+`Brain/Experiments/TicTacToe/PlayerX_LearnedLessons.md`
+
+Leave the message blank and click Send. PlayerX should acknowledge
+the lesson and wait for the game to begin.
+
+### Start the game
+
+1. Select PlayerX.
+2. Expand the Backchannel Monitor at the bottom of the dashboard.
+3. Click the plus button in the lower Backchannel Raw IO panel.
+4. Select `Jobs/Handoff_Start_TicTacToe_TwoPlayer.json`.
+5. Click Send in the lower Backchannel Raw IO panel.
+6. Watch the players exchange moves autonomously.
+
+Jobs, Lesson, and Brain are located in the repository root,
+alongside Dashboard.
 
 ### Experiment with learning
 
-After the game, ask a player what it learned. Have it preserve
-that knowledge using Raptor's append capability.
+After a match, ask a player what it learned. To preserve that
+knowledge, ask it to use Raptor's append capability, for example:
 
-Start a fresh session, load the shared game lesson and the
-player's saved experience, and run another game.
+`[APPEND_TO]: "PlayerX_LearnedLessons.md"`
 
-In our successful December 31, 2026 demonstration, PlayerX
-lost its first completed match, saved a lesson, retrieved it
-in a fresh session, and explicitly applied that lesson during
-a rematch that ended in a draw.
+followed by its lesson.
 
-Both matches completed 16 legal moves without human intervention
-during gameplay. The activity rail intermittently interrupted
-execution and acknowledgments and may require human recovery.
+Toggle the workspace Paused then Active to start fresh sessions.
+Reload the player's saved lesson and play again.
 
-This is an early demonstration of externalized learning across
-sessions, not model retraining or a guarantee of improved outcomes.
+In our December 31, 2026 experiment, PlayerX lost a completed
+16-move game, saved a lesson, retrieved it in a fresh session,
+and explicitly applied it during a rematch that ended in a draw.
 
-Other demonstrations, including Book Review and SDLC, remain
-under active development.
+This demonstrates externalized learning across sessions, not
+model retraining or guaranteed improvement.
+
+The activity rail may interrupt execution or acknowledgments
+and require human recovery. See the
+[Operator Cheat Sheet](docs/operator-cheat-sheet.md).
+
+Book Review and SDLC demonstrations remain under development.
 
 
 ## Operator quick reference
