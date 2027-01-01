@@ -1,4 +1,4 @@
-﻿{
+{
   "Agent": {
     "Name": "TARS7",
     "Designation": "AI-29",
@@ -46,7 +46,7 @@
     ]
   },
   "ChatGPT": {
-    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAADlju3YiZY3DZBzvZkinFyFW\u002B7DwgurLTWIgEh7CiFclAAAAAAOgAAAAAIAACAAAACFtGIA4auNhdUkPzPhFsCNvQB9GJgkd\u002BVt4OPzH/Oup7AAAACaejDWxsao2YAukEmnfvdEwu1CSjW6mKCLdS62\u002BCA6YFiqkk3I14BJgvfVd6nHDf56BGFJbAAo5Wo5NOY/HDzsxZQzyCrrPx3TsPzXJyvdjiJj7O/LRyaUxpQRwg/oGkZ7egsUSLfbNOuyWgkWhM0j3rXa0\u002BGaJlDkaowlrGU2luBiOE1WgGVrXDzs1UiyxhJvZ95rJHSQKrzETmXvXTMQUthxwxGT2/amuUE19laRYkAAAACtnHwlsz1VJRymqgnuIzyO4TijgDyk4SkoBIeRa4Hn5BA6jOE/s\u002B7Vn0fq7BMQtHfjD9gcQTeO6J\u002BqxEZr4CZ9",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAABF6tcmy61MoEzCHJyX9GVJQmEBtLl07STdsCDPfaTjpQAAAAAOgAAAAAIAACAAAABgeEWmDOSwbpSKKwE9BmNe0KceJpXCevNFZwVi1Z8OmLAAAAB46BVfhcD0vwZb0oMii3CV7SY5kZtMkVKBn3MBWCvUivCdVENCubPKE0N0fe\u002BVy3Zm2Ci8HqUhAPtxlBQMDDIMCyjDSQ/AokxPWRIPIotxFI8Fg8p0FGc3/MrS/GoE3OcwldYoowhlkdjmyrGu5wmexR8CEU0tS3j8KyV1vSl5DDngWi/2bawckLWsA7TO9XGMkqb\u002BFqyv2BC7muqnTFcoqwle0\u002BH93Z6WM9DHgDcm8EAAAAATaR8LvOmPlGQDebmbWyvehSuId\u002Bce72810r\u002Btfflx9jesq8rJU\u002BVGvnzcbEUbo26xDWDrbXwxSlMLl8eJ9HYO",
     "SelectedModel": "gpt-5.6-luna",
     "ReasoningEffort": "",
     "Models": [
@@ -124,8 +124,8 @@
     ]
   },
   "Claude": {
-    "ApiKey": "",
-    "SelectedModel": "claude-sonnet-5",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAADMHS0HG/mgxLCpCA09eIGQk0yhnM39wXx9MoYVN6aXiwAAAAAOgAAAAAIAACAAAADQiDyiV8y5k1Ubv392ofFnGJ5FX2neSznN2zTHAT4EkHAAAAB8h8IRzgtwQFw/lvQPnkF4xm3V576\u002BV7zgGz3WBz4XUoRwRY\u002B4sLumgVJ4ofTzXw7rvtpkjCSWlWsmY8v0KSw/4iG2NPECcxth8UtEVgOtk828kJPzpE9TXjYoCp2eZKjZHGoBych5tsmnwdf68xX4QAAAANX5oAc7OqPg28Jzel91p8e9DNS1j94q0Jv8yFr\u002BcQ/GiWvcfVHM8zK\u002B2\u002BLXxNkYzXIe87n745qzNxKkVJeB5Zc=",
+    "SelectedModel": "claude-opus-5-6",
     "Models": [
       "claude-opus-4-8",
       "claude-opus-5",
@@ -139,8 +139,11 @@
       "claude-opus-4-7",
       "claude-sonnet-4-5-20250929"
     ],
-    "MaxOutputTokens": 8192
+    "MaxOutputTokens": 16384
+  },
+  "Grok": {
+    "ApiKey": "",
+    "SelectedModel": "grok-4.7",
+    "Models": []
   }
 }
-
-

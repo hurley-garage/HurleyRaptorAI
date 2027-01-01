@@ -1,4 +1,4 @@
-﻿{
+{
   "Agent": {
     "Name": "Spock7",
     "Designation": "AI-30",
@@ -6,7 +6,7 @@
     "CurrentArtifact": "Lesson/Lesson_CodeBuilder.md",
     "ActiveDirectory": "Brain/Experiments/CodeBuilder"
   },
-  "ActiveAIServiceProvider": "ChatGPT",
+  "ActiveAIServiceProvider": "AiStudio",
   "ActiveStorageProvider": "Local",
   "IsPaused": false,
   "VertexAi": {
@@ -33,8 +33,8 @@
     ]
   },
   "AiStudio": {
-    "ApiKey": "",
-    "SelectedModel": "gemini-3.5-flash",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAAC4xmNuIEGd2aWTQEqulTaCgtBSjfZcJDIO3LzV9cvRTgAAAAAOgAAAAAIAACAAAAA\u002BHstNMcS\u002BPSZstD54tXzppQBdCH7K1kh\u002BnF0sa2b4QUAAAAAwqsn59146n7ScUwWFK8lk1t\u002Bb3pYkC5iu46pttYF\u002BJ57W6sOynehaAJgSfDU5ww2tKTA2U89TeonaN5h5BjCeQAAAAG7RqG/0umE0XD0sIVzz/dknnWL0Ul/QLKoQlbyLLfxkMVzxKcpv/9JKCNgWDXcGx5usPxkB\u002BgWpyVbqdMyHG54=",
+    "SelectedModel": "gemini-helium",
     "Models": [
       "gemini-3.5-flash",
       "gemini-3.5-flash-lite",
@@ -140,7 +140,10 @@
       "claude-sonnet-4-5-20250929"
     ],
     "MaxOutputTokens": 8192
+  },
+  "Grok": {
+    "ApiKey": "",
+    "SelectedModel": "grok-4.7",
+    "Models": []
   }
 }
-
-
