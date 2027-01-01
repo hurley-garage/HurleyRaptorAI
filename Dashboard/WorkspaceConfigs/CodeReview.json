@@ -1,0 +1,10 @@
+{
+  "Name": "CodeReview",
+  "AgentNames": [
+    "TARS5",
+    "Spock5",
+    "ChristianWolff5",
+    "Scotty5"
+  ],
+  "IsPaused": false
+}

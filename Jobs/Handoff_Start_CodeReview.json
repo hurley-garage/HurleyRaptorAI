@@ -1,0 +1,12 @@
+﻿[
+  {
+    "command": "chat_request",
+    "routeto": "TARS5",
+    "payload": {
+      "message": "Review the attached source code and begin the collaborative code review using your shared lesson.",
+      "attachments": [
+        { "path": "Brain/Experiments/CodeReview/Demo_OrderCalculator.cs" }
+      ]
+    }
+  }
+]
