@@ -3,11 +3,12 @@
     "Name": "ChristianWolff",
     "Designation": "AI-6",
     "Focus": "Auditor",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Book_Review.md",
     "ActiveDirectory": "Brain/Experiments/EXP_CuriosityRemains_Book/EXP_CuriosityRemains_Book_STEP_1_Review"
   },
-  "ActiveAIServiceProvider": "VertexAi",
+  "ActiveAIServiceProvider": "ChatGPT",
   "ActiveStorageProvider": "Local",
+  "IsPaused": false,
   "VertexAi": {
     "ProjectId": "",
     "Location": "us-central1",
@@ -45,8 +46,9 @@
     ]
   },
   "ChatGPT": {
-    "ApiKey": "",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAADWMgrk5TABxfV3Ng2jZFzhpy3feDArEYqILngWzgqKcgAAAAAOgAAAAAIAACAAAAARQuMm1Dfsz9riucQ/TCGDE0dgdW5HIym4EwSSAglQQ7AAAAC2hqH\u002BCBFp8HCsOXj15GoXkio2E22S0\u002BDNgiJ96S0kLF4KgVAH1fEQwlLWc5Z9C2wK53azCCYTO48KcAYc6vscD0KEEahhxAjEntLTxzG2kOt5JQhezIj6rlcp0\u002B9N/yj8ncL/Dn\u002BQFtaynfkvjLKyyuE3nK3N7QE9RJmo\u002BJ50ImUw4T9bgxVUNAUEgsu0Kw3/vztYEWRbf5wlC8twlWFt/6AUwH8OeGdByd9nbabwxUAAAACY1srCTLacuhfL\u002B0iOnu/YVtuUEktBwmAPxxBdfiti0yuvIdHIJBchTN66A2jTpailUDi5Qc5ogYr52\u002Bllt89n",
     "SelectedModel": "gpt-5.6-luna",
+    "ReasoningEffort": "",
     "Models": [
       "gpt-5.6-luna",
       "gpt-5.6-sol",
@@ -136,6 +138,7 @@
       "claude-opus-4-6",
       "claude-opus-4-7",
       "claude-sonnet-4-5-20250929"
-    ]
+    ],
+    "MaxOutputTokens": 8192
   }
 }

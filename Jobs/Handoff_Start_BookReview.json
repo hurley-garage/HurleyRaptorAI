@@ -1,0 +1,12 @@
+﻿[
+  {
+    "command": "chat_request",
+    "routeto": "TARS",
+    "payload": {
+      "message": "Review the attached chapter and begin the collaborative book review using your shared lesson.",
+      "attachments": [
+        { "path": "Brain/Experiments/BookReview/Demo_Chapter.md" }
+      ]
+    }
+  }
+]

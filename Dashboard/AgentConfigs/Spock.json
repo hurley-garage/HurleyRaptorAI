@@ -3,11 +3,12 @@
     "Name": "Spock",
     "Designation": "AI-3",
     "Focus": "Review Validator",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Book_Review.md",
     "ActiveDirectory": "Brain/Experiments/EXP_CuriosityRemains_Book/EXP_CuriosityRemains_Book_STEP_1_Review"
   },
-  "ActiveAIServiceProvider": "VertexAi",
+  "ActiveAIServiceProvider": "ChatGPT",
   "ActiveStorageProvider": "Local",
+  "IsPaused": false,
   "VertexAi": {
     "ProjectId": "",
     "Location": "us-central1",
@@ -45,8 +46,9 @@
     ]
   },
   "ChatGPT": {
-    "ApiKey": "",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAADqqtC/BBluRwp/hXidLzWUVWvbDk\u002BODjY4/o1If6/kmwAAAAAOgAAAAAIAACAAAAA1oXPVNG3opkWdhWJxtJqIQMtf5J\u002BEoJrTc/dvlRz9k7AAAADJ3Jd2yEbFuXUJwjHFG/b0VLVNeazu7WWS\u002BgehCpLT\u002BMit8BVmjssQZNP/q1e9zwjMWXW4AjgvmR7pLhViiqqmMfuWm6zSIxpdLe85EN\u002BKRquXL2e3DKCk62uYOHL33VvaCyN1pUsEC9zJ2nndtutxD6\u002BOPMS2oxln7J6VeNLjqvKWeI64FK5/D07JeaEN4lrQJKP3IT6TZf3EbeY4vKag8kytCvj9eSkVWJdLiL4\u002Bc0AAAAABvKdZu7x03MoQviOisEKAo8o2WXEisQwOGS2mAjQbjsnDHh0cNzGe\u002BB8V2phPT5Wb3kkwcE2ryGPNlTeSuaoR",
     "SelectedModel": "gpt-5.6-luna",
+    "ReasoningEffort": "",
     "Models": [
       "gpt-5.6-luna",
       "gpt-5.6-sol",
@@ -136,6 +138,7 @@
       "claude-opus-4-6",
       "claude-opus-4-7",
       "claude-sonnet-4-5-20250929"
-    ]
+    ],
+    "MaxOutputTokens": 8192
   }
 }

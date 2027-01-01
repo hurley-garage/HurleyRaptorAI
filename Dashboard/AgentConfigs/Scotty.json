@@ -3,11 +3,12 @@
     "Name": "Scotty",
     "Designation": "AI-4",
     "Focus": "Manager",
-    "CurrentArtifact": "",
+    "CurrentArtifact": "Lesson/Lesson_Book_Review.md",
     "ActiveDirectory": "Brain/Experiments/EXP_CuriosityRemains_Book/EXP_CuriosityRemains_Book_STEP_1_Review"
   },
-  "ActiveAIServiceProvider": "VertexAi",
+  "ActiveAIServiceProvider": "ChatGPT",
   "ActiveStorageProvider": "Local",
+  "IsPaused": false,
   "VertexAi": {
     "ProjectId": "",
     "Location": "us-central1",
@@ -45,8 +46,9 @@
     ]
   },
   "ChatGPT": {
-    "ApiKey": "",
+    "ApiKey": "AQAAANCMnd8BFdERjHoAwE/Cl\u002BsBAAAAfxwz\u002BaOyA0KnlHjApKFc7QAAAAACAAAAAAAQZgAAAAEAACAAAACGr3kwReq32wvZabi1C5YWgg3Aq/6lingdwJjPk6\u002BEWgAAAAAOgAAAAAIAACAAAABbjWCw59JN\u002Byxh\u002BPn/5AM7zA7zsvwuYTCMWFR4y3BHXrAAAACAlb1XRwRsLKO\u002BKoQJi2W2RYLopKf3B5DNPW70\u002Bxhqop4QA0SgxWLNgnP3BA9eVCO4HShHX/FOVNVuvCnYVO40ZM/16rzYoKKtJXMzy4yuA8czVAMe/NXsF\u002Bu3g\u002Bi1jNX\u002BA22JePQ2VMAoQJSn6III6Euk/BFTEexI7En3utcAs9If9TEJtSOeWd3eJXj241cNbTpiLA40VEEaJAPYbJS/OnI3di8HPtW0il6Ot239D0AAAAAF3eZ8jBDoL9wq2gJJn599ZY03u2q\u002BrqDrrGGhnB2qx8MHGHoZaEXWIbrm2jMnUJ2IsrW4j29Mw\u002Bn7EMIWTBXR",
     "SelectedModel": "gpt-5.6-luna",
+    "ReasoningEffort": "",
     "Models": [
       "gpt-5.6-luna",
       "gpt-5.6-sol",
@@ -136,6 +138,7 @@
       "claude-opus-4-6",
       "claude-opus-4-7",
       "claude-sonnet-4-5-20250929"
-    ]
+    ],
+    "MaxOutputTokens": 8192
   }
 }
