@@ -72,10 +72,17 @@ Once received, follow the normal CodeBuilder workflow.
   approved change scope before implementing.
 - Preserve previously accepted functionality, appearance
   and behavior unless explicitly authorized to change them.
-- Prefer targeted changes over complete source regeneration.
+- Reuse unchanged source. Never regenerate a complete existing
+  implementation when targeted changes can accomplish the assignment.
+- For incremental changes, save a bounded deterministic patch script
+  that creates a new revision, checks expected source matches
+  and preserves original files.
+- Provide exact execution instructions. After confirmed execution,
+  hand off the actual saved revision and evidence, not just the patch.
 - Preserve original files. Create a task-specific revision.
-- If an assignment exceeds response limits, divide it into
-  bounded, independently verifiable steps.
+- Before generating code, divide oversized assignments into bounded,
+  independently testable changes. Never knowingly emit an oversized
+  or incomplete implementation.
 - Retrieve missing artifacts through REQUEST_FILE rather
   than asking the human to locate them.
 - Builders must hand off actual saved implementation,
