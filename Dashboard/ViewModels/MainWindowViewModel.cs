@@ -12,6 +12,7 @@ namespace Dashboard.ViewModels;
 public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
 {
     private WorkspaceViewModel? _selectedWorkspace;
+    private volatile WorkspaceViewModel[] _workspacesSnapshot = Array.Empty<WorkspaceViewModel>();
 
     public ObservableCollection<WorkspaceViewModel> Workspaces { get; } = new();
 
@@ -34,6 +35,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
 
     public MainWindowViewModel()
     {
+        Workspaces.CollectionChanged += (_, _) => _workspacesSnapshot = Workspaces.ToArray();
         InitializeWorkspaces();
         // Default-paused on startup so fresh clones don't fire API calls
         // before credentials are configured.
@@ -112,7 +114,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
                 File.WriteAllText(wsFilePath, json);
             }
 
-            Workspaces.Add(new WorkspaceViewModel(config));
+            Workspaces.Add(new WorkspaceViewModel(config, ResolveUniqueAgentAcrossWorkspaces));
         }
 
         SelectedWorkspace = Workspaces.FirstOrDefault();
@@ -240,7 +242,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
 
         AddWorkspaceToAppSettings(newName);
 
-        var vm = new WorkspaceViewModel(config);
+        var vm = new WorkspaceViewModel(config, ResolveUniqueAgentAcrossWorkspaces);
         Workspaces.Add(vm);
         SelectedWorkspace = vm;
         return vm;
@@ -357,6 +359,27 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    private AgentViewModel? ResolveUniqueAgentAcrossWorkspaces(string agentName)
+    {
+        AgentViewModel? found = null;
+
+        foreach (var workspace in _workspacesSnapshot)
+        {
+            foreach (var agent in workspace.GetAgentsSnapshot())
+            {
+                if (agent.AgentName.Equals(agentName, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (found != null && !ReferenceEquals(found, agent))
+                        return null;
+
+                    found = agent;
+                }
+            }
+        }
+
+        return found;
+    }
+
     private void OnPropertyChanged([CallerMemberName] string? prop = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(prop));
 
@@ -366,6 +389,7 @@ public sealed class MainWindowViewModel : INotifyPropertyChanged, IDisposable
         _bootCts?.Dispose();
         _bootCts = null;
 
+        _workspacesSnapshot = Array.Empty<WorkspaceViewModel>();
         foreach (var ws in Workspaces)
         {
             ws.Dispose();

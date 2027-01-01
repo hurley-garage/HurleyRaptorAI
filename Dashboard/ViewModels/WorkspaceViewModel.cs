@@ -12,6 +12,10 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
 {
     private AgentViewModel? _selectedAgent;
     private readonly WorkspaceConfig _config;
+    private readonly Func<string, AgentViewModel?>? _crossWorkspaceAgentResolver;
+    private volatile AgentViewModel[] _agentsSnapshot = Array.Empty<AgentViewModel>();
+
+    internal AgentViewModel[] GetAgentsSnapshot() => _agentsSnapshot;
 
     public string WorkspaceTitle { get; }
     public ObservableCollection<AgentViewModel> Agents { get; } = new();
@@ -59,10 +63,14 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
    
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public WorkspaceViewModel(WorkspaceConfig config)
+    public WorkspaceViewModel(
+        WorkspaceConfig config,
+        Func<string, AgentViewModel?>? crossWorkspaceAgentResolver = null)
     {
         _config = config;
+        _crossWorkspaceAgentResolver = crossWorkspaceAgentResolver;
         WorkspaceTitle = config.Name;
+        Agents.CollectionChanged += (_, _) => _agentsSnapshot = Agents.ToArray();
         LoadAgents(config.AgentNames);
         WireBackchannelPeers();
     }
@@ -154,11 +162,12 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
                     return Enumerable.Empty<AgentViewModel>();
 
                 var t = selector.Trim();
+                var localAgents = _agentsSnapshot;
 
                 if (t.Equals("all", StringComparison.OrdinalIgnoreCase) ||
                     t.Equals("broadcast", StringComparison.OrdinalIgnoreCase))
                 {
-                    return Agents;
+                    return localAgents;
                 }
 
                 // Role mapping (e.g. "Game Host" -> "Scotty2"), checked first. See the
@@ -166,21 +175,26 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
                 var roleMap = TryLoadRoleMapping();
                 if (roleMap != null && roleMap.TryGetValue(t, out var mappedAgentName))
                 {
-                    var roleMatch = Agents.FirstOrDefault(a =>
+                    var roleMatch = localAgents.FirstOrDefault(a =>
                         a.AgentName.Equals(mappedAgentName, StringComparison.OrdinalIgnoreCase));
                     if (roleMatch != null)
                         return new[] { roleMatch };
                 }
 
                 // Match by exact AgentName, Role/Designation, or Focus within this Workspace
-                var match = Agents.FirstOrDefault(a =>
+                var match = localAgents.FirstOrDefault(a =>
                     a.AgentName.Equals(t, StringComparison.OrdinalIgnoreCase) ||
                     (!string.IsNullOrWhiteSpace(a.Settings.Agent?.Designation) &&
                      a.Settings.Agent.Designation.Equals(t, StringComparison.OrdinalIgnoreCase)) ||
                     (!string.IsNullOrWhiteSpace(a.Settings.Agent?.Focus) &&
                      a.Settings.Agent.Focus.Equals(t, StringComparison.OrdinalIgnoreCase)));
 
-                return match != null ? new[] { match } : Enumerable.Empty<AgentViewModel>();
+                if (match != null)
+                    return new[] { match };
+
+                // Cross-workspace fallback: exact, unique AgentName across loaded workspaces only
+                var remoteMatch = _crossWorkspaceAgentResolver?.Invoke(t);
+                return remoteMatch != null ? new[] { remoteMatch } : Enumerable.Empty<AgentViewModel>();
             };
         }
     }
@@ -408,6 +422,7 @@ public sealed class WorkspaceViewModel : INotifyPropertyChanged, IDisposable
 
     public void Dispose()
     {
+        _agentsSnapshot = Array.Empty<AgentViewModel>();
         foreach (var agent in Agents)
         {
             agent.Dispose();

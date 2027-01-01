@@ -230,3 +230,25 @@ Status: Brainstorming - future disaster recovery experiment.
 
 Evidence:
 Brain/Experiments/Pet/HappyAquariumBridgeMilestone2_R2/Happy_Bridge_Milestone2_R2_Receipt.md
+
+## Backchannel Discoveries - 2027-01-01
+
+### Proven
+- Cross-workspace routing was restricted to local agents.
+- Spock7 reviewed and supplied a bounded two-file fix.
+- Happy successfully contacted TARS7 across workspaces.
+- Matching message and correlation IDs verified delivery.
+
+### Future LP improvements
+- Create a shared backchannel lesson for all agents.
+- Make backchannel capabilities available after fresh startup.
+- Teach agents that local replies do not reach remote senders.
+- Teach agents to return messages through the backchannel.
+- Avoid unintended endless conversational loops.
+- Preserve agent personalities and project-specific context.
+- Verify reverse routing and existing routing regressions.
+
+### Current decision
+Defer additional automation and lesson changes.
+Continue Happy's development using manual handoffs,
+natural language, humor and minimal human nudges.
