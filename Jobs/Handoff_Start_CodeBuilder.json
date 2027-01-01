@@ -1,0 +1,12 @@
+﻿[
+  {
+    "command": "chat_request",
+    "routeto": "TARS7",
+    "payload": {
+      "message": "Implement the attached English requirements and follow the shared CodeBuilder lesson.",
+      "attachments": [
+        { "path": "Brain/Experiments/CodeBuilder/Requirements.md" }
+      ]
+    }
+  }
+]

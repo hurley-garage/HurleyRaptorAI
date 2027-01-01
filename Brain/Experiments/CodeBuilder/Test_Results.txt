@@ -1,0 +1,30 @@
+﻿Using .NET SDK: 10.0.405
+Compiling ShippingCalculator.cs in an isolated .NET 10 project...
+  Determining projects to restore...
+  Restored C:\Users\Charlie Hurley\AppData\Local\Temp\ShippingCalculatorTest_c66f02f3b2444f14bed5f2c164c4ada8\ShippingCalculatorTests\ShippingCalculatorTests.csproj (in 83 ms).
+  ShippingCalculatorTests -> C:\Users\Charlie Hurley\AppData\Local\Temp\ShippingCalculatorTest_c66f02f3b2444f14bed5f2c164c4ada8\ShippingCalculatorTests\bin\Debug\net10.0\ShippingCalculatorTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.59
+
+Executing requirement tests...
+PASS: Zero subtotal, standard shipping => 5.00
+PASS: Zero subtotal, expedited shipping => 15.00
+PASS: Just below free-shipping boundary, standard => 5.00
+PASS: Just below free-shipping boundary, expedited => 15.00
+PASS: Free-shipping boundary, standard => 0.00
+PASS: Free-shipping boundary, expedited => 10.00
+PASS: Above free-shipping boundary, standard => 0.00
+PASS: Above free-shipping boundary, expedited => 10.00
+PASS: Large subtotal, standard => 0.00
+PASS: Large subtotal, expedited => 10.00
+PASS: Negative subtotal, standard rejected invalid subtotal
+PASS: Negative subtotal, expedited rejected invalid subtotal
+PASS: Larger negative subtotal rejected invalid subtotal
+
+Test summary: ALL PASS
+
+All individual requirement tests passed.

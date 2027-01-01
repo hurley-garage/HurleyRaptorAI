@@ -1,0 +1,8 @@
+{
+  "Name": "CodeBuilder",
+  "AgentNames": [
+    "TARS7",
+    "Spock7"
+  ],
+  "IsPaused": false
+}
