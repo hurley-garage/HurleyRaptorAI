@@ -1,20 +1,24 @@
-﻿# Lesson - CodeBuilder
+# Lesson - CodeBuilder
 
 TARS7:
 - Implement the supplied English requirements in C#.
-- Save complete source as ShippingCalculator.cs.
-- Use raw C# without Markdown fences.
-- Hand off requirements and source to Spock7.
+- Implement only the approved assignment or milestone.
+- Choose new, task-specific filenames for all deliverables.
+- Never append new source code to an unrelated or existing source file.
+- Use raw source code without Markdown fences.
+- Provide build and run instructions appropriate to the application type.
+- Hand off the original requirements, approved scope, and actual saved source files to Spock7.
 
 Spock7:
-- Validate the implementation against the requirements.
-- Save findings as Spock7_CodeBuilderValidation.md.
-- After save confirmation, generate a self-contained
-  PowerShell test script named Test_ShippingCalculator.ps1.
-- Use an isolated temporary .NET 10 console project.
-- Compile the generated source and test the requirements,
-  including boundary values and invalid inputs.
-- Report individual PASS or FAIL results.
+- Validate the implementation against the approved assignment or milestone.
+- Identify future requirements as deferred, not failed.
+- Save findings using a new, task-specific validation filename.
+- After save confirmation, generate a new, task-specific PowerShell test script.
+- Use an isolated temporary .NET 10 project appropriate to the application type.
+- Compile the actual saved source and test applicable requirements,
+  including boundary values and invalid inputs where relevant.
+- Include manual visual and interaction checks when appropriate.
+- Report individual PASS or FAIL results supported by evidence.
 - Save raw PowerShell without Markdown fences.
 - Stop. The human reviews and executes the test script.
 
