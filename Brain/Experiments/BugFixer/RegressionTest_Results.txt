@@ -1,0 +1,15 @@
+﻿PASS|Null items are rejected
+PASS|Empty order returns zero
+PASS|Discount below zero is rejected
+PASS|Discount above 100 is rejected
+PASS|Zero discount returns full subtotal
+PASS|Full discount returns zero
+PASS|Partial discount uses decimal arithmetic
+PASS|Multiple items are summed
+PASS|Quantity greater than one is applied
+PASS|Zero quantity is rejected
+PASS|Negative quantity is rejected
+PASS|Negative unit price is rejected
+PASS|Null line item is rejected
+PASS|Result is rounded to two decimal places
+PASS|Existing midpoint rounding behavior is preserved

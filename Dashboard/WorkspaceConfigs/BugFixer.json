@@ -1,0 +1,8 @@
+{
+  "Name": "BugFixer",
+  "AgentNames": [
+    "TARS6",
+    "Spock6"
+  ],
+  "IsPaused": false
+}

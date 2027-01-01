@@ -1,0 +1,13 @@
+﻿[
+  {
+    "command": "chat_request",
+    "routeto": "TARS6",
+    "payload": {
+      "message": "Human approved: implement the eight confirmed corrections in the attached final code review. Preserve the existing rounding behavior. Produce the corrected source and hand it off for validation.",
+      "attachments": [
+        { "path": "Brain/Experiments/CodeReview/Demo_OrderCalculator.cs" },
+        { "path": "Brain/Experiments/CodeReview/Scotty5_CodeReview.md" }
+      ]
+    }
+  }
+]
