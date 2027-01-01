@@ -436,3 +436,16 @@ This vision is independent of any specific provider or managed agent implementat
 - **Origin and evidence:** Human-directed consultation. No existing pin specifically documenting this hardcoded value was found. Source inspection of `Dashboard/Engines/AgentEngine.cs` confirmed `_requestTimeout = TimeSpan.FromSeconds(120)` and its use in `SendMessageAsync`.
 - **Potential limitation:** A legitimate request that needs more than 120 seconds may have its reply rejected even if the provider eventually finishes. This is a source-confirmed limit, not an observed failure. The existing provider retry diagnostics pin does not establish that this deadline caused the timeouts it describes.
 - **Scope and follow-up:** Discovery only. No runtime test or code change was performed. Defer any fix until runtime evidence shows that the fixed deadline cuts off otherwise healthy requests. Preserve Stop and late-reply rejection safeguards in any future review.
+
+
+### Minimal Demonstration Development
+
+Start with the smallest useful working experiment. Observe its
+behavior and add only what demonstrated needs justify.
+
+Observed in the successful TicTacToe learning experiment.
+
+Reference: docs/Minimal_Demo_Development_Approach.md
+
+Future consideration for SDLC harvesting; no current workflow changes.
+
