@@ -110,3 +110,109 @@ This might reduce the need for multiple web-chat subscriptions, but compare real
 The central discovery: Charlie's own Living Process changed direction in response to evidence. Tic-Tac-Toe restored confidence by making learning observable in the small. The goal did not change; the process for achieving it did.
 
 **Build small. Observe. Learn. Adapt. Repeat.**
+
+## January 1, 2027 - Happy, Collaboration and External Clients
+
+### Marketing through genuine experimentation
+
+Happy is an approachable, entertaining experiment intended to:
+
+- Attract outside collaborators through curiosity and participation.
+- Let people contribute ideas without requiring technical expertise.
+- Improve Happy, Raptor and the Living Process through real use.
+- Demonstrate our engineering approach publicly, including mistakes,
+  independent reviews, learning, iteration and working deliverables.
+- Generate interest in professional software review, development,
+  architecture and AI collaboration engagements.
+
+Happy attracts curiosity.
+Raptor demonstrates capability.
+The Living Process connects the two.
+
+Use Happy's website, the Hurley Garage website, LinkedIn and GitHub
+to share this story when appropriate. Preserve the genuine history
+rather than presenting only successful outcomes.
+
+### Architectural direction - External Raptor clients
+
+Happy's aquarium is potentially our first external Raptor client.
+
+Keep the digital character, visual body, agent hosting and
+communication transport separable.
+
+Future operating modes:
+
+1. Local connection to a Raptor-hosted agent.
+2. Authenticated remote messaging between applications and Raptor.
+3. Standalone operation using reusable agent capabilities and
+   Happy's configuration, lessons, identity and memories.
+
+Other applications, games, robots, simulators and external tools
+could eventually use the same communication approach.
+
+Maintain one active brain responsible for persistent memories.
+Do not assume encrypted provider credentials are portable.
+
+Begin with transport-independent event and action messages,
+using local files and manual delivery before adding automation.
+
+### Approved next experiment
+
+Connect Happy's brain to his body through one meaningful event
+and one independently chosen response.
+
+Happy's voice and The Treasure Chest Mystery remain priorities
+for subsequent iterations.
+
+Authoritative design and review artifacts:
+
+- Brain/Experiments/Pet/Happy/Happy_Bridge_Milestone1.md
+- Brain/Experiments/Pet/Happy/Happy_Bridge_Review_20270101.md
+- Brain/Experiments/Pet/Happy/Happy_FirstAdventure_Requirements.md
+
+
+### Happy - Aquarium Connection User Experience
+
+The initial bridge UI is a developer test harness only.
+
+Future versions should preserve the immersive aquarium experience.
+Use intuitive icons, visual objects and simple controls for connection,
+communication, play, pause and interaction.
+
+Keep raw JSON, diagnostics and manual message transfer available
+through an optional developer or troubleshooting view.
+
+Normal users should never need to understand the underlying protocol.
+
+## Happy's Adventure Selfies - January 1, 2027
+
+- Happy can take a selfie during an adventure.
+- Happy chooses the moment and writes his own caption.
+- Capture his surroundings, expression, and activity.
+- Save the picture and caption as part of his memories.
+- Charlie can approve sharing them publicly.
+- Happy gradually creates his own illustrated autobiography,
+  documenting his adventures and growth from baby to adult.
+
+Status: Brainstorming only. Deferred for a future iteration.
+
+## Catastrophic Failure Recovery
+
+Goal: Recover the complete Living Process on a new laptop
+after a catastrophic hardware or software failure.
+
+- GitHub preserves source, lessons, jobs, designs and receipts.
+- Google Drive preserves collaboration artifacts and backups.
+- Maintain dated, verified recovery ZIP archives on Google Drive.
+- Document required software installation and configuration.
+- Recover agent identities, knowledge and persistent memories.
+- Preserve Happy's entire life history.
+- Restore AI provider credentials securely and separately.
+- Never include plaintext credentials in public backups.
+- Test recovery on a clean Windows installation periodically.
+- Avoid dependence on any single computer, AI provider or chat.
+
+Success means the Living Process can continue after losing
+its original machine.
+
+Status: Brainstorming - future disaster recovery experiment.
