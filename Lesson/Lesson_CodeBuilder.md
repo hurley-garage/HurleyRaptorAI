@@ -60,7 +60,16 @@ Immediately request that file using the exact marker:
 
 Remove RootDir from absolute repository paths.
 Always use forward slashes.
-Emit only the request marker and wait for the attachment.
+When multiple file paths are known, request them together
+in one response, using one REQUEST_FILE marker per line.
+Separate request lines with CRLF.
+
+[REQUEST_FILE]: "repository-relative/file1.md"
+[REQUEST_FILE]: "repository-relative/file2.cs"
+
+A batch of file requests counts as one retrieval action.
+
+Emit only the request markers and wait for the attachments.
 
 Do not ask the human to attach or paste the file.
 Once received, follow the normal CodeBuilder workflow.
@@ -77,8 +86,23 @@ Once received, follow the normal CodeBuilder workflow.
 - For incremental changes, save a bounded deterministic patch script
   that creates a new revision, checks expected source matches
   and preserves original files.
-- Provide exact execution instructions. After confirmed execution,
-  hand off the actual saved revision and evidence, not just the patch.
+- Before any human execution of a patch, TARS7 must hand off
+  the actual saved patch, approved scope and relevant source
+  evidence to Spock7 for independent pre-execution review.
+- During pre-execution review, Spock7 checks scope, target
+  runtime compatibility, source matching, referenced members,
+  project compatibility and preservation of existing files.
+- Spock7 saves review findings, then returns an explicit
+  PRE_EXECUTION_PASS or PRE_EXECUTION_FAIL verdict to TARS7
+  using the existing backchannel handoff mechanism.
+- A failed review requires a new corrected patch and repeat
+  review. Preserve earlier versions. Stop if blocked.
+- Only after PRE_EXECUTION_PASS may TARS7 provide the human
+  with exact execution instructions for the reviewed patch.
+- After confirmed execution, TARS7 hands off the actual saved
+  implementation and execution evidence to Spock7 for normal
+  implementation validation and test-script preparation.
+- Pre-execution review is not proof of successful execution.
 - Preserve original files. Create a task-specific revision.
 - Before generating code, divide oversized assignments into bounded,
   independently testable changes. Never knowingly emit an oversized

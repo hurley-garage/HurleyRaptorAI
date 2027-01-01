@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HappyAquariumBridgeMilestone2_BodyRestoration_v3</AssemblyName>
+    <RootNamespace>HappyAquariumBridgeMilestone2</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="HappyAquariumBridgeMilestone2_BodyRestoration_v3.cs" />
+  </ItemGroup>
+
+</Project>
