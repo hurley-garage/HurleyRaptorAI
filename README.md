@@ -34,7 +34,7 @@ The system brings together:
 Rather than a fixed menu of predetermined outputs, HurleyRaptorAI lets you enter a live multi-agent workspace, steer specialists directly, and watch what unfolds in real time:
 
 - **Watch agents collaborate directly** — Open the **Backchannel Monitor** to inspect command routing, workflow state changes, artifact staging, and append events as specialists hand work to one another.
-- **Explore demonstrations and live development** — Try `BookReview` and generic `SDLC` workflows. `LPFastFix` and `HurleyRaptorAISDLC` also support our ongoing application-development work.
+- **Explore demonstrations and live development** — Try the working `TicTacToe` learning demonstration. `BookReview` and generic `SDLC` workflows remain under development. `LPFastFix` and `HurleyRaptorAISDLC` also support our ongoing application-development work.
 - **Observe iterative cycles and unexpected coordination** — In our runs, we have observed `TARS` and `Spock` carrying out build, test, feedback, revision, and retesting cycles, as well as agents coordinating across chats in ways we did not explicitly script (including collaborating on game-board work). Results vary by model, prompt, and workload, so treat this as something to explore and test rather than a guaranteed behavior.
 - **Mix providers per specialist** — Configure different agents in the same workspace with their own provider and model settings, then compare how they interact. Provider credentials and availability depend on each agent's configuration.
 - **Inspect everything** — Read both the human-facing chat transcripts and the raw backchannel logs in `Dashboard/Agentlogs`, along with generated artifacts under `Brain/`.
@@ -110,32 +110,49 @@ The motivation is deeply personal: to build something my wife can use as a co-pi
 We are building toward that goal openly, using Raptor to improve Raptor, learning from real experiences, sharing our discoveries, and practicing Good Stewardship along the way.
 
 The journey is ongoing. Inspect it, run it, challenge it, contribute to it, and discover what the Living Process might become for you.
-<!-- demo-reconstruction-notice -->
-## Demonstrations — Under Construction
+## Try It — Tic-Tac-Toe and the Living Process
 
-Raptor is currently being used to improve Raptor through live
-Living Process development.
+The TicTacToe workspace is a working demonstration of
+two-agent collaboration and experiential learning.
 
-Earlier demonstrations, including Tic-Tac-Toe and Book Review,
-represent historical capabilities and learning experiences.
-Their workflow metadata is not currently maintained for compatibility
-with the evolving backchannel and process contracts.
+### Run a game
 
-These demonstrations will be rebuilt using validated capabilities
-and reusable lessons from the current development effort.
+1. Open Raptor and select the `TicTacToe` workspace.
+2. Configure PlayerX and PlayerO with valid model provider credentials.
+3. Set both agents' Current Artifact to
+   `Lesson/Lesson_TicTacToe_TwoPlayer.md`.
+4. Set both agents' ActiveDirectory to
+   `Brain/Experiments/TicTacToe`.
+5. Start both agents with fresh sessions.
+6. Load `Jobs/Handoff_Start_TicTacToe_TwoPlayer.json`
+   through the backchannel.
+7. Watch the agents play independently.
 
-Historical demonstration results should not be interpreted as
-current compatibility guarantees.
+### Experiment with learning
+
+After the game, ask a player what it learned. Have it preserve
+that knowledge using Raptor's append capability.
+
+Start a fresh session, load the shared game lesson and the
+player's saved experience, and run another game.
+
+In our successful December 31, 2026 demonstration, PlayerX
+lost its first completed match, saved a lesson, retrieved it
+in a fresh session, and explicitly applied that lesson during
+a rematch that ended in a draw.
+
+Both matches completed 16 legal moves without human intervention
+during gameplay. The activity rail intermittently interrupted
+execution and acknowledgments and may require human recovery.
+
+This is an early demonstration of externalized learning across
+sessions, not model retraining or a guarantee of improved outcomes.
+
+Other demonstrations, including Book Review and SDLC, remain
+under active development.
+
 
 ## Operator quick reference
 
 See the [Raptor Operator Cheat Sheet](docs/operator-cheat-sheet.md) for prerequisites, builds, evidence maintenance, and safe workspace resets.
-
-## Living Process — Tic-Tac-Toe Proof of Concept
-
-The first successful two-agent 4x4 Tic-Tac-Toe experiment completed autonomously through Raptor's backchannel.
-
-PlayerX lost the first match, persisted a lesson, retrieved it in a fresh session, and applied it during a rematch that ended in a draw.
-
-The activity rail intermittently interrupted execution and acknowledgments. This remains an improvement area.
 
