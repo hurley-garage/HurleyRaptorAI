@@ -449,3 +449,14 @@ Reference: docs/Minimal_Demo_Development_Approach.md
 
 Future consideration for SDLC harvesting; no current workflow changes.
 
+
+## Raptor start and close events are not logged
+
+- **Observation:** The agent logs do not show when Raptor was opened or closed. A full close and restart looks the same as switching a workspace or agent from Paused to Active, because both only log the "NEW SESSION — HARD RESET — NO MEMORY" boot prompt.
+- **Origin:** Charlie, January 2, 2027, during Happy's self-saving memory test. He had fully closed and restarted Raptor, but the logs could not confirm it.
+- **Evidence:** `Dashboard/Agentlogs/Happy_chat.log`; `Dashboard/App.xaml.cs` (`OnStartup` and `OnExit` write no log entry); `Dashboard/ViewModels/AgentViewModel.cs` and `Dashboard/ViewModels/WorkspaceViewModel.cs` (the Paused-to-Active path calls `BootAgent` without clearing provider history).
+- **Why it matters:** Only a full restart is known from the source to start a new provider conversation. Memory and restart tests need that evidence without asking the human for screenshots.
+- **Potential improvement:** Write `RAPTOR_STARTED` and `RAPTOR_CLOSED` entries with a run ID, and record the run ID and boot reason (application start, workspace activated, agent activated) with each agent boot. A start with no earlier close would show a crash or forced exit.
+- **Scope status:** Enhancement pinned for follow-up. No code changed by this entry.
+- **Limitations:** Based on source inspection and one test session. Nothing has been built or tested.
+- **Related:** "Agent Session Reset and Context Management" above.
