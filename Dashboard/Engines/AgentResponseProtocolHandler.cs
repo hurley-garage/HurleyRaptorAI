@@ -280,6 +280,13 @@ public sealed class AgentResponseProtocolHandler
             }
         }
 
+        // A JSON command with a broken or missing marker is a failed attempt, not chat or an empty message.
+        if (cmd == null && !hadAnyCommandSpan && HasUnfinishedCommand(rawText))
+        {
+            return BuildJsonRejection(senderName, RailResult.Fail(
+                "A [COMMAND] or [/COMMAND] marker is missing or incomplete, or an unmatched quote hides it."));
+        }
+
         // Conversation alone must not enter the legacy command parser.
         if (cmd == null && !hasUnrecognizedCommandBlock &&
             !Regex.IsMatch(rawText,
@@ -420,7 +427,8 @@ public sealed class AgentResponseProtocolHandler
             if (opening < 0)
                 break;
 
-            if (IsInsideProtectedString(opening, protectedStrings))
+            if (IsInsideProtectedString(opening, protectedStrings) ||
+                IsMarkerMention(rawText, opening, openMarker.Length))
             {
                 nextSearch = opening + openMarker.Length;
                 continue;
@@ -471,6 +479,29 @@ public sealed class AgentResponseProtocolHandler
             return false;
         }
     }
+
+    // Text that only talks about the marker is not a command attempt. A marker that starts
+    // its own line always is. Later in a line, it is one only when a JSON object follows
+    // and it is not inside an inline code span.
+    private static bool IsMarkerMention(string text, int opening, int markerLength)
+    {
+        var lineStart = text[..opening].LastIndexOf('\n') + 1;
+        if (string.IsNullOrWhiteSpace(text[lineStart..opening]))
+            return false;
+
+        if (!text[(opening + markerLength)..].TrimStart().StartsWith('{'))
+            return true;
+
+        // An inline code span closes with the same number of backticks, before any blank line.
+        return Regex.Matches(text, @"(?<!`)(`+)(?!`)(?:(?!\n\s*\n)[\s\S])+?(?<!`)\1(?!`)")
+            .Any(span => span.Index < opening && opening < span.Index + span.Length);
+    }
+
+    // Also covers "[COMMAND" without its bracket, but only at the start of a line.
+    private static bool HasUnfinishedCommand(string text) =>
+        Regex.Matches(text, @"\[COMMAND\]\s*\{|^[ \t]*\[COMMAND\s*\{",
+                RegexOptions.IgnoreCase | RegexOptions.Multiline)
+            .Any(attempt => !IsMarkerMention(text, attempt.Index, "[COMMAND]".Length));
 
     private static bool TryScanCommandCandidate(
         string rawText,

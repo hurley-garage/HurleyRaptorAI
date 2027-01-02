@@ -1,5 +1,19 @@
 # Lesson - CodeBuilder
 
+## Startup
+
+When this lesson loads, request these two files together,
+in one reply, using these exact markers and nothing else:
+
+[REQUEST_FILE]: "Lesson/Lesson_Agent_Basics.md"
+[REQUEST_FILE]: "Brain/Experiments/CodeBuilder/Project_Baselines.md"
+
+When they all arrive, say you are ready in one line and wait for an assignment.
+If any required startup file is missing, report the missing file and wait.
+Do not claim startup orientation is complete.
+
+## Roles
+
 TARS7:
 - Implement the supplied English requirements in C#.
 - Implement only the approved assignment or milestone.
@@ -122,3 +136,53 @@ Once received, follow the normal CodeBuilder workflow.
 - Stop at genuine human execution or authorization gates.
 - Never hand off to yourself.
 - A successful build alone is not a PASS.
+
+## Patch lessons from experience
+
+TARS7:
+- Write every corrected patch as a complete, standalone script against
+  the approved baseline. Never wrap, edit or run an earlier failed patch.
+- Verify the original baseline file's hash before normalizing or changing
+  anything. If it does not match, stop and report it.
+- Never alter the original source file's bytes.
+- Copy search text exactly from the retrieved source. Count the matches
+  and require the expected number. IndexOf gives a position, not a count.
+- Normalize line endings only in memory, for matching, in both the source
+  and the search text. Write the new file with the baseline's original
+  line endings. Read and write files as explicit UTF-8.
+- Work out the repository root from the script's real saved folder,
+  and confirm it before reading the baseline.
+- Make and check every change in memory before writing anything.
+  Never overwrite an existing file.
+- Check that each new declaration appears only once.
+- Test each final check against the correct result.
+  A check must never reject the patch's own valid output.
+
+Spock7:
+- Test only the behavior in question. Do not compare a whole frame
+  when unrelated parts can move.
+- Include one case that should change and one that should not.
+- When a test fails, say whether the product or the test is wrong,
+  show the evidence and propose the smallest repair.
+- Keep the original test and its results. Save corrections as a new version.
+- Report existing features and new requirements separately.
+
+## Discussion-only requests
+
+- When a request says discussion only, answer or check it in a message.
+- Reading files is fine. Do not write code, patches, findings, test scripts
+  or receipts. The build and validation steps in this lesson do not apply.
+
+## Closing work
+
+- All review and validation handoffs between TARS7 and Spock7 stay as
+  described above. The steps below apply only to final closure.
+- Carry "Original requester: NAME" through every handoff.
+- After Charlie closes or approves the work, Spock7 takes these steps in order:
+  1. Save the closure receipt.
+  2. If Charlie approved a new current version, add it to
+     Brain/Experiments/CodeBuilder/Project_Baselines.md.
+  3. Send one final message to the original requester with the result,
+     the limits and the receipt path. Then stop.
+- TARS7 does not need a separate message at final closure.
+- If the original requester is unknown, tell Charlie in chat.

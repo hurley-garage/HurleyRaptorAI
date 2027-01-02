@@ -471,3 +471,23 @@ Future consideration for SDLC harvesting; no current workflow changes.
 - **Origin:** ChatGPT and Gemini reviews, January 2, 2027. Charlie chose to keep the change small and pin these.
 - **Evidence:** `Dashboard/Engines/AgentBackchannelCommandHandler.cs` (`case "new_session"`); `Dashboard/Agentlogs/Happy_backchannel.log`, 06:51:33 to 06:51:39.
 - **Scope status:** Pinned for later. No code changed by this entry.
+
+## Living Process repair after Bubble Portal R1
+
+- **Origin:** ChatGPT's January 2, 2027 process handoff and Claude's review at commit `ad595e9`.
+- **Eleven discoveries:** (1) shared learn-to-learn, (2) shared backchannel protocol, (3) replies return to the asking agent, (4) sender identity, (5) independent discovery of project files, (6) knowledge retention, (7) builder lessons, (8) validator lessons, (9) closing the loop with the original requester, (10) fresh-session regression, (11) malformed command recovery.
+- **Step 1, lessons only:** addresses 2, 3, 5, 7, 8 and 9, and parts of 1, 4, 6 and 10. Not proven until tested in fresh sessions.
+- **Next, one Raptor change each, not yet authorized:** reject a `[COMMAND]` with no closing marker through the existing single-correction path (11), then show the receiver the sender and full attachment paths (4).
+- **Deferred:** personal memory files for TARS7 and Spock7, until routing is stable (1, 6).
+- **Observed in logs, January 1 and 2:**
+  - Raptor blocks an agent on its 12th automatic turn in 10 minutes. TARS7 and Spock7 were both blocked on January 1, and each peaked at 11 on January 2.
+  - After sending a peer message, an agent got no further turn. Spock7 notified TARS7 at 08:48:18 and did nothing more until Charlie prompted him at 08:49:59.
+  - Peer messages reach the model labeled `USER`, with no sender.
+  - Spock7 reported bare attachment filenames in three reviews. The logs show TARS7 sent full paths.
+- **Concluded from reading the code, not tested:**
+  - A `chat_request` with no top-level `routeto` runs on the sender itself and looks successful.
+  - An agent can write its own `from` value, so sender names are not guaranteed.
+  - Agents can append to `Lesson/` files. Only the lesson wording forbids it.
+  - A peer message with no name in it cannot be told apart from one typed by Charlie. Keep this for the sender-identity repair (4).
+- **Possible risk, not observed:** Git may change line endings on checkout, which would change file hashes used as evidence.
+- **Scope:** Record only. No code change is authorized by this entry.
