@@ -331,7 +331,7 @@ try {
                     throw "Collaboration Agentlogs folder not found: $mirror"
                 }
                 foreach ($file in (Get-ChildItem -LiteralPath $logDir -File)) {
-                    if ($owners.ContainsKey($file.Name) -or $file.Name -in @('LPFastFix_agentlogs.zip', 'HurleyRaptorAISDLC_agentlogs.zip')) {
+                    if ($file.Extension -eq '.log' -or $file.Name -in @('LPFastFix_agentlogs.zip', 'HurleyRaptorAISDLC_agentlogs.zip')) {
                         Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $mirror $file.Name) -Force
                     }
                 }

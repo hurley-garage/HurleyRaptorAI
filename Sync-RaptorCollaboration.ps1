@@ -1,8 +1,13 @@
-# One-way collaboration mirror. C: is authoritative. No Git, reset or refresh operations.
-# Default: preview. -Apply copies new/changed files. No destination-only deletions.
+# One-way collaboration mirror, C: to G: only. No Git, reset or refresh operations.
+# Default: preview. -Apply copies new files and files that are newer on C:. No destination-only deletions.
+# A different G: file that is newer, or has the same time, is kept and reported.
 [CmdletBinding()]
 param([switch]$Apply)
 $ErrorActionPreference = 'Stop'
+# Apply needs Raptor and every other writer closed for the whole run. This check alone does not lock them out.
+if ($Apply -and (Get-Process -Name Dashboard -ErrorAction SilentlyContinue)) {
+    throw 'Close Raptor and all other writers before applying the sync. Nothing copied.'
+}
 $source = 'C:\hurley-garage\HurleyRaptorAI-net10'
 $mirror = 'G:\My Drive\RaptorCollaboration'
 $downloads = Join-Path $mirror 'Downloads'
@@ -23,7 +28,7 @@ $report.Add("# Raptor collaboration mirror sync v1")
 $report.Add("Source: $source")
 $report.Add("Destination: $mirror")
 $report.Add("Apply: $Apply")
-$counts = @{ New = 0; Changed = 0; Identical = 0; Copied = 0; Directories = 0; Excluded = 0 }
+$counts = @{ New = 0; Changed = 0; Identical = 0; Copied = 0; KeptNewerG = 0; Conflicts = 0; Directories = 0; Excluded = 0 }
 # These exclusions do not certify all remaining content free of secrets.
 $excludeDirectory = @('.git','.vs','bin','obj','RuntimeState','node_modules')
 $excludeRootDirectory = @('Downloads')
@@ -68,10 +73,23 @@ function Sync-Directory([string]$Current, [string]$Relative = '') {
             continue
         }
         $before = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+        $beforeTime = (Get-Item -LiteralPath $item.FullName -Force).LastWriteTimeUtc
+        $old = $null
         if (Test-Path -LiteralPath $target) {
             if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "Destination type conflict: $path" }
             $old = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
             if ($old -eq $before) { $counts.Identical++; continue }
+            $oldTime = (Get-Item -LiteralPath $target -Force).LastWriteTimeUtc
+            if ($oldTime -gt $beforeTime) {
+                $counts.KeptNewerG++
+                $report.Add("KEPT [G: is newer]: $path (G: $($oldTime.ToString('o')), C: $($beforeTime.ToString('o')))")
+                continue
+            }
+            if ($oldTime -eq $beforeTime) {
+                $counts.Conflicts++
+                $report.Add("CONFLICT [same time, different content; G: kept]: $path ($($oldTime.ToString('o')))")
+                continue
+            }
             $counts.Changed++
             $report.Add("CHANGED: $path")
         } else {
@@ -79,7 +97,21 @@ function Sync-Directory([string]$Current, [string]$Relative = '') {
             $report.Add("NEW: $path")
         }
         if ($Apply) {
-            # C: remains authoritative even if its timestamp is older.
+            # Recheck just before copying. This narrows the gap; the replacement is not atomic.
+            if ((Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash -ne $before) {
+                throw "Source changed before copy: $path. Stop and rerun after writers settle."
+            }
+            if ($null -eq $old) { $unchanged = !(Test-Path -LiteralPath $target) }
+            else {
+                $unchanged = (Test-Path -LiteralPath $target -PathType Leaf) -and
+                    (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $old -and
+                    (Get-Item -LiteralPath $target -Force).LastWriteTimeUtc -eq $oldTime
+            }
+            if (!$unchanged) {
+                $counts.Conflicts++
+                $report.Add("CONFLICT [G: changed during sync; not overwritten]: $path")
+                continue
+            }
             Copy-Item -LiteralPath $item.FullName -Destination $target -Force
             $copied = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
             $after = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
@@ -103,11 +135,12 @@ catch {
 finally {
     $report.Add('')
     $report.Add("Result: $status")
-    foreach ($key in 'New','Changed','Identical','Copied','Directories','Excluded') {
+    foreach ($key in 'New','Changed','Identical','Copied','KeptNewerG','Conflicts','Directories','Excluded') {
         $line = "$($key): $($counts[$key])"
         $report.Add($line)
         Write-Host $line
     }
+    if ($counts.KeptNewerG + $counts.Conflicts) { Write-Warning 'Some G: files were kept and differ from C:. See KEPT and CONFLICT in the receipt.' }
     $report.Add('Destination-only files retained; no deletion performed.')
     $report.Add('No secret-content screening or whole-tree atomic snapshot performed.')
     $report | Set-Content -LiteralPath $receipt -Encoding UTF8

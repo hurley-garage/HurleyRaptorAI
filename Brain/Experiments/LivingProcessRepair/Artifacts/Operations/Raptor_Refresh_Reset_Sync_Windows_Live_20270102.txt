@@ -1,0 +1,139 @@
+RAPTOR VALIDATION: Live | 2027-01-02 13:34:54 -05:00 | PowerShell 5.1.26100.10248
+Runner SHA-256: 1AA254E1D5BAEDDB07748431B6EE2910CC3CBEFB83E2618BE06115600E46C03F
+  RefreshRaptorEvidence.ps1 C7216427A5B7F77F74B907CA45F5131F32D5474221687665EFE742EDC6C45978 match=True
+  ResetRaptorCleanRun.ps1 895D1C76034CE8BAEDA22EEF0D97ECC3C180125912F67A334C8CE1870DAE3373 match=True
+  Sync-RaptorCollaboration.ps1 CF4D202E6D734B5E66D7871FF608CCA58CD8AA15F11C4ACE687EC6F48A0654F5 match=True
+  Test-RefreshRaptorEvidence.ps1 0265B8E34FAF8B385C8A253495789C28A8FEBBE5E4CDA3ECAD04669FDC89B490 match=True
+--- Settled check (10 seconds) ---
+C: files moving or unreadable: 0
+Unassigned logs out of date on G: before: 6 Happy_backchannel.log, Happy_chat.log, Spock7_backchannel.log, Spock7_chat.log, TARS7_backchannel.log, TARS7_chat.log
+--- Real Refresh ---
+  | PENDING ARCHIVAL: 32 unassigned live logs. Not in any evidence ZIP, not verified, left untouched.
+  |   ChristianWolff5_backchannel.log
+  |   ChristianWolff5_chat.log
+  |   ChristianWolff_backchannel.log
+  |   ChristianWolff_chat.log
+  |   Happy_backchannel.log
+  |   Happy_chat.log
+  |   PlayerO_backchannel.log
+  |   PlayerO_chat.log
+  |   PlayerX_backchannel.log
+  |   PlayerX_chat.log
+  |   Scotty5_backchannel.log
+  |   Scotty5_chat.log
+  |   Scotty_backchannel.log
+  |   Scotty_chat.log
+  |   Spock5_backchannel.log
+  |   Spock5_chat.log
+  |   Spock6_backchannel.log
+  |   Spock6_chat.log
+  |   Spock7_backchannel.log
+  |   Spock7_chat.log
+  |   Spock_backchannel.log
+  |   Spock_chat.log
+  |   TARS5_backchannel.log
+  |   TARS5_chat.log
+  |   TARS6_backchannel.log
+  |   TARS6_chat.log
+  |   TARS7_backchannel.log
+  |   TARS7_chat.log
+  |   TARS_backchannel.log
+  |   TARS_chat.log
+  |   Teacher_backchannel.log
+  |   Teacher_chat.log
+  | LPFastFix: unchanged (32 evidence entries).
+  | HurleyRaptorAISDLC: unchanged (27 evidence entries).
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | Agentlogs collaboration copy complete. No destination files deleted.
+File | C: before | G: before | C: after | G: after (first 10 characters of SHA-256)
+  ChristianWolff_backchannel.log | 67DF49EDAA | 67DF49EDAA | 67DF49EDAA | 67DF49EDAA
+  ChristianWolff_chat.log | 57C2D385A8 | 57C2D385A8 | 57C2D385A8 | 57C2D385A8
+  ChristianWolff5_backchannel.log | 6026653D18 | 6026653D18 | 6026653D18 | 6026653D18
+  ChristianWolff5_chat.log | 5BFC8CF3CD | 5BFC8CF3CD | 5BFC8CF3CD | 5BFC8CF3CD
+  ClaudeTest_backchannel.log | - | AC1BDDDFE1 | - | AC1BDDDFE1
+  ClaudeTest_chat.log | - | E182234DB6 | - | E182234DB6
+  Doc_backchannel.log | 186C472CCE | 186C472CCE | 186C472CCE | 186C472CCE
+  Doc_chat.log | B0AD6DF44C | B0AD6DF44C | B0AD6DF44C | B0AD6DF44C
+  GeminiTest._backchannel.log | - | D9552CD5D6 | - | D9552CD5D6
+  GeminiTest._chat.log | - | 1433D4FDC1 | - | 1433D4FDC1
+  Happy_backchannel.log | 955EBDEA87 | 7F897B0BF9 | 955EBDEA87 | 955EBDEA87
+  Happy_chat.log | 1948954A1D | B86E602414 | 1948954A1D | 1948954A1D
+  HurleyRaptorAISDLC_agentlogs.zip | CCC2A2CC31 | CCC2A2CC31 | CCC2A2CC31 | CCC2A2CC31
+  LPFastFix_agentlogs.zip | 8000F4D4D6 | 8000F4D4D6 | 8000F4D4D6 | 8000F4D4D6
+  PlayerO_backchannel.log | D8E11465AB | D8E11465AB | D8E11465AB | D8E11465AB
+  PlayerO_chat.log | FA20699119 | FA20699119 | FA20699119 | FA20699119
+  PlayerX_backchannel.log | E86B63982A | E86B63982A | E86B63982A | E86B63982A
+  PlayerX_chat.log | 7931F74C63 | 7931F74C63 | 7931F74C63 | 7931F74C63
+  Scotty_backchannel.log | AB5D98373B | AB5D98373B | AB5D98373B | AB5D98373B
+  Scotty_chat.log | 76BF066F07 | 76BF066F07 | 76BF066F07 | 76BF066F07
+  Scotty2_backchannel.log | 21C57AD124 | 21C57AD124 | 21C57AD124 | 21C57AD124
+  Scotty2_chat.log | C51E38BE24 | C51E38BE24 | C51E38BE24 | C51E38BE24
+  Scotty5_backchannel.log | 32EC79B997 | 32EC79B997 | 32EC79B997 | 32EC79B997
+  Scotty5_chat.log | 54EEA2B1D5 | 54EEA2B1D5 | 54EEA2B1D5 | 54EEA2B1D5
+  Spock_backchannel.log | 48C012D8F1 | 48C012D8F1 | 48C012D8F1 | 48C012D8F1
+  Spock_chat.log | E118AE6726 | E118AE6726 | E118AE6726 | E118AE6726
+  Spock2_backchannel.log | 69B80CD7BC | 69B80CD7BC | 69B80CD7BC | 69B80CD7BC
+  Spock2_chat.log | F0B3FC1B45 | F0B3FC1B45 | F0B3FC1B45 | F0B3FC1B45
+  Spock5_backchannel.log | 657F3D2B49 | 657F3D2B49 | 657F3D2B49 | 657F3D2B49
+  Spock5_chat.log | BA314E31FD | BA314E31FD | BA314E31FD | BA314E31FD
+  Spock6_backchannel.log | 92FF880352 | 92FF880352 | 92FF880352 | 92FF880352
+  Spock6_chat.log | 3F5DC41ABB | 3F5DC41ABB | 3F5DC41ABB | 3F5DC41ABB
+  Spock7_backchannel.log | 4E5A6F2BB4 | F41C716AE3 | 4E5A6F2BB4 | 4E5A6F2BB4
+  Spock7_chat.log | C830E576DA | 3FA9B72C73 | C830E576DA | C830E576DA
+  TARS_backchannel.log | 1DDBCA9C10 | 1DDBCA9C10 | 1DDBCA9C10 | 1DDBCA9C10
+  TARS_chat.log | 59FB3A933F | 59FB3A933F | 59FB3A933F | 59FB3A933F
+  TARS2_backchannel.log | 1E341E509C | 1E341E509C | 1E341E509C | 1E341E509C
+  TARS2_chat.log | 5A81517D21 | 5A81517D21 | 5A81517D21 | 5A81517D21
+  TARS5_backchannel.log | 336B20DBF3 | 336B20DBF3 | 336B20DBF3 | 336B20DBF3
+  TARS5_chat.log | 6B3169F6D8 | 6B3169F6D8 | 6B3169F6D8 | 6B3169F6D8
+  TARS6_backchannel.log | 8566CA0B84 | 8566CA0B84 | 8566CA0B84 | 8566CA0B84
+  TARS6_chat.log | C35B42A95A | C35B42A95A | C35B42A95A | C35B42A95A
+  TARS7_backchannel.log | 6DCDA54ABE | 52F98DF297 | 6DCDA54ABE | 6DCDA54ABE
+  TARS7_chat.log | BB4FF03FA8 | 919770E605 | BB4FF03FA8 | BB4FF03FA8
+  Teacher_backchannel.log | 77000E5103 | 77000E5103 | 77000E5103 | 77000E5103
+  Teacher_chat.log | C1EBCD46C2 | C1EBCD46C2 | C1EBCD46C2 | C1EBCD46C2
+C: logs: 40
+Mismatched after: 0
+C: logs changed during Refresh: 0
+Removed from G:: 0
+Only on G:, kept: 4 ClaudeTest_backchannel.log, ClaudeTest_chat.log, GeminiTest._backchannel.log, GeminiTest._chat.log
+--- VerifyOnly writes nothing ---
+  | PENDING ARCHIVAL: 32 unassigned live logs. Not in any evidence ZIP, not verified, left untouched.
+  |   ChristianWolff5_backchannel.log
+  |   ChristianWolff5_chat.log
+  |   ChristianWolff_backchannel.log
+  |   ChristianWolff_chat.log
+  |   Happy_backchannel.log
+  |   Happy_chat.log
+  |   PlayerO_backchannel.log
+  |   PlayerO_chat.log
+  |   PlayerX_backchannel.log
+  |   PlayerX_chat.log
+  |   Scotty5_backchannel.log
+  |   Scotty5_chat.log
+  |   Scotty_backchannel.log
+  |   Scotty_chat.log
+  |   Spock5_backchannel.log
+  |   Spock5_chat.log
+  |   Spock6_backchannel.log
+  |   Spock6_chat.log
+  |   Spock7_backchannel.log
+  |   Spock7_chat.log
+  |   Spock_backchannel.log
+  |   Spock_chat.log
+  |   TARS5_backchannel.log
+  |   TARS5_chat.log
+  |   TARS6_backchannel.log
+  |   TARS6_chat.log
+  |   TARS7_backchannel.log
+  |   TARS7_chat.log
+  |   TARS_backchannel.log
+  |   TARS_chat.log
+  |   Teacher_backchannel.log
+  |   Teacher_chat.log
+  | LPFastFix: evidence preflight verified; all eligible sources captured or indexed.
+  | HurleyRaptorAISDLC: evidence preflight verified; all eligible sources captured or indexed.
+  | Evidence preflight complete. No files written or deleted.
+C: names, hashes or times changed: 0
+G: names, hashes or times changed: 0
+LIVE VERDICT: PASS

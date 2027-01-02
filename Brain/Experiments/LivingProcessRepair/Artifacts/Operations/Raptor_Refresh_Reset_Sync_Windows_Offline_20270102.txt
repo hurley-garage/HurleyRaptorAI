@@ -1,0 +1,225 @@
+RAPTOR VALIDATION: Offline | 2027-01-02 13:35:58 -05:00 | PowerShell 5.1.26100.10248
+Runner SHA-256: 1AA254E1D5BAEDDB07748431B6EE2910CC3CBEFB83E2618BE06115600E46C03F
+  RefreshRaptorEvidence.ps1 C7216427A5B7F77F74B907CA45F5131F32D5474221687665EFE742EDC6C45978 match=True
+  ResetRaptorCleanRun.ps1 895D1C76034CE8BAEDA22EEF0D97ECC3C180125912F67A334C8CE1870DAE3373 match=True
+  Sync-RaptorCollaboration.ps1 CF4D202E6D734B5E66D7871FF608CCA58CD8AA15F11C4ACE687EC6F48A0654F5 match=True
+  Test-RefreshRaptorEvidence.ps1 0265B8E34FAF8B385C8A253495789C28A8FEBBE5E4CDA3ECAD04669FDC89B490 match=True
+--- Settled check (10 seconds) ---
+C: files moving or unreadable: 0
+--- Disposable Refresh and Reset suite ---
+  | No cumulative index in C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip; seeding from captured entries.
+  | LPFastFix: refreshed 7 entries; 7 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip
+  | No cumulative index in C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip; seeding from captured entries.
+  | HurleyRaptorAISDLC: refreshed 7 entries; 7 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: New evidence cycle, workspace logs and current run files.
+  | LPFastFix: refreshed 4 entries; 9 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip
+  | HurleyRaptorAISDLC: refreshed 4 entries; 9 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: Incremental update retains captured current-cycle evidence.
+  | LPFastFix: unchanged (9 evidence entries).
+  | HurleyRaptorAISDLC: unchanged (9 evidence entries).
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: Unchanged refresh does not rewrite working ZIPs.
+  | PASS: Unassigned log reported as pending by refresh and VerifyOnly; evidence and log untouched.
+  | No cumulative index in C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip; seeding from captured entries.
+  | LPFastFix: refreshed 0 entries; 9 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip
+  | No cumulative index in C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip; seeding from captured entries.
+  | HurleyRaptorAISDLC: refreshed 0 entries; 9 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: Legacy working ZIP seeded without dropping captured evidence.
+  | LPFastFix: refreshed 6 entries; 6 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\LPFastFix_agentlogs.zip
+  | HurleyRaptorAISDLC: refreshed 6 entries; 6 evidence entries total.
+  |   C:\Users\Charlie Hurley\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a\Dashboard\Agentlogs\HurleyRaptorAISDLC_agentlogs.zip
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: Reset boundary retains index, captures only new/changed supporting files, and includes operational evidence.
+  | LPFastFix: unchanged (6 evidence entries).
+  | HurleyRaptorAISDLC: unchanged (6 evidence entries).
+  | Evidence refresh complete. Live logs and supporting run files untouched.
+  | PASS: Unchanged second-cycle refresh preserves ZIP bytes.
+  | PASS: Inconsistent index rejected without replacing either working ZIP.
+  | PASS: Reset of known lanes only behaves as before.
+  | PASS: Reset preview lists unassigned logs separately and writes nothing.
+  | PASS: Mixed reset archives unassigned logs apart from both lanes; the next refresh works.
+  | PASS: Unassigned-only reset archives them and starts no new workspace cycle.
+  | PASS: Ambiguous ownership still rejected by refresh and reset; nothing changed.
+  | PASS: Unassigned log inside a workspace ZIP still rejected; nothing changed.
+  | PASS: Changed, added or removed log during reset stops it; all remaining logs retained.
+  | PASS: Unusable or linked archive folder stops the reset before any write.
+  | PASS: Undeletable unassigned log is kept and archived; finished lanes stay valid.
+  | All disposable checks passed. Evidence retained at: C:\Users\CHARLI~1\AppData\Local\Temp\RaptorRefreshTest_92860b6d318949f2bcfcc849b7fadc3a
+Refresh and Reset suite: 17 of 17 passed, 0 not run. OK: True
+--- Disposable Sync suite (18 cases and 3 guard cases) ---
+  PASS P1 preview changes nothing on either side
+  PASS P2 preview reports newer G: and the tie
+  PASS P3 preview reports what would be copied
+  PASS A1 missing on G: is copied
+  PASS A2 identical is not rewritten
+  PASS A3 newer G: is kept and reported
+  PASS A4 newer C: is copied
+  PASS A5 same time, different content is kept
+  PASS A6 G:-only file is kept
+  PASS A7 exclusions hold
+  PASS A8 C: is never written
+  PASS A9 counts, result and warning
+  PASS A10 second run copies nothing and still reports
+  PASS R1 G: edited mid-run is kept
+  PASS R2 G: time changed mid-run is kept
+  PASS R3 G: file that appears mid-run is kept
+  PASS R4 C: edited mid-run stops before G: is touched
+  PASS T1 file and folder clash fails safely
+  PASS G1 Apply refuses while Raptor is open: no copy, folder or receipt
+  PASS G2 Preview works while Raptor is open: only its receipt is written
+  PASS G3 Apply works once Raptor is closed
+Sync suite: 21 of 21 run, 0 failed. OK: True
+--- Final evidence: Refresh only if needed ---
+  | PENDING ARCHIVAL: 32 unassigned live logs. Not in any evidence ZIP, not verified, left untouched.
+  |   ChristianWolff5_backchannel.log
+  |   ChristianWolff5_chat.log
+  |   ChristianWolff_backchannel.log
+  |   ChristianWolff_chat.log
+  |   Happy_backchannel.log
+  |   Happy_chat.log
+  |   PlayerO_backchannel.log
+  |   PlayerO_chat.log
+  |   PlayerX_backchannel.log
+  |   PlayerX_chat.log
+  |   Scotty5_backchannel.log
+  |   Scotty5_chat.log
+  |   Scotty_backchannel.log
+  |   Scotty_chat.log
+  |   Spock5_backchannel.log
+  |   Spock5_chat.log
+  |   Spock6_backchannel.log
+  |   Spock6_chat.log
+  |   Spock7_backchannel.log
+  |   Spock7_chat.log
+  |   Spock_backchannel.log
+  |   Spock_chat.log
+  |   TARS5_backchannel.log
+  |   TARS5_chat.log
+  |   TARS6_backchannel.log
+  |   TARS6_chat.log
+  |   TARS7_backchannel.log
+  |   TARS7_chat.log
+  |   TARS_backchannel.log
+  |   TARS_chat.log
+  |   Teacher_backchannel.log
+  |   Teacher_chat.log
+  | LPFastFix: evidence preflight verified; all eligible sources captured or indexed.
+  | HurleyRaptorAISDLC: evidence preflight verified; all eligible sources captured or indexed.
+  | Evidence preflight complete. No files written or deleted.
+C: logs or ZIPs not matching G:: 0
+Already current. Refresh was not run.
+--- Reset preview (never Apply) ---
+  | 
+UNASSIGNED: 32 live logs outside both workspaces
+  |   ChristianWolff5_backchannel.log
+  |   ChristianWolff5_chat.log
+  |   ChristianWolff_backchannel.log
+  |   ChristianWolff_chat.log
+  |   Happy_backchannel.log
+  |   Happy_chat.log
+  |   PlayerO_backchannel.log
+  |   PlayerO_chat.log
+  |   PlayerX_backchannel.log
+  |   PlayerX_chat.log
+  |   Scotty5_backchannel.log
+  |   Scotty5_chat.log
+  |   Scotty_backchannel.log
+  |   Scotty_chat.log
+  |   Spock5_backchannel.log
+  |   Spock5_chat.log
+  |   Spock6_backchannel.log
+  |   Spock6_chat.log
+  |   Spock7_backchannel.log
+  |   Spock7_chat.log
+  |   Spock_backchannel.log
+  |   Spock_chat.log
+  |   TARS5_backchannel.log
+  |   TARS5_chat.log
+  |   TARS6_backchannel.log
+  |   TARS6_chat.log
+  |   TARS7_backchannel.log
+  |   TARS7_chat.log
+  |   TARS_backchannel.log
+  |   TARS_chat.log
+  |   Teacher_backchannel.log
+  |   Teacher_chat.log
+  |   Separate archive on apply: C:\Users\Charlie Hurley\AppData\Local\RaptorArchive\UnassignedLogs_20270102_133624_273_d49ebf8f.zip
+  | 
+LPFastFix: 8 live logs
+  |   Doc_backchannel.log
+  |   Doc_chat.log
+  |   Scotty2_backchannel.log
+  |   Scotty2_chat.log
+  |   Spock2_backchannel.log
+  |   Spock2_chat.log
+  |   TARS2_backchannel.log
+  |   TARS2_chat.log
+  |   Logs: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Logs_20270102_133624_273.zip
+  |   Evidence: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Evidence_20270102_133624_273.zip
+  |   Receipt: C:\hurley-garage\HurleyRaptorAI-net10\Brain\LPFastFix_Pipeline\runs\fastfix_live_001\LPFastFix_Reset_20270102_133624_273.status.txt
+  |   Working evidence ZIP: verified current logs.
+  | PENDING ARCHIVAL: 32 unassigned live logs. Not in any evidence ZIP, not verified, left untouched.
+  |   ChristianWolff5_backchannel.log
+  |   ChristianWolff5_chat.log
+  |   ChristianWolff_backchannel.log
+  |   ChristianWolff_chat.log
+  |   Happy_backchannel.log
+  |   Happy_chat.log
+  |   PlayerO_backchannel.log
+  |   PlayerO_chat.log
+  |   PlayerX_backchannel.log
+  |   PlayerX_chat.log
+  |   Scotty5_backchannel.log
+  |   Scotty5_chat.log
+  |   Scotty_backchannel.log
+  |   Scotty_chat.log
+  |   Spock5_backchannel.log
+  |   Spock5_chat.log
+  |   Spock6_backchannel.log
+  |   Spock6_chat.log
+  |   Spock7_backchannel.log
+  |   Spock7_chat.log
+  |   Spock_backchannel.log
+  |   Spock_chat.log
+  |   TARS5_backchannel.log
+  |   TARS5_chat.log
+  |   TARS6_backchannel.log
+  |   TARS6_chat.log
+  |   TARS7_backchannel.log
+  |   TARS7_chat.log
+  |   TARS_backchannel.log
+  |   TARS_chat.log
+  |   Teacher_backchannel.log
+  |   Teacher_chat.log
+  | LPFastFix: evidence preflight verified; all eligible sources captured or indexed.
+  | HurleyRaptorAISDLC: evidence preflight verified; all eligible sources captured or indexed.
+  | Evidence preflight complete. No files written or deleted.
+  | 
+PREVIEW PASS. No files written or deleted.
+  | Close Raptor and all log writers, then run with -Apply -OfflineAcknowledged.
+Reset preview OK: True. Logs, run folders and archive folder unchanged: True
+--- Sync preview on the real folders (never Apply) ---
+  | New: 192
+  | Changed: 34
+  | Identical: 602
+  | Copied: 0
+  | KeptNewerG: 0
+  | Conflicts: 0
+  | Directories: 18
+  | Excluded: 16
+  | PREVIEW_PASS
+  | Receipt: G:\My Drive\RaptorCollaboration\Downloads\RaptorCollaborationSync_v1_Preview_20270102_133625_299.md
+Sync preview OK: True
+Sync preview receipt: G:\My Drive\RaptorCollaboration\Downloads\RaptorCollaborationSync_v1_Preview_20270102_133625_299.md
+Kept or conflicting paths to review before any Sync Apply: 0
+OFFLINE VERDICT: PASS

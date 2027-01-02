@@ -1,7 +1,7 @@
 # Disposable test only. All mutation below is under a new TEMP directory.
 $ErrorActionPreference = 'Stop'
 $candidate = Join-Path $PSScriptRoot 'RefreshRaptorEvidence.ps1'
-if ((Get-FileHash -LiteralPath $candidate).Hash -ne '00FC352F1FB81A706FF92321631D887FD7A63C8C15792CB7753FEE6E92C2E0DF') {
+if ((Get-FileHash -LiteralPath $candidate).Hash -ne 'C7216427A5B7F77F74B907CA45F5131F32D5474221687665EFE742EDC6C45978') {
     throw 'Refresh script does not match the pinned baseline.'
 }
 $resetCandidate = Join-Path $PSScriptRoot 'ResetRaptorCleanRun.ps1'
