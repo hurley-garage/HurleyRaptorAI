@@ -1,7 +1,8 @@
-﻿{
-    "Name":  "Pet",
-    "IsPaused":  true,
-    "AgentNames":  [
-                       "Happy"
-                   ]
+{
+  "Name": "Pet",
+  "AgentNames": [
+    "Happy",
+    "Teacher"
+  ],
+  "IsPaused": false
 }

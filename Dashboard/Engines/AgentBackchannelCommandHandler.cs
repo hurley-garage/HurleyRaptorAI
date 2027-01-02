@@ -186,6 +186,20 @@ public sealed class AgentBackchannelCommandHandler
                 await HandleBootIdentityCommandAsync();
                 break;
 
+            // Clears this agent's provider conversation and boots it again, like an app restart.
+            // An optional message is queued last, so it arrives after any file the boot asks for.
+            case "new_session":
+                _agentEngine.ClearHistory();
+                await LogAsync("NEW_SESSION", $"Conversation cleared. Requested by {cmd.From}.");
+                await HandleBootIdentityCommandAsync();
+                await HandleLoadCurrentArtifactCommandAsync(rootDir);
+                if (AgentResponseProtocolHandler.HasActionablePayload(cmd))
+                {
+                    cmd.Command = "chat_request";
+                    _peerResolver?.Invoke(agentName, agentName)?.FirstOrDefault()?.EnqueueExternalCommand(cmd);
+                }
+                break;
+
             case "load_artifact":
                 await HandleLoadArtifactCommandAsync(rootDir, cmd);
                 break;

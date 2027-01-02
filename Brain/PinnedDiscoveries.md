@@ -460,3 +460,14 @@ Future consideration for SDLC harvesting; no current workflow changes.
 - **Scope status:** Enhancement pinned for follow-up. No code changed by this entry.
 - **Limitations:** Based on source inspection and one test session. Nothing has been built or tested.
 - **Related:** "Agent Session Reset and Context Management" above.
+
+
+## new_session command: three follow-ups
+
+- **Observation:** `new_session` works as built. Three small improvements came out of its review and were left out on purpose.
+- **Lost message:** if an agent cannot find itself, the message carried by `new_session` is dropped with no log entry. Raptor's lookup includes the agent itself today, so this should not happen.
+- **Log label:** one log line says `QUEUE_HANDLER_RETURNED [chat_request]` where it should say `[new_session]`, because the same command object is reused. The queue itself is not affected.
+- **Who can use it:** any agent that can message another can clear that agent's conversation. Limit this once more agents join class.
+- **Origin:** ChatGPT and Gemini reviews, January 2, 2027. Charlie chose to keep the change small and pin these.
+- **Evidence:** `Dashboard/Engines/AgentBackchannelCommandHandler.cs` (`case "new_session"`); `Dashboard/Agentlogs/Happy_backchannel.log`, 06:51:33 to 06:51:39.
+- **Scope status:** Pinned for later. No code changed by this entry.
